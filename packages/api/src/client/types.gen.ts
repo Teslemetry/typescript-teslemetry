@@ -5192,27 +5192,34 @@ export type Def10 = {
  */
 export type Def11 = {
   type: 'state';
-  state: 'online';
+  /**
+   * The vehicle state the condition requires, as GET /api/1/vehicles/{vin} reports it. Reading it never wakes the vehicle.
+   */
+  state: 'online' | 'asleep' | 'offline';
   /**
    * The vehicle the condition reads. It must be one of yours.
    */
   vin: string;
-} | {
+} | (unknown & {
   type: 'value';
   /**
    * The vehicle the condition reads. It must be one of yours.
    */
-  vin: string;
+  vin?: string;
+  /**
+   * The energy site the condition reads, in place of vin. It must be one of yours. field is then an energy site field: a member of the site's live_status or site_info. The latest polled document is read, never Tesla.
+   */
+  site_id?: number;
   /**
    * A telemetry field name, as in /api/1/vehicles/{vin}/telemetry. The vehicle's latest cached value is read; the vehicle is never woken.
    */
-  field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'AccessoryRail' | 'AutoSeatClimateLeft' | 'AutoSeatClimateRight' | 'AutomaticBlindSpotCamera' | 'AutomaticEmergencyBrakingOff' | 'BMSState' | 'BatteryHeaterOn' | 'BatteryLevel' | 'BlindSpotCollisionWarningChime' | 'BmsFullchargecomplete' | 'BrakePedal' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'Cabin12vPortKeepOn' | 'Cabin48vPortKeepOn' | 'CabinOverheatProtectionMode' | 'CabinOverheatProtectionTemperatureLimit' | 'CarType' | 'CenterDisplay' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeEnableRequest' | 'ChargeLimitSoc' | 'ChargePort' | 'ChargePortColdWeatherMode' | 'ChargePortDoorOpen' | 'ChargePortLatch' | 'ChargeRateMilePerHour' | 'ChargeState' | 'ChargerPhases' | 'ChargerVoltage' | 'ChargingCableType' | 'ClimateKeeperMode' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseFollowDistance' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DCDCEnable' | 'DefrostForPreconditioning' | 'DefrostMode' | 'DestinationLocation' | 'DestinationName' | 'DetailedChargeState' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStateF' | 'DiStateR' | 'DiStateREL' | 'DiStateRER' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'DoorState' | 'DriveRail' | 'DriverSeatBelt' | 'DriverSeatOccupied' | 'EfficiencyPackage' | 'EmergencyLaneDepartureAvoidance' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'EuropeVehicle' | 'ExpectedEnergyPercentAtTripArrival' | 'ExteriorColor' | 'FastChargerPresent' | 'FastChargerType' | 'FdWindow' | 'ForwardCollisionWarning' | 'FpWindow' | 'Gear' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GpsState' | 'GradeEstimatePercent' | 'GuestModeEnabled' | 'GuestModeMobileAccessState' | 'HomelinkDeviceCount' | 'HomelinkNearby' | 'HvacACEnabled' | 'HvacAutoMode' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacPower' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatAuto' | 'HvacSteeringWheelHeatLevel' | 'Hvil' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LaneDepartureAvoidance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LightsHazardsActive' | 'LightsHighBeams' | 'LightsTurnSignal' | 'LocatedAtFavorite' | 'LocatedAtHome' | 'LocatedAtWork' | 'Location' | 'Locked' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingAlbum' | 'MediaNowPlayingArtist' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MediaNowPlayingStation' | 'MediaNowPlayingTitle' | 'MediaPlaybackSource' | 'MediaPlaybackStatus' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NotEnoughPowerToHeat' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OffroadLightbarPresent' | 'OriginLocation' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PassengerSeatBelt' | 'PedalPosition' | 'PinToDriveEnabled' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'PowershareStatus' | 'PowershareStopReason' | 'PowershareType' | 'PreconditioningEnabled' | 'RatedRange' | 'RdWindow' | 'RearDefrostEnabled' | 'RearDisplayHvacEnabled' | 'RearSeatHeaters' | 'RemoteStartActive' | 'RemoteStartEnabled' | 'RightHandDrive' | 'RoofColor' | 'RouteLine' | 'RouteTrafficMinutesDelay' | 'RpWindow' | 'ScheduledChargingMode' | 'ScheduledChargingPending' | 'ScheduledChargingStartTime' | 'ScheduledDepartureTime' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SeatVentEnabled' | 'SelfDrivingMilesSinceReset' | 'SelfDrivingSoftwareVersion' | 'SemiCruiseSpeedLimitMph' | 'SemiTrailerLatched' | 'SemiVehicleMassKg' | 'SemitruckPassengerSeatFoldPosition' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'SemitruckTractorParkBrakeStatus' | 'SemitruckTrailerParkBrakeStatus' | 'SentryMode' | 'ServiceMode' | 'Setting24HourTime' | 'SettingChargeUnit' | 'SettingDistanceUnit' | 'SettingTemperatureUnit' | 'SettingTirePressureUnit' | 'Soc' | 'SoftwareUpdateAvailable' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInProgress' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'SoftwareUpdateVersion' | 'SpeedLimitMode' | 'SpeedLimitWarning' | 'SunroofInstalled' | 'SuperchargerSessionTripPlanner' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TonneauPosition' | 'TonneauTentMode' | 'TpmsHardWarnings' | 'TpmsLastSeenPressureTimeFl' | 'TpmsLastSeenPressureTimeFr' | 'TpmsLastSeenPressureTimeRl' | 'TpmsLastSeenPressureTimeRr' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'TpmsSoftWarnings' | 'Trim' | 'ValetModeEnabled' | 'VehicleName' | 'VehicleSpeed' | 'Version' | 'WheelType' | 'WiperHeatEnabled';
+  field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'AccessoryRail' | 'AutoSeatClimateLeft' | 'AutoSeatClimateRight' | 'AutomaticBlindSpotCamera' | 'AutomaticEmergencyBrakingOff' | 'BMSState' | 'BatteryHeaterOn' | 'BatteryLevel' | 'BlindSpotCollisionWarningChime' | 'BmsFullchargecomplete' | 'BrakePedal' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'Cabin12vPortKeepOn' | 'Cabin48vPortKeepOn' | 'CabinOverheatProtectionMode' | 'CabinOverheatProtectionTemperatureLimit' | 'CarType' | 'CenterDisplay' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeEnableRequest' | 'ChargeLimitSoc' | 'ChargePort' | 'ChargePortColdWeatherMode' | 'ChargePortDoorOpen' | 'ChargePortLatch' | 'ChargeRateMilePerHour' | 'ChargeState' | 'ChargerPhases' | 'ChargerVoltage' | 'ChargingCableType' | 'ClimateKeeperMode' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseFollowDistance' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DCDCEnable' | 'DefrostForPreconditioning' | 'DefrostMode' | 'DestinationLocation' | 'DestinationName' | 'DetailedChargeState' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStateF' | 'DiStateR' | 'DiStateREL' | 'DiStateRER' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'DoorState' | 'DriveRail' | 'DriverSeatBelt' | 'DriverSeatOccupied' | 'EfficiencyPackage' | 'EmergencyLaneDepartureAvoidance' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'EuropeVehicle' | 'ExpectedEnergyPercentAtTripArrival' | 'ExteriorColor' | 'FastChargerPresent' | 'FastChargerType' | 'FdWindow' | 'ForwardCollisionWarning' | 'FpWindow' | 'Gear' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GpsState' | 'GradeEstimatePercent' | 'GuestModeEnabled' | 'GuestModeMobileAccessState' | 'HomelinkDeviceCount' | 'HomelinkNearby' | 'HvacACEnabled' | 'HvacAutoMode' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacPower' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatAuto' | 'HvacSteeringWheelHeatLevel' | 'Hvil' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LaneDepartureAvoidance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LightsHazardsActive' | 'LightsHighBeams' | 'LightsTurnSignal' | 'LocatedAtFavorite' | 'LocatedAtHome' | 'LocatedAtWork' | 'Location' | 'Locked' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingAlbum' | 'MediaNowPlayingArtist' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MediaNowPlayingStation' | 'MediaNowPlayingTitle' | 'MediaPlaybackSource' | 'MediaPlaybackStatus' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NotEnoughPowerToHeat' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OffroadLightbarPresent' | 'OriginLocation' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PassengerSeatBelt' | 'PedalPosition' | 'PinToDriveEnabled' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'PowershareStatus' | 'PowershareStopReason' | 'PowershareType' | 'PreconditioningEnabled' | 'RatedRange' | 'RdWindow' | 'RearDefrostEnabled' | 'RearDisplayHvacEnabled' | 'RearSeatHeaters' | 'RemoteStartActive' | 'RemoteStartEnabled' | 'RightHandDrive' | 'RoofColor' | 'RouteLine' | 'RouteTrafficMinutesDelay' | 'RpWindow' | 'ScheduledChargingMode' | 'ScheduledChargingPending' | 'ScheduledChargingStartTime' | 'ScheduledDepartureTime' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SeatVentEnabled' | 'SelfDrivingMilesSinceReset' | 'SelfDrivingSoftwareVersion' | 'SemiCruiseSpeedLimitMph' | 'SemiTrailerLatched' | 'SemiVehicleMassKg' | 'SemitruckPassengerSeatFoldPosition' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'SemitruckTractorParkBrakeStatus' | 'SemitruckTrailerParkBrakeStatus' | 'SentryMode' | 'ServiceMode' | 'Setting24HourTime' | 'SettingChargeUnit' | 'SettingDistanceUnit' | 'SettingTemperatureUnit' | 'SettingTirePressureUnit' | 'Soc' | 'SoftwareUpdateAvailable' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInProgress' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'SoftwareUpdateVersion' | 'SpeedLimitMode' | 'SpeedLimitWarning' | 'SunroofInstalled' | 'SuperchargerSessionTripPlanner' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TonneauPosition' | 'TonneauTentMode' | 'TpmsHardWarnings' | 'TpmsLastSeenPressureTimeFl' | 'TpmsLastSeenPressureTimeFr' | 'TpmsLastSeenPressureTimeRl' | 'TpmsLastSeenPressureTimeRr' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'TpmsSoftWarnings' | 'Trim' | 'ValetModeEnabled' | 'VehicleName' | 'VehicleSpeed' | 'Version' | 'WheelType' | 'WiperHeatEnabled' | 'percentage_charged' | 'battery_power' | 'solar_power' | 'load_power' | 'grid_power' | 'generator_power' | 'grid_status' | 'island_status' | 'storm_mode_active' | 'backup_reserve_percent' | 'default_real_mode';
   /**
    * equal and not_equal compare as text; above and below are strict number bounds.
    */
   operator: 'equal' | 'not_equal' | 'above' | 'below';
   value: unknown;
-} | {
+}) | {
   type: 'time';
   /**
    * Local HH:MM in the rule's time zone, inclusive
@@ -5245,7 +5252,10 @@ export type Def14 = unknown;
  */
 export type Def15 = {
   type: 'state';
-  state: 'online';
+  /**
+   * The vehicle state the condition requires, as GET /api/1/vehicles/{vin} reports it. Reading it never wakes the vehicle.
+   */
+  state: 'online' | 'asleep' | 'offline';
   /**
    * The vehicle the condition reads. It must be one of yours.
    */
@@ -5262,16 +5272,20 @@ export type Def15 = {
    * What the check read: the vehicle state, the field's cached value, or the local day and HH:MM
    */
   actual?: unknown;
-} | {
+} | (unknown & {
   type: 'value';
   /**
    * The vehicle the condition reads. It must be one of yours.
    */
-  vin: string;
+  vin?: string;
+  /**
+   * The energy site the condition reads, in place of vin. It must be one of yours. field is then an energy site field: a member of the site's live_status or site_info. The latest polled document is read, never Tesla.
+   */
+  site_id?: number;
   /**
    * A telemetry field name, as in /api/1/vehicles/{vin}/telemetry. The vehicle's latest cached value is read; the vehicle is never woken.
    */
-  field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'AccessoryRail' | 'AutoSeatClimateLeft' | 'AutoSeatClimateRight' | 'AutomaticBlindSpotCamera' | 'AutomaticEmergencyBrakingOff' | 'BMSState' | 'BatteryHeaterOn' | 'BatteryLevel' | 'BlindSpotCollisionWarningChime' | 'BmsFullchargecomplete' | 'BrakePedal' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'Cabin12vPortKeepOn' | 'Cabin48vPortKeepOn' | 'CabinOverheatProtectionMode' | 'CabinOverheatProtectionTemperatureLimit' | 'CarType' | 'CenterDisplay' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeEnableRequest' | 'ChargeLimitSoc' | 'ChargePort' | 'ChargePortColdWeatherMode' | 'ChargePortDoorOpen' | 'ChargePortLatch' | 'ChargeRateMilePerHour' | 'ChargeState' | 'ChargerPhases' | 'ChargerVoltage' | 'ChargingCableType' | 'ClimateKeeperMode' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseFollowDistance' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DCDCEnable' | 'DefrostForPreconditioning' | 'DefrostMode' | 'DestinationLocation' | 'DestinationName' | 'DetailedChargeState' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStateF' | 'DiStateR' | 'DiStateREL' | 'DiStateRER' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'DoorState' | 'DriveRail' | 'DriverSeatBelt' | 'DriverSeatOccupied' | 'EfficiencyPackage' | 'EmergencyLaneDepartureAvoidance' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'EuropeVehicle' | 'ExpectedEnergyPercentAtTripArrival' | 'ExteriorColor' | 'FastChargerPresent' | 'FastChargerType' | 'FdWindow' | 'ForwardCollisionWarning' | 'FpWindow' | 'Gear' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GpsState' | 'GradeEstimatePercent' | 'GuestModeEnabled' | 'GuestModeMobileAccessState' | 'HomelinkDeviceCount' | 'HomelinkNearby' | 'HvacACEnabled' | 'HvacAutoMode' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacPower' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatAuto' | 'HvacSteeringWheelHeatLevel' | 'Hvil' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LaneDepartureAvoidance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LightsHazardsActive' | 'LightsHighBeams' | 'LightsTurnSignal' | 'LocatedAtFavorite' | 'LocatedAtHome' | 'LocatedAtWork' | 'Location' | 'Locked' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingAlbum' | 'MediaNowPlayingArtist' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MediaNowPlayingStation' | 'MediaNowPlayingTitle' | 'MediaPlaybackSource' | 'MediaPlaybackStatus' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NotEnoughPowerToHeat' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OffroadLightbarPresent' | 'OriginLocation' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PassengerSeatBelt' | 'PedalPosition' | 'PinToDriveEnabled' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'PowershareStatus' | 'PowershareStopReason' | 'PowershareType' | 'PreconditioningEnabled' | 'RatedRange' | 'RdWindow' | 'RearDefrostEnabled' | 'RearDisplayHvacEnabled' | 'RearSeatHeaters' | 'RemoteStartActive' | 'RemoteStartEnabled' | 'RightHandDrive' | 'RoofColor' | 'RouteLine' | 'RouteTrafficMinutesDelay' | 'RpWindow' | 'ScheduledChargingMode' | 'ScheduledChargingPending' | 'ScheduledChargingStartTime' | 'ScheduledDepartureTime' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SeatVentEnabled' | 'SelfDrivingMilesSinceReset' | 'SelfDrivingSoftwareVersion' | 'SemiCruiseSpeedLimitMph' | 'SemiTrailerLatched' | 'SemiVehicleMassKg' | 'SemitruckPassengerSeatFoldPosition' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'SemitruckTractorParkBrakeStatus' | 'SemitruckTrailerParkBrakeStatus' | 'SentryMode' | 'ServiceMode' | 'Setting24HourTime' | 'SettingChargeUnit' | 'SettingDistanceUnit' | 'SettingTemperatureUnit' | 'SettingTirePressureUnit' | 'Soc' | 'SoftwareUpdateAvailable' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInProgress' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'SoftwareUpdateVersion' | 'SpeedLimitMode' | 'SpeedLimitWarning' | 'SunroofInstalled' | 'SuperchargerSessionTripPlanner' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TonneauPosition' | 'TonneauTentMode' | 'TpmsHardWarnings' | 'TpmsLastSeenPressureTimeFl' | 'TpmsLastSeenPressureTimeFr' | 'TpmsLastSeenPressureTimeRl' | 'TpmsLastSeenPressureTimeRr' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'TpmsSoftWarnings' | 'Trim' | 'ValetModeEnabled' | 'VehicleName' | 'VehicleSpeed' | 'Version' | 'WheelType' | 'WiperHeatEnabled';
+  field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'AccessoryRail' | 'AutoSeatClimateLeft' | 'AutoSeatClimateRight' | 'AutomaticBlindSpotCamera' | 'AutomaticEmergencyBrakingOff' | 'BMSState' | 'BatteryHeaterOn' | 'BatteryLevel' | 'BlindSpotCollisionWarningChime' | 'BmsFullchargecomplete' | 'BrakePedal' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'Cabin12vPortKeepOn' | 'Cabin48vPortKeepOn' | 'CabinOverheatProtectionMode' | 'CabinOverheatProtectionTemperatureLimit' | 'CarType' | 'CenterDisplay' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeEnableRequest' | 'ChargeLimitSoc' | 'ChargePort' | 'ChargePortColdWeatherMode' | 'ChargePortDoorOpen' | 'ChargePortLatch' | 'ChargeRateMilePerHour' | 'ChargeState' | 'ChargerPhases' | 'ChargerVoltage' | 'ChargingCableType' | 'ClimateKeeperMode' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseFollowDistance' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DCDCEnable' | 'DefrostForPreconditioning' | 'DefrostMode' | 'DestinationLocation' | 'DestinationName' | 'DetailedChargeState' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStateF' | 'DiStateR' | 'DiStateREL' | 'DiStateRER' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'DoorState' | 'DriveRail' | 'DriverSeatBelt' | 'DriverSeatOccupied' | 'EfficiencyPackage' | 'EmergencyLaneDepartureAvoidance' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'EuropeVehicle' | 'ExpectedEnergyPercentAtTripArrival' | 'ExteriorColor' | 'FastChargerPresent' | 'FastChargerType' | 'FdWindow' | 'ForwardCollisionWarning' | 'FpWindow' | 'Gear' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GpsState' | 'GradeEstimatePercent' | 'GuestModeEnabled' | 'GuestModeMobileAccessState' | 'HomelinkDeviceCount' | 'HomelinkNearby' | 'HvacACEnabled' | 'HvacAutoMode' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacPower' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatAuto' | 'HvacSteeringWheelHeatLevel' | 'Hvil' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LaneDepartureAvoidance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LightsHazardsActive' | 'LightsHighBeams' | 'LightsTurnSignal' | 'LocatedAtFavorite' | 'LocatedAtHome' | 'LocatedAtWork' | 'Location' | 'Locked' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingAlbum' | 'MediaNowPlayingArtist' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MediaNowPlayingStation' | 'MediaNowPlayingTitle' | 'MediaPlaybackSource' | 'MediaPlaybackStatus' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NotEnoughPowerToHeat' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OffroadLightbarPresent' | 'OriginLocation' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PassengerSeatBelt' | 'PedalPosition' | 'PinToDriveEnabled' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'PowershareStatus' | 'PowershareStopReason' | 'PowershareType' | 'PreconditioningEnabled' | 'RatedRange' | 'RdWindow' | 'RearDefrostEnabled' | 'RearDisplayHvacEnabled' | 'RearSeatHeaters' | 'RemoteStartActive' | 'RemoteStartEnabled' | 'RightHandDrive' | 'RoofColor' | 'RouteLine' | 'RouteTrafficMinutesDelay' | 'RpWindow' | 'ScheduledChargingMode' | 'ScheduledChargingPending' | 'ScheduledChargingStartTime' | 'ScheduledDepartureTime' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SeatVentEnabled' | 'SelfDrivingMilesSinceReset' | 'SelfDrivingSoftwareVersion' | 'SemiCruiseSpeedLimitMph' | 'SemiTrailerLatched' | 'SemiVehicleMassKg' | 'SemitruckPassengerSeatFoldPosition' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'SemitruckTractorParkBrakeStatus' | 'SemitruckTrailerParkBrakeStatus' | 'SentryMode' | 'ServiceMode' | 'Setting24HourTime' | 'SettingChargeUnit' | 'SettingDistanceUnit' | 'SettingTemperatureUnit' | 'SettingTirePressureUnit' | 'Soc' | 'SoftwareUpdateAvailable' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInProgress' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'SoftwareUpdateVersion' | 'SpeedLimitMode' | 'SpeedLimitWarning' | 'SunroofInstalled' | 'SuperchargerSessionTripPlanner' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TonneauPosition' | 'TonneauTentMode' | 'TpmsHardWarnings' | 'TpmsLastSeenPressureTimeFl' | 'TpmsLastSeenPressureTimeFr' | 'TpmsLastSeenPressureTimeRl' | 'TpmsLastSeenPressureTimeRr' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'TpmsSoftWarnings' | 'Trim' | 'ValetModeEnabled' | 'VehicleName' | 'VehicleSpeed' | 'Version' | 'WheelType' | 'WiperHeatEnabled' | 'percentage_charged' | 'battery_power' | 'solar_power' | 'load_power' | 'grid_power' | 'generator_power' | 'grid_status' | 'island_status' | 'storm_mode_active' | 'backup_reserve_percent' | 'default_real_mode';
   /**
    * equal and not_equal compare as text; above and below are strict number bounds.
    */
@@ -5289,7 +5303,7 @@ export type Def15 = {
    * What the check read: the vehicle state, the field's cached value, or the local day and HH:MM
    */
   actual?: unknown;
-} | {
+}) | {
   type: 'time';
   /**
    * Local HH:MM in the rule's time zone, inclusive
@@ -5360,12 +5374,17 @@ export type GetFieldsJsonResponses = {
    */
   200: {
     [key: string]: {
-      type?: 'int' | 'float' | 'bool' | 'enum' | 'string' | 'time' | 'location' | 'doors' | 'unknown';
+      type?: 'integer' | 'float' | 'boolean' | 'enum' | 'string' | 'timestamp' | 'location' | 'doors';
       minimum_delta?: {
         default?: number;
         min?: number;
+        max?: number;
       };
       scale?: number;
+      /**
+       * The native unit of the raw streamed value, for numeric fields with a physical unit
+       */
+      unit?: string;
       description?: string;
       category?: string;
       /**
@@ -5403,6 +5422,10 @@ export type GetFieldsJsonResponses = {
        * The vehicle_data key(s) carrying the equivalent signal, as dotted paths such as climate_state.is_climate_on, or null when there is none. Informational: semantics and units may differ from the streamed field.
        */
       vehicle_data_equivalent?: null | Array<string>;
+      /**
+       * Every value an enum field can stream; an automation condition or state trigger on the field takes only these.
+       */
+      values?: Array<string>;
       /**
        * How often the field sends in practice: continuous (nearly every interval while awake), real-time (on its interval while driving, charging or awake) or event (only when its value changes).
        */
@@ -6216,25 +6239,25 @@ export type GetApi1ProductsResponses = {
       user_id: number;
       vehicle_id: number;
       vin: string;
-      color: null;
+      color: string | null;
       access_type: null | string;
       display_name: string;
       option_codes: null | string;
-      cached_data: null | string | {
+      cached_data?: null | string | {
         [key: string]: unknown;
       };
       mobile_access_disabled: boolean;
       granular_access: {
         hide_private: boolean;
       };
-      tokens: null;
+      tokens: Array<string> | null;
       state: string;
       in_service: boolean;
       id_s: string;
       calendar_enabled: boolean;
       api_version: number;
-      backseat_token: null;
-      backseat_token_updated_at: null;
+      backseat_token: string | null;
+      backseat_token_updated_at: string | null;
       ble_autopair_enrolled: boolean;
       device_type: 'vehicle';
       command_signing: string;
@@ -6253,11 +6276,11 @@ export type GetApi1ProductsResponses = {
       percentage_charged?: number;
       battery_type?: string;
       battery_power?: number;
-      go_off_grid_test_banner_enabled: null;
-      storm_mode_enabled: boolean | null;
-      powerwall_onboarding_settings_set: boolean | null;
-      powerwall_tesla_electric_interested_in: null;
-      vpp_tour_enabled: null;
+      go_off_grid_test_banner_enabled?: boolean | null;
+      storm_mode_enabled?: boolean | null;
+      powerwall_onboarding_settings_set?: boolean | null;
+      powerwall_tesla_electric_interested_in?: boolean | null;
+      vpp_tour_enabled?: boolean | null;
       components: {
         battery: boolean;
         battery_type?: string;
@@ -6820,6 +6843,178 @@ export type PostApiConfigByVinResponses = {
 
 export type PostApiConfigByVinResponse = PostApiConfigByVinResponses[keyof PostApiConfigByVinResponses];
 
+export type DeleteApiConfigByVinRecordData = {
+  body?: never;
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: never;
+  url: '/api/config/{vin}/record';
+};
+
+export type DeleteApiConfigByVinRecordErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+};
+
+export type DeleteApiConfigByVinRecordError = DeleteApiConfigByVinRecordErrors[keyof DeleteApiConfigByVinRecordErrors];
+
+export type DeleteApiConfigByVinRecordResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    /**
+     * Null when you record nothing from this vehicle.
+     */
+    response: {
+      fields: {
+        [key: string]: {
+          /**
+           * Record the field at most this often, and only when its value changed since its last record.
+           */
+          interval_seconds: number;
+        } | null;
+      };
+      /**
+       * Record each trip's start and end: `Gear`, `Odometer` and `Location` when `Gear` leaves `ShiftStateP` (to `ShiftStateR`, `ShiftStateN` or `ShiftStateD`) and when it returns to `ShiftStateP`. A change between R, N and D records nothing, and no other field starts a record. `Odometer` and `Location` that arrive in the 5 minutes after a trip ends are recorded too, since they often arrive after the P. Each field is recorded only while you stream it; `Gear` is required. Off when absent.
+       */
+      trips: boolean;
+      /**
+       * Recorded fields you do not stream from this vehicle. Nothing is recorded for one while you do not stream it, even when another owner of the vehicle does; recording starts at the field's next check, within one `interval_seconds`, after you start streaming it.
+       */
+      not_streamed: Array<string>;
+      updated_at: string;
+    } | null;
+  };
+};
+
+export type DeleteApiConfigByVinRecordResponse = DeleteApiConfigByVinRecordResponses[keyof DeleteApiConfigByVinRecordResponses];
+
+export type GetApiConfigByVinRecordData = {
+  body?: never;
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: never;
+  url: '/api/config/{vin}/record';
+};
+
+export type GetApiConfigByVinRecordErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+};
+
+export type GetApiConfigByVinRecordError = GetApiConfigByVinRecordErrors[keyof GetApiConfigByVinRecordErrors];
+
+export type GetApiConfigByVinRecordResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    /**
+     * Null when you record nothing from this vehicle.
+     */
+    response: {
+      fields: {
+        [key: string]: {
+          /**
+           * Record the field at most this often, and only when its value changed since its last record.
+           */
+          interval_seconds: number;
+        } | null;
+      };
+      /**
+       * Record each trip's start and end: `Gear`, `Odometer` and `Location` when `Gear` leaves `ShiftStateP` (to `ShiftStateR`, `ShiftStateN` or `ShiftStateD`) and when it returns to `ShiftStateP`. A change between R, N and D records nothing, and no other field starts a record. `Odometer` and `Location` that arrive in the 5 minutes after a trip ends are recorded too, since they often arrive after the P. Each field is recorded only while you stream it; `Gear` is required. Off when absent.
+       */
+      trips: boolean;
+      /**
+       * Recorded fields you do not stream from this vehicle. Nothing is recorded for one while you do not stream it, even when another owner of the vehicle does; recording starts at the field's next check, within one `interval_seconds`, after you start streaming it.
+       */
+      not_streamed: Array<string>;
+      updated_at: string;
+    } | null;
+  };
+};
+
+export type GetApiConfigByVinRecordResponse = GetApiConfigByVinRecordResponses[keyof GetApiConfigByVinRecordResponses];
+
+export type PatchApiConfigByVinRecordData = {
+  body: {
+    fields?: {
+      [key: string]: {
+        /**
+         * Record the field at most this often, and only when its value changed since its last record.
+         */
+        interval_seconds: number;
+      } | null;
+    };
+    /**
+     * Record each trip's start and end: `Gear`, `Odometer` and `Location` when `Gear` leaves `ShiftStateP` (to `ShiftStateR`, `ShiftStateN` or `ShiftStateD`) and when it returns to `ShiftStateP`. A change between R, N and D records nothing, and no other field starts a record. `Odometer` and `Location` that arrive in the 5 minutes after a trip ends are recorded too, since they often arrive after the P. Each field is recorded only while you stream it; `Gear` is required. Off when absent.
+     */
+    trips?: boolean;
+  };
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: never;
+  url: '/api/config/{vin}/record';
+};
+
+export type PatchApiConfigByVinRecordErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+};
+
+export type PatchApiConfigByVinRecordError = PatchApiConfigByVinRecordErrors[keyof PatchApiConfigByVinRecordErrors];
+
+export type PatchApiConfigByVinRecordResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    /**
+     * Null when you record nothing from this vehicle.
+     */
+    response: {
+      fields: {
+        [key: string]: {
+          /**
+           * Record the field at most this often, and only when its value changed since its last record.
+           */
+          interval_seconds: number;
+        } | null;
+      };
+      /**
+       * Record each trip's start and end: `Gear`, `Odometer` and `Location` when `Gear` leaves `ShiftStateP` (to `ShiftStateR`, `ShiftStateN` or `ShiftStateD`) and when it returns to `ShiftStateP`. A change between R, N and D records nothing, and no other field starts a record. `Odometer` and `Location` that arrive in the 5 minutes after a trip ends are recorded too, since they often arrive after the P. Each field is recorded only while you stream it; `Gear` is required. Off when absent.
+       */
+      trips: boolean;
+      /**
+       * Recorded fields you do not stream from this vehicle. Nothing is recorded for one while you do not stream it, even when another owner of the vehicle does; recording starts at the field's next check, within one `interval_seconds`, after you start streaming it.
+       */
+      not_streamed: Array<string>;
+      updated_at: string;
+    } | null;
+  };
+};
+
+export type PatchApiConfigByVinRecordResponse = PatchApiConfigByVinRecordResponses[keyof PatchApiConfigByVinRecordResponses];
+
 export type GetApiRefreshByVinData = {
   body?: never;
   path: {
@@ -7276,6 +7471,315 @@ export type GetApi1VehiclesByVinTelemetryWaitResponses = {
 };
 
 export type GetApi1VehiclesByVinTelemetryWaitResponse = GetApi1VehiclesByVinTelemetryWaitResponses[keyof GetApi1VehiclesByVinTelemetryWaitResponses];
+
+export type GetApi1VehiclesByVinTelemetryHistoryData = {
+  body?: never;
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: {
+    /**
+     * Optional URL-encoded, semicolon-separated telemetry field names to return, e.g. "Odometer;Location". Omit for every recorded field.
+     */
+    fields?: string;
+    /**
+     * Return records recorded at or after this time, also when reading on from `cursor`.
+     */
+    start_date?: string;
+    /**
+     * Return records recorded at or before this time.
+     */
+    end_date?: string;
+    /**
+     * Records per page. Ignored by `format=csv`.
+     */
+    limit?: number;
+    /**
+     * The `next_cursor` of an earlier answer.
+     */
+    cursor?: number;
+    format?: 'json' | 'csv';
+    /**
+     * IANA time zone of the CSV's local time column, e.g. "America/Phoenix".
+     */
+    time_zone?: string;
+  };
+  url: '/api/1/vehicles/{vin}/telemetry/history';
+};
+
+export type GetApi1VehiclesByVinTelemetryHistoryErrors = {
+  /**
+   * Default Response
+   */
+  default: unknown;
+};
+
+export type GetApi1VehiclesByVinTelemetryHistoryResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response?: Array<{
+      recorded_at?: string;
+      /**
+       * Map of telemetry field name → { value, createdAt, unit? }, as in GET /api/1/vehicles/{vin}/telemetry.
+       */
+      data?: {
+        [key: string]: unknown;
+      };
+    }>;
+    next_cursor?: number | null;
+  };
+};
+
+export type GetApi1VehiclesByVinTelemetryHistoryResponse = GetApi1VehiclesByVinTelemetryHistoryResponses[keyof GetApi1VehiclesByVinTelemetryHistoryResponses];
+
+export type PostApi1VehiclesByVinTelemetryRecordData = {
+  body?: never;
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: never;
+  url: '/api/1/vehicles/{vin}/telemetry/record';
+};
+
+export type PostApi1VehiclesByVinTelemetryRecordErrors = {
+  /**
+   * Default Response
+   */
+  default: unknown;
+};
+
+export type PostApi1VehiclesByVinTelemetryRecordResponses = {
+  /**
+   * Default Response
+   */
+  201: {
+    response?: {
+      recorded_at?: string;
+      /**
+       * Map of telemetry field name → { value, createdAt, unit? }, as in GET /api/1/vehicles/{vin}/telemetry.
+       */
+      data?: {
+        [key: string]: unknown;
+      };
+    };
+  };
+};
+
+export type PostApi1VehiclesByVinTelemetryRecordResponse = PostApi1VehiclesByVinTelemetryRecordResponses[keyof PostApi1VehiclesByVinTelemetryRecordResponses];
+
+export type GetApi1VehiclesByVinTelemetryTripsData = {
+  body?: never;
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: {
+    /**
+     * Return the rows that start at or after this time.
+     */
+    start_date?: string;
+    /**
+     * Return the rows that start at or before this time.
+     */
+    end_date?: string;
+    /**
+     * Rows per page. Ignored by `format=csv`.
+     */
+    limit?: number;
+    /**
+     * The `next_cursor` of an earlier answer: return the rows after it.
+     */
+    cursor?: number;
+    format?: 'json' | 'csv';
+    /**
+     * IANA time zone of the CSV's local time columns, e.g. "Australia/Brisbane".
+     */
+    time_zone?: string;
+  };
+  url: '/api/1/vehicles/{vin}/telemetry/trips';
+};
+
+export type GetApi1VehiclesByVinTelemetryTripsErrors = {
+  /**
+   * Default Response
+   */
+  default: unknown;
+};
+
+export type GetApi1VehiclesByVinTelemetryTripsResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response?: Array<{
+      /**
+       * Unique per vehicle, in Unix milliseconds: a trip's start time, or for `unrecorded` the next trip's start time less 1, so the row comes, and is windowed by `start_date` and `end_date`, with that trip.
+       */
+      id?: number;
+      kind?: 'trip' | 'unrecorded';
+      start?: {
+        /**
+         * When the `Gear` value of this start or end was received.
+         */
+        at: string;
+        /**
+         * { value, createdAt, unit? }, as in GET /api/1/vehicles/{vin}/telemetry; absent when none was recorded.
+         */
+        Odometer?: {
+          [key: string]: unknown;
+        };
+        /**
+         * { value, createdAt, unit? }, as in GET /api/1/vehicles/{vin}/telemetry; absent when none was recorded.
+         */
+        Location?: {
+          [key: string]: unknown;
+        };
+      };
+      end?: {
+        /**
+         * When the `Gear` value of this start or end was received.
+         */
+        at: string;
+        /**
+         * { value, createdAt, unit? }, as in GET /api/1/vehicles/{vin}/telemetry; absent when none was recorded.
+         */
+        Odometer?: {
+          [key: string]: unknown;
+        };
+        /**
+         * { value, createdAt, unit? }, as in GET /api/1/vehicles/{vin}/telemetry; absent when none was recorded.
+         */
+        Location?: {
+          [key: string]: unknown;
+        };
+      } | null;
+      /**
+       * End `Odometer` less start `Odometer`, in `unit`; null when either is unknown.
+       */
+      distance?: number | null;
+      /**
+       * The `Odometer`'s unit.
+       */
+      unit?: string;
+      /**
+       * The purpose you gave the trip, with `PATCH /api/1/vehicles/{vin}/telemetry/trips/{id}`.
+       */
+      purpose?: 'business' | 'private' | null;
+      /**
+       * The note you gave the trip.
+       */
+      note?: string | null;
+    }>;
+    next_cursor?: number | null;
+  };
+};
+
+export type GetApi1VehiclesByVinTelemetryTripsResponse = GetApi1VehiclesByVinTelemetryTripsResponses[keyof GetApi1VehiclesByVinTelemetryTripsResponses];
+
+export type PatchApi1VehiclesByVinTelemetryTripsByIdData = {
+  body: {
+    purpose?: 'business' | 'private' | null;
+    note?: string | null;
+  };
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+    /**
+     * The trip's `id`.
+     */
+    id: number;
+  };
+  query?: never;
+  url: '/api/1/vehicles/{vin}/telemetry/trips/{id}';
+};
+
+export type PatchApi1VehiclesByVinTelemetryTripsByIdErrors = {
+  /**
+   * Default Response
+   */
+  default: unknown;
+};
+
+export type PatchApi1VehiclesByVinTelemetryTripsByIdResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response?: {
+      /**
+       * Unique per vehicle, in Unix milliseconds: a trip's start time, or for `unrecorded` the next trip's start time less 1, so the row comes, and is windowed by `start_date` and `end_date`, with that trip.
+       */
+      id?: number;
+      kind?: 'trip' | 'unrecorded';
+      start?: {
+        /**
+         * When the `Gear` value of this start or end was received.
+         */
+        at: string;
+        /**
+         * { value, createdAt, unit? }, as in GET /api/1/vehicles/{vin}/telemetry; absent when none was recorded.
+         */
+        Odometer?: {
+          [key: string]: unknown;
+        };
+        /**
+         * { value, createdAt, unit? }, as in GET /api/1/vehicles/{vin}/telemetry; absent when none was recorded.
+         */
+        Location?: {
+          [key: string]: unknown;
+        };
+      };
+      end?: {
+        /**
+         * When the `Gear` value of this start or end was received.
+         */
+        at: string;
+        /**
+         * { value, createdAt, unit? }, as in GET /api/1/vehicles/{vin}/telemetry; absent when none was recorded.
+         */
+        Odometer?: {
+          [key: string]: unknown;
+        };
+        /**
+         * { value, createdAt, unit? }, as in GET /api/1/vehicles/{vin}/telemetry; absent when none was recorded.
+         */
+        Location?: {
+          [key: string]: unknown;
+        };
+      } | null;
+      /**
+       * End `Odometer` less start `Odometer`, in `unit`; null when either is unknown.
+       */
+      distance?: number | null;
+      /**
+       * The `Odometer`'s unit.
+       */
+      unit?: string;
+      /**
+       * The purpose you gave the trip, with `PATCH /api/1/vehicles/{vin}/telemetry/trips/{id}`.
+       */
+      purpose?: 'business' | 'private' | null;
+      /**
+       * The note you gave the trip.
+       */
+      note?: string | null;
+    };
+  };
+};
+
+export type PatchApi1VehiclesByVinTelemetryTripsByIdResponse = PatchApi1VehiclesByVinTelemetryTripsByIdResponses[keyof PatchApi1VehiclesByVinTelemetryTripsByIdResponses];
 
 export type DeleteApi1VehiclesByVinDriversData = {
   body?: never;
@@ -17141,6 +17645,10 @@ export type PostApi1VehiclesByVinCustomCommandSetOutletsErrors = {
   /**
    * Error response
    */
+  409: Def0;
+  /**
+   * Error response
+   */
   421: Def0;
   /**
    * Error response
@@ -17223,6 +17731,10 @@ export type PostApi1VehiclesByVinCustomCommandSetOutletSocLimitErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * Error response
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -17311,6 +17823,10 @@ export type PostApi1VehiclesByVinCustomCommandSetPowerFeedErrors = {
   /**
    * Error response
    */
+  409: Def0;
+  /**
+   * Error response
+   */
   421: Def0;
   /**
    * Error response
@@ -17393,6 +17909,10 @@ export type PostApi1VehiclesByVinCustomCommandSetPowerFeedSocLimitErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * Error response
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -17481,6 +18001,10 @@ export type PostApi1VehiclesByVinCustomCommandSetTrailerLightTestErrors = {
   /**
    * Error response
    */
+  409: Def0;
+  /**
+   * Error response
+   */
   421: Def0;
   /**
    * Error response
@@ -17563,6 +18087,10 @@ export type PostApi1VehiclesByVinCustomCommandSetTruckBedLightAutoErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * Error response
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -17651,6 +18179,10 @@ export type PostApi1VehiclesByVinCustomCommandSetTruckBedLightBrightnessErrors =
   /**
    * Error response
    */
+  409: Def0;
+  /**
+   * Error response
+   */
   421: Def0;
   /**
    * Error response
@@ -17733,6 +18265,10 @@ export type PostApi1VehiclesByVinCustomCommandSetLightbarBrightnessErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * Error response
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -17821,6 +18357,10 @@ export type PostApi1VehiclesByVinCustomCommandSetLightbarMiddleErrors = {
   /**
    * Error response
    */
+  409: Def0;
+  /**
+   * Error response
+   */
   421: Def0;
   /**
    * Error response
@@ -17903,6 +18443,10 @@ export type PostApi1VehiclesByVinCustomCommandSetLightbarDitchErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * Error response
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -18454,6 +18998,172 @@ export type PostApi1VehiclesByVinCustomCommandSetSuspensionLevelResponses = {
 };
 
 export type PostApi1VehiclesByVinCustomCommandSetSuspensionLevelResponse = PostApi1VehiclesByVinCustomCommandSetSuspensionLevelResponses[keyof PostApi1VehiclesByVinCustomCommandSetSuspensionLevelResponses];
+
+export type PostApi1VehiclesByVinCustomCommandStartManualPreconditioningData = {
+  body?: never;
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: never;
+  url: '/api/1/vehicles/{vin}/custom_command/start_manual_preconditioning';
+};
+
+export type PostApi1VehiclesByVinCustomCommandStartManualPreconditioningErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  404: Def0;
+  /**
+   * Error response
+   */
+  405: Def0;
+  /**
+   * Error response
+   */
+  408: Def0;
+  /**
+   * Error response
+   */
+  421: Def0;
+  /**
+   * Error response
+   */
+  422: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  500: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+  /**
+   * Error response
+   */
+  504: Def0;
+};
+
+export type PostApi1VehiclesByVinCustomCommandStartManualPreconditioningError = PostApi1VehiclesByVinCustomCommandStartManualPreconditioningErrors[keyof PostApi1VehiclesByVinCustomCommandStartManualPreconditioningErrors];
+
+export type PostApi1VehiclesByVinCustomCommandStartManualPreconditioningResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response: {
+      result: boolean;
+      reason?: string;
+    };
+  };
+};
+
+export type PostApi1VehiclesByVinCustomCommandStartManualPreconditioningResponse = PostApi1VehiclesByVinCustomCommandStartManualPreconditioningResponses[keyof PostApi1VehiclesByVinCustomCommandStartManualPreconditioningResponses];
+
+export type PostApi1VehiclesByVinCustomCommandStopManualPreconditioningData = {
+  body?: never;
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: never;
+  url: '/api/1/vehicles/{vin}/custom_command/stop_manual_preconditioning';
+};
+
+export type PostApi1VehiclesByVinCustomCommandStopManualPreconditioningErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  404: Def0;
+  /**
+   * Error response
+   */
+  405: Def0;
+  /**
+   * Error response
+   */
+  408: Def0;
+  /**
+   * Error response
+   */
+  421: Def0;
+  /**
+   * Error response
+   */
+  422: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  500: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+  /**
+   * Error response
+   */
+  504: Def0;
+};
+
+export type PostApi1VehiclesByVinCustomCommandStopManualPreconditioningError = PostApi1VehiclesByVinCustomCommandStopManualPreconditioningErrors[keyof PostApi1VehiclesByVinCustomCommandStopManualPreconditioningErrors];
+
+export type PostApi1VehiclesByVinCustomCommandStopManualPreconditioningResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response: {
+      result: boolean;
+      reason?: string;
+    };
+  };
+};
+
+export type PostApi1VehiclesByVinCustomCommandStopManualPreconditioningResponse = PostApi1VehiclesByVinCustomCommandStopManualPreconditioningResponses[keyof PostApi1VehiclesByVinCustomCommandStopManualPreconditioningResponses];
 
 export type PostApi1VehiclesByVinCustomCommandGetNearbyChargingSitesData = {
   body: {
@@ -23452,6 +24162,10 @@ export type GetApiAutomationsResponses = {
        */
       mode: 'single';
       /**
+       * Switch the rule off after its first run: the first time a trigger fires it, its conditions pass and its actions are sent, whether or not every action succeeds. The rule stays saved, disabled, and enabled switches it back on for one more run. Run actions now does not switch it off. A rule without it is not fire_once.
+       */
+      fire_once?: boolean;
+      /**
        * IANA time zone, such as Australia/Brisbane
        */
       tz: string;
@@ -23470,11 +24184,15 @@ export type GetApiAutomationsResponses = {
         /**
          * The vehicle whose telemetry fires the trigger. It must be one of yours.
          */
-        vin: string;
+        vin?: string;
+        /**
+         * The energy site whose status fires the trigger, in place of vin. It must be one of yours. field is then an energy site field: a member of the site's live_status, which Teslemetry polls about every 30 seconds, or of its site_info, polled about every 5 minutes. A change is seen at that pace.
+         */
+        site_id?: number;
         /**
          * Telemetry field name
          */
-        field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'AccessoryRail' | 'AutoSeatClimateLeft' | 'AutoSeatClimateRight' | 'AutomaticBlindSpotCamera' | 'AutomaticEmergencyBrakingOff' | 'BMSState' | 'BatteryHeaterOn' | 'BatteryLevel' | 'BlindSpotCollisionWarningChime' | 'BmsFullchargecomplete' | 'BrakePedal' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'Cabin12vPortKeepOn' | 'Cabin48vPortKeepOn' | 'CabinOverheatProtectionMode' | 'CabinOverheatProtectionTemperatureLimit' | 'CarType' | 'CenterDisplay' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeEnableRequest' | 'ChargeLimitSoc' | 'ChargePort' | 'ChargePortColdWeatherMode' | 'ChargePortDoorOpen' | 'ChargePortLatch' | 'ChargeRateMilePerHour' | 'ChargeState' | 'ChargerPhases' | 'ChargerVoltage' | 'ChargingCableType' | 'ClimateKeeperMode' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseFollowDistance' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DCDCEnable' | 'DefrostForPreconditioning' | 'DefrostMode' | 'DestinationName' | 'DetailedChargeState' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStateF' | 'DiStateR' | 'DiStateREL' | 'DiStateRER' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'DriveRail' | 'DriverSeatBelt' | 'DriverSeatOccupied' | 'EfficiencyPackage' | 'EmergencyLaneDepartureAvoidance' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'EuropeVehicle' | 'ExpectedEnergyPercentAtTripArrival' | 'ExteriorColor' | 'FastChargerPresent' | 'FastChargerType' | 'FdWindow' | 'ForwardCollisionWarning' | 'FpWindow' | 'Gear' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GpsState' | 'GradeEstimatePercent' | 'GuestModeEnabled' | 'GuestModeMobileAccessState' | 'HomelinkDeviceCount' | 'HomelinkNearby' | 'HvacACEnabled' | 'HvacAutoMode' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacPower' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatAuto' | 'HvacSteeringWheelHeatLevel' | 'Hvil' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LaneDepartureAvoidance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LightsHazardsActive' | 'LightsHighBeams' | 'LightsTurnSignal' | 'LocatedAtFavorite' | 'LocatedAtHome' | 'LocatedAtWork' | 'Locked' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingAlbum' | 'MediaNowPlayingArtist' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MediaNowPlayingStation' | 'MediaNowPlayingTitle' | 'MediaPlaybackSource' | 'MediaPlaybackStatus' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NotEnoughPowerToHeat' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OffroadLightbarPresent' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PassengerSeatBelt' | 'PedalPosition' | 'PinToDriveEnabled' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'PowershareStatus' | 'PowershareStopReason' | 'PowershareType' | 'PreconditioningEnabled' | 'RatedRange' | 'RdWindow' | 'RearDefrostEnabled' | 'RearDisplayHvacEnabled' | 'RearSeatHeaters' | 'RemoteStartActive' | 'RemoteStartEnabled' | 'RightHandDrive' | 'RoofColor' | 'RouteLine' | 'RouteTrafficMinutesDelay' | 'RpWindow' | 'ScheduledChargingMode' | 'ScheduledChargingPending' | 'ScheduledChargingStartTime' | 'ScheduledDepartureTime' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SeatVentEnabled' | 'SelfDrivingMilesSinceReset' | 'SelfDrivingSoftwareVersion' | 'SemiCruiseSpeedLimitMph' | 'SemiTrailerLatched' | 'SemiVehicleMassKg' | 'SemitruckPassengerSeatFoldPosition' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'SemitruckTractorParkBrakeStatus' | 'SemitruckTrailerParkBrakeStatus' | 'SentryMode' | 'ServiceMode' | 'Setting24HourTime' | 'SettingChargeUnit' | 'SettingDistanceUnit' | 'SettingTemperatureUnit' | 'SettingTirePressureUnit' | 'Soc' | 'SoftwareUpdateAvailable' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInProgress' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'SoftwareUpdateVersion' | 'SpeedLimitMode' | 'SpeedLimitWarning' | 'SunroofInstalled' | 'SuperchargerSessionTripPlanner' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TonneauPosition' | 'TonneauTentMode' | 'TpmsHardWarnings' | 'TpmsLastSeenPressureTimeFl' | 'TpmsLastSeenPressureTimeFr' | 'TpmsLastSeenPressureTimeRl' | 'TpmsLastSeenPressureTimeRr' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'TpmsSoftWarnings' | 'Trim' | 'ValetModeEnabled' | 'VehicleName' | 'VehicleSpeed' | 'Version' | 'WheelType' | 'WiperHeatEnabled';
+        field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'AccessoryRail' | 'AutoSeatClimateLeft' | 'AutoSeatClimateRight' | 'AutomaticBlindSpotCamera' | 'AutomaticEmergencyBrakingOff' | 'BMSState' | 'BatteryHeaterOn' | 'BatteryLevel' | 'BlindSpotCollisionWarningChime' | 'BmsFullchargecomplete' | 'BrakePedal' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'Cabin12vPortKeepOn' | 'Cabin48vPortKeepOn' | 'CabinOverheatProtectionMode' | 'CabinOverheatProtectionTemperatureLimit' | 'CarType' | 'CenterDisplay' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeEnableRequest' | 'ChargeLimitSoc' | 'ChargePort' | 'ChargePortColdWeatherMode' | 'ChargePortDoorOpen' | 'ChargePortLatch' | 'ChargeRateMilePerHour' | 'ChargeState' | 'ChargerPhases' | 'ChargerVoltage' | 'ChargingCableType' | 'ClimateKeeperMode' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseFollowDistance' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DCDCEnable' | 'DefrostForPreconditioning' | 'DefrostMode' | 'DestinationName' | 'DetailedChargeState' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStateF' | 'DiStateR' | 'DiStateREL' | 'DiStateRER' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'DriveRail' | 'DriverSeatBelt' | 'DriverSeatOccupied' | 'EfficiencyPackage' | 'EmergencyLaneDepartureAvoidance' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'EuropeVehicle' | 'ExpectedEnergyPercentAtTripArrival' | 'ExteriorColor' | 'FastChargerPresent' | 'FastChargerType' | 'FdWindow' | 'ForwardCollisionWarning' | 'FpWindow' | 'Gear' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GpsState' | 'GradeEstimatePercent' | 'GuestModeEnabled' | 'GuestModeMobileAccessState' | 'HomelinkDeviceCount' | 'HomelinkNearby' | 'HvacACEnabled' | 'HvacAutoMode' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacPower' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatAuto' | 'HvacSteeringWheelHeatLevel' | 'Hvil' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LaneDepartureAvoidance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LightsHazardsActive' | 'LightsHighBeams' | 'LightsTurnSignal' | 'LocatedAtFavorite' | 'LocatedAtHome' | 'LocatedAtWork' | 'Locked' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingAlbum' | 'MediaNowPlayingArtist' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MediaNowPlayingStation' | 'MediaNowPlayingTitle' | 'MediaPlaybackSource' | 'MediaPlaybackStatus' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NotEnoughPowerToHeat' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OffroadLightbarPresent' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PassengerSeatBelt' | 'PedalPosition' | 'PinToDriveEnabled' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'PowershareStatus' | 'PowershareStopReason' | 'PowershareType' | 'PreconditioningEnabled' | 'RatedRange' | 'RdWindow' | 'RearDefrostEnabled' | 'RearDisplayHvacEnabled' | 'RearSeatHeaters' | 'RemoteStartActive' | 'RemoteStartEnabled' | 'RightHandDrive' | 'RoofColor' | 'RouteLine' | 'RouteTrafficMinutesDelay' | 'RpWindow' | 'ScheduledChargingMode' | 'ScheduledChargingPending' | 'ScheduledChargingStartTime' | 'ScheduledDepartureTime' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SeatVentEnabled' | 'SelfDrivingMilesSinceReset' | 'SelfDrivingSoftwareVersion' | 'SemiCruiseSpeedLimitMph' | 'SemiTrailerLatched' | 'SemiVehicleMassKg' | 'SemitruckPassengerSeatFoldPosition' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'SemitruckTractorParkBrakeStatus' | 'SemitruckTrailerParkBrakeStatus' | 'SentryMode' | 'ServiceMode' | 'Setting24HourTime' | 'SettingChargeUnit' | 'SettingDistanceUnit' | 'SettingTemperatureUnit' | 'SettingTirePressureUnit' | 'Soc' | 'SoftwareUpdateAvailable' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInProgress' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'SoftwareUpdateVersion' | 'SpeedLimitMode' | 'SpeedLimitWarning' | 'SunroofInstalled' | 'SuperchargerSessionTripPlanner' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TonneauPosition' | 'TonneauTentMode' | 'TpmsHardWarnings' | 'TpmsLastSeenPressureTimeFl' | 'TpmsLastSeenPressureTimeFr' | 'TpmsLastSeenPressureTimeRl' | 'TpmsLastSeenPressureTimeRr' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'TpmsSoftWarnings' | 'Trim' | 'ValetModeEnabled' | 'VehicleName' | 'VehicleSpeed' | 'Version' | 'WheelType' | 'WiperHeatEnabled' | 'percentage_charged' | 'battery_power' | 'solar_power' | 'load_power' | 'grid_power' | 'generator_power' | 'grid_status' | 'island_status' | 'storm_mode_active' | 'backup_reserve_percent' | 'default_real_mode';
         /**
          * The value the field changes from
          */
@@ -23500,11 +24218,15 @@ export type GetApiAutomationsResponses = {
         /**
          * The vehicle whose telemetry fires the trigger. It must be one of yours.
          */
-        vin: string;
+        vin?: string;
+        /**
+         * The energy site whose status fires the trigger, in place of vin. It must be one of yours. field is then an energy site field: a member of the site's live_status, which Teslemetry polls about every 30 seconds, or of its site_info, polled about every 5 minutes. A change is seen at that pace.
+         */
+        site_id?: number;
         /**
          * Numeric telemetry field name
          */
-        field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'BatteryLevel' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeLimitSoc' | 'ChargeRateMilePerHour' | 'ChargerPhases' | 'ChargerVoltage' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'ExpectedEnergyPercentAtTripArrival' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GradeEstimatePercent' | 'HomelinkDeviceCount' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatLevel' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PedalPosition' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'RatedRange' | 'RouteTrafficMinutesDelay' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SelfDrivingMilesSinceReset' | 'SemiCruiseSpeedLimitMph' | 'SemiVehicleMassKg' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'Soc' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'VehicleSpeed';
+        field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'BatteryLevel' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeLimitSoc' | 'ChargeRateMilePerHour' | 'ChargerPhases' | 'ChargerVoltage' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'ExpectedEnergyPercentAtTripArrival' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GradeEstimatePercent' | 'HomelinkDeviceCount' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatLevel' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PedalPosition' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'RatedRange' | 'RouteTrafficMinutesDelay' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SelfDrivingMilesSinceReset' | 'SemiCruiseSpeedLimitMph' | 'SemiVehicleMassKg' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'Soc' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'VehicleSpeed' | 'percentage_charged' | 'battery_power' | 'solar_power' | 'load_power' | 'grid_power' | 'generator_power' | 'backup_reserve_percent';
         /**
          * Fires when the value rises above this
          */
@@ -23517,7 +24239,13 @@ export type GetApiAutomationsResponses = {
          * Seconds the value must hold after the change before the rule runs. A further change of the field (a state trigger) or a value outside the range (a numeric trigger) cancels the wait. The wait does not survive an engine restart.
          */
         for?: number;
-      })>;
+      }) | {
+        type: 'interval';
+        /**
+         * Fires every this many minutes, counted from midnight in the rule's time zone: 15 fires at :00, :15, :30 and :45. An interval that does not divide a day restarts at midnight. At least 5.
+         */
+        minutes: number;
+      }>;
       /**
        * Every condition must pass. Groups nest at most 3 deep, and a rule holds at most 30 conditions in all.
        */
@@ -23529,13 +24257,17 @@ export type GetApiAutomationsResponses = {
         type?: 'api';
         method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
         /**
-         * A public /api/ route. When the route names a vehicle or energy site, it must be one of yours.
+         * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup. When the route names a vehicle or energy site, it must be one of yours.
          */
         path: string;
         /**
          * Request body. Validated by the route itself when the action runs.
          */
         body?: unknown;
+        /**
+         * Count this action as skipped instead of failed when the vehicle refuses it because it is already in the state the command asks for (for example not_charging, is_charging, already_set). The command is always sent. Only the vehicle commands marked x-automation-skip-same-state take it.
+         */
+        skip_same_state?: boolean;
       } | {
         type: 'delay';
         /**
@@ -23545,6 +24277,36 @@ export type GetApiAutomationsResponses = {
       }>;
       created: string;
       updated: string;
+      /**
+       * What outside the rule stops a part of it working, from the account's recorded state; empty when nothing is known to. The rule is saved and shown either way.
+       */
+      issues: Array<{
+        /**
+         * field_not_streamed: a trigger or condition reads a telemetry field the vehicle does not stream. vehicle_key_not_paired: an action commands a vehicle that only accepts commands signed with the virtual key, which is not paired. energy_key_not_verified: an action sends an energy gateway command and the gateway has not verified Teslemetry's key.
+         */
+        type: 'field_not_streamed' | 'vehicle_key_not_paired' | 'energy_key_not_verified';
+        /**
+         * JSON pointer of the part of the rule that cannot work, such as /conditions/0/field
+         */
+        path: string;
+        message: string;
+        /**
+         * How to fix it. api: send this request as given, for example to PATCH /api/config/{vin} to start streaming the field. link: the console page where the user fixes it.
+         */
+        fix: {
+          type: 'api';
+          method: string;
+          path: string;
+          body?: unknown;
+        } | {
+          type: 'link';
+          url: string;
+        };
+        /**
+         * When the rule's latest run failed at this part; absent when it did not
+         */
+        failed_at?: string;
+      }>;
     }>;
   };
 };
@@ -23559,6 +24321,10 @@ export type PostApiAutomationsData = {
      * Only single is valid in v1
      */
     mode?: 'single';
+    /**
+     * Switch the rule off after its first run: the first time a trigger fires it, its conditions pass and its actions are sent, whether or not every action succeeds. The rule stays saved, disabled, and enabled switches it back on for one more run. Run actions now does not switch it off. A rule without it is not fire_once.
+     */
+    fire_once?: boolean;
     /**
      * IANA time zone, such as Australia/Brisbane
      */
@@ -23578,11 +24344,15 @@ export type PostApiAutomationsData = {
       /**
        * The vehicle whose telemetry fires the trigger. It must be one of yours.
        */
-      vin: string;
+      vin?: string;
+      /**
+       * The energy site whose status fires the trigger, in place of vin. It must be one of yours. field is then an energy site field: a member of the site's live_status, which Teslemetry polls about every 30 seconds, or of its site_info, polled about every 5 minutes. A change is seen at that pace.
+       */
+      site_id?: number;
       /**
        * Telemetry field name
        */
-      field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'AccessoryRail' | 'AutoSeatClimateLeft' | 'AutoSeatClimateRight' | 'AutomaticBlindSpotCamera' | 'AutomaticEmergencyBrakingOff' | 'BMSState' | 'BatteryHeaterOn' | 'BatteryLevel' | 'BlindSpotCollisionWarningChime' | 'BmsFullchargecomplete' | 'BrakePedal' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'Cabin12vPortKeepOn' | 'Cabin48vPortKeepOn' | 'CabinOverheatProtectionMode' | 'CabinOverheatProtectionTemperatureLimit' | 'CarType' | 'CenterDisplay' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeEnableRequest' | 'ChargeLimitSoc' | 'ChargePort' | 'ChargePortColdWeatherMode' | 'ChargePortDoorOpen' | 'ChargePortLatch' | 'ChargeRateMilePerHour' | 'ChargeState' | 'ChargerPhases' | 'ChargerVoltage' | 'ChargingCableType' | 'ClimateKeeperMode' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseFollowDistance' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DCDCEnable' | 'DefrostForPreconditioning' | 'DefrostMode' | 'DestinationName' | 'DetailedChargeState' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStateF' | 'DiStateR' | 'DiStateREL' | 'DiStateRER' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'DriveRail' | 'DriverSeatBelt' | 'DriverSeatOccupied' | 'EfficiencyPackage' | 'EmergencyLaneDepartureAvoidance' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'EuropeVehicle' | 'ExpectedEnergyPercentAtTripArrival' | 'ExteriorColor' | 'FastChargerPresent' | 'FastChargerType' | 'FdWindow' | 'ForwardCollisionWarning' | 'FpWindow' | 'Gear' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GpsState' | 'GradeEstimatePercent' | 'GuestModeEnabled' | 'GuestModeMobileAccessState' | 'HomelinkDeviceCount' | 'HomelinkNearby' | 'HvacACEnabled' | 'HvacAutoMode' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacPower' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatAuto' | 'HvacSteeringWheelHeatLevel' | 'Hvil' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LaneDepartureAvoidance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LightsHazardsActive' | 'LightsHighBeams' | 'LightsTurnSignal' | 'LocatedAtFavorite' | 'LocatedAtHome' | 'LocatedAtWork' | 'Locked' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingAlbum' | 'MediaNowPlayingArtist' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MediaNowPlayingStation' | 'MediaNowPlayingTitle' | 'MediaPlaybackSource' | 'MediaPlaybackStatus' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NotEnoughPowerToHeat' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OffroadLightbarPresent' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PassengerSeatBelt' | 'PedalPosition' | 'PinToDriveEnabled' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'PowershareStatus' | 'PowershareStopReason' | 'PowershareType' | 'PreconditioningEnabled' | 'RatedRange' | 'RdWindow' | 'RearDefrostEnabled' | 'RearDisplayHvacEnabled' | 'RearSeatHeaters' | 'RemoteStartActive' | 'RemoteStartEnabled' | 'RightHandDrive' | 'RoofColor' | 'RouteLine' | 'RouteTrafficMinutesDelay' | 'RpWindow' | 'ScheduledChargingMode' | 'ScheduledChargingPending' | 'ScheduledChargingStartTime' | 'ScheduledDepartureTime' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SeatVentEnabled' | 'SelfDrivingMilesSinceReset' | 'SelfDrivingSoftwareVersion' | 'SemiCruiseSpeedLimitMph' | 'SemiTrailerLatched' | 'SemiVehicleMassKg' | 'SemitruckPassengerSeatFoldPosition' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'SemitruckTractorParkBrakeStatus' | 'SemitruckTrailerParkBrakeStatus' | 'SentryMode' | 'ServiceMode' | 'Setting24HourTime' | 'SettingChargeUnit' | 'SettingDistanceUnit' | 'SettingTemperatureUnit' | 'SettingTirePressureUnit' | 'Soc' | 'SoftwareUpdateAvailable' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInProgress' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'SoftwareUpdateVersion' | 'SpeedLimitMode' | 'SpeedLimitWarning' | 'SunroofInstalled' | 'SuperchargerSessionTripPlanner' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TonneauPosition' | 'TonneauTentMode' | 'TpmsHardWarnings' | 'TpmsLastSeenPressureTimeFl' | 'TpmsLastSeenPressureTimeFr' | 'TpmsLastSeenPressureTimeRl' | 'TpmsLastSeenPressureTimeRr' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'TpmsSoftWarnings' | 'Trim' | 'ValetModeEnabled' | 'VehicleName' | 'VehicleSpeed' | 'Version' | 'WheelType' | 'WiperHeatEnabled';
+      field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'AccessoryRail' | 'AutoSeatClimateLeft' | 'AutoSeatClimateRight' | 'AutomaticBlindSpotCamera' | 'AutomaticEmergencyBrakingOff' | 'BMSState' | 'BatteryHeaterOn' | 'BatteryLevel' | 'BlindSpotCollisionWarningChime' | 'BmsFullchargecomplete' | 'BrakePedal' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'Cabin12vPortKeepOn' | 'Cabin48vPortKeepOn' | 'CabinOverheatProtectionMode' | 'CabinOverheatProtectionTemperatureLimit' | 'CarType' | 'CenterDisplay' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeEnableRequest' | 'ChargeLimitSoc' | 'ChargePort' | 'ChargePortColdWeatherMode' | 'ChargePortDoorOpen' | 'ChargePortLatch' | 'ChargeRateMilePerHour' | 'ChargeState' | 'ChargerPhases' | 'ChargerVoltage' | 'ChargingCableType' | 'ClimateKeeperMode' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseFollowDistance' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DCDCEnable' | 'DefrostForPreconditioning' | 'DefrostMode' | 'DestinationName' | 'DetailedChargeState' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStateF' | 'DiStateR' | 'DiStateREL' | 'DiStateRER' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'DriveRail' | 'DriverSeatBelt' | 'DriverSeatOccupied' | 'EfficiencyPackage' | 'EmergencyLaneDepartureAvoidance' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'EuropeVehicle' | 'ExpectedEnergyPercentAtTripArrival' | 'ExteriorColor' | 'FastChargerPresent' | 'FastChargerType' | 'FdWindow' | 'ForwardCollisionWarning' | 'FpWindow' | 'Gear' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GpsState' | 'GradeEstimatePercent' | 'GuestModeEnabled' | 'GuestModeMobileAccessState' | 'HomelinkDeviceCount' | 'HomelinkNearby' | 'HvacACEnabled' | 'HvacAutoMode' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacPower' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatAuto' | 'HvacSteeringWheelHeatLevel' | 'Hvil' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LaneDepartureAvoidance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LightsHazardsActive' | 'LightsHighBeams' | 'LightsTurnSignal' | 'LocatedAtFavorite' | 'LocatedAtHome' | 'LocatedAtWork' | 'Locked' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingAlbum' | 'MediaNowPlayingArtist' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MediaNowPlayingStation' | 'MediaNowPlayingTitle' | 'MediaPlaybackSource' | 'MediaPlaybackStatus' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NotEnoughPowerToHeat' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OffroadLightbarPresent' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PassengerSeatBelt' | 'PedalPosition' | 'PinToDriveEnabled' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'PowershareStatus' | 'PowershareStopReason' | 'PowershareType' | 'PreconditioningEnabled' | 'RatedRange' | 'RdWindow' | 'RearDefrostEnabled' | 'RearDisplayHvacEnabled' | 'RearSeatHeaters' | 'RemoteStartActive' | 'RemoteStartEnabled' | 'RightHandDrive' | 'RoofColor' | 'RouteLine' | 'RouteTrafficMinutesDelay' | 'RpWindow' | 'ScheduledChargingMode' | 'ScheduledChargingPending' | 'ScheduledChargingStartTime' | 'ScheduledDepartureTime' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SeatVentEnabled' | 'SelfDrivingMilesSinceReset' | 'SelfDrivingSoftwareVersion' | 'SemiCruiseSpeedLimitMph' | 'SemiTrailerLatched' | 'SemiVehicleMassKg' | 'SemitruckPassengerSeatFoldPosition' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'SemitruckTractorParkBrakeStatus' | 'SemitruckTrailerParkBrakeStatus' | 'SentryMode' | 'ServiceMode' | 'Setting24HourTime' | 'SettingChargeUnit' | 'SettingDistanceUnit' | 'SettingTemperatureUnit' | 'SettingTirePressureUnit' | 'Soc' | 'SoftwareUpdateAvailable' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInProgress' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'SoftwareUpdateVersion' | 'SpeedLimitMode' | 'SpeedLimitWarning' | 'SunroofInstalled' | 'SuperchargerSessionTripPlanner' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TonneauPosition' | 'TonneauTentMode' | 'TpmsHardWarnings' | 'TpmsLastSeenPressureTimeFl' | 'TpmsLastSeenPressureTimeFr' | 'TpmsLastSeenPressureTimeRl' | 'TpmsLastSeenPressureTimeRr' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'TpmsSoftWarnings' | 'Trim' | 'ValetModeEnabled' | 'VehicleName' | 'VehicleSpeed' | 'Version' | 'WheelType' | 'WiperHeatEnabled' | 'percentage_charged' | 'battery_power' | 'solar_power' | 'load_power' | 'grid_power' | 'generator_power' | 'grid_status' | 'island_status' | 'storm_mode_active' | 'backup_reserve_percent' | 'default_real_mode';
       /**
        * The value the field changes from
        */
@@ -23608,11 +24378,15 @@ export type PostApiAutomationsData = {
       /**
        * The vehicle whose telemetry fires the trigger. It must be one of yours.
        */
-      vin: string;
+      vin?: string;
+      /**
+       * The energy site whose status fires the trigger, in place of vin. It must be one of yours. field is then an energy site field: a member of the site's live_status, which Teslemetry polls about every 30 seconds, or of its site_info, polled about every 5 minutes. A change is seen at that pace.
+       */
+      site_id?: number;
       /**
        * Numeric telemetry field name
        */
-      field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'BatteryLevel' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeLimitSoc' | 'ChargeRateMilePerHour' | 'ChargerPhases' | 'ChargerVoltage' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'ExpectedEnergyPercentAtTripArrival' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GradeEstimatePercent' | 'HomelinkDeviceCount' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatLevel' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PedalPosition' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'RatedRange' | 'RouteTrafficMinutesDelay' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SelfDrivingMilesSinceReset' | 'SemiCruiseSpeedLimitMph' | 'SemiVehicleMassKg' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'Soc' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'VehicleSpeed';
+      field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'BatteryLevel' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeLimitSoc' | 'ChargeRateMilePerHour' | 'ChargerPhases' | 'ChargerVoltage' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'ExpectedEnergyPercentAtTripArrival' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GradeEstimatePercent' | 'HomelinkDeviceCount' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatLevel' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PedalPosition' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'RatedRange' | 'RouteTrafficMinutesDelay' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SelfDrivingMilesSinceReset' | 'SemiCruiseSpeedLimitMph' | 'SemiVehicleMassKg' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'Soc' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'VehicleSpeed' | 'percentage_charged' | 'battery_power' | 'solar_power' | 'load_power' | 'grid_power' | 'generator_power' | 'backup_reserve_percent';
       /**
        * Fires when the value rises above this
        */
@@ -23625,7 +24399,13 @@ export type PostApiAutomationsData = {
        * Seconds the value must hold after the change before the rule runs. A further change of the field (a state trigger) or a value outside the range (a numeric trigger) cancels the wait. The wait does not survive an engine restart.
        */
       for?: number;
-    })>;
+    }) | {
+      type: 'interval';
+      /**
+       * Fires every this many minutes, counted from midnight in the rule's time zone: 15 fires at :00, :15, :30 and :45. An interval that does not divide a day restarts at midnight. At least 5.
+       */
+      minutes: number;
+    }>;
     /**
      * Every condition must pass. Groups nest at most 3 deep, and a rule holds at most 30 conditions in all.
      */
@@ -23637,13 +24417,17 @@ export type PostApiAutomationsData = {
       type?: 'api';
       method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
       /**
-       * A public /api/ route. When the route names a vehicle or energy site, it must be one of yours.
+       * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup. When the route names a vehicle or energy site, it must be one of yours.
        */
       path: string;
       /**
        * Request body. Validated by the route itself when the action runs.
        */
       body?: unknown;
+      /**
+       * Count this action as skipped instead of failed when the vehicle refuses it because it is already in the state the command asks for (for example not_charging, is_charging, already_set). The command is always sent. Only the vehicle commands marked x-automation-skip-same-state take it.
+       */
+      skip_same_state?: boolean;
     } | {
       type: 'delay';
       /**
@@ -23692,6 +24476,10 @@ export type PostApiAutomationsValidateData = {
      */
     mode?: 'single';
     /**
+     * Switch the rule off after its first run: the first time a trigger fires it, its conditions pass and its actions are sent, whether or not every action succeeds. The rule stays saved, disabled, and enabled switches it back on for one more run. Run actions now does not switch it off. A rule without it is not fire_once.
+     */
+    fire_once?: boolean;
+    /**
      * IANA time zone, such as Australia/Brisbane
      */
     tz: string;
@@ -23710,11 +24498,15 @@ export type PostApiAutomationsValidateData = {
       /**
        * The vehicle whose telemetry fires the trigger. It must be one of yours.
        */
-      vin: string;
+      vin?: string;
+      /**
+       * The energy site whose status fires the trigger, in place of vin. It must be one of yours. field is then an energy site field: a member of the site's live_status, which Teslemetry polls about every 30 seconds, or of its site_info, polled about every 5 minutes. A change is seen at that pace.
+       */
+      site_id?: number;
       /**
        * Telemetry field name
        */
-      field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'AccessoryRail' | 'AutoSeatClimateLeft' | 'AutoSeatClimateRight' | 'AutomaticBlindSpotCamera' | 'AutomaticEmergencyBrakingOff' | 'BMSState' | 'BatteryHeaterOn' | 'BatteryLevel' | 'BlindSpotCollisionWarningChime' | 'BmsFullchargecomplete' | 'BrakePedal' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'Cabin12vPortKeepOn' | 'Cabin48vPortKeepOn' | 'CabinOverheatProtectionMode' | 'CabinOverheatProtectionTemperatureLimit' | 'CarType' | 'CenterDisplay' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeEnableRequest' | 'ChargeLimitSoc' | 'ChargePort' | 'ChargePortColdWeatherMode' | 'ChargePortDoorOpen' | 'ChargePortLatch' | 'ChargeRateMilePerHour' | 'ChargeState' | 'ChargerPhases' | 'ChargerVoltage' | 'ChargingCableType' | 'ClimateKeeperMode' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseFollowDistance' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DCDCEnable' | 'DefrostForPreconditioning' | 'DefrostMode' | 'DestinationName' | 'DetailedChargeState' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStateF' | 'DiStateR' | 'DiStateREL' | 'DiStateRER' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'DriveRail' | 'DriverSeatBelt' | 'DriverSeatOccupied' | 'EfficiencyPackage' | 'EmergencyLaneDepartureAvoidance' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'EuropeVehicle' | 'ExpectedEnergyPercentAtTripArrival' | 'ExteriorColor' | 'FastChargerPresent' | 'FastChargerType' | 'FdWindow' | 'ForwardCollisionWarning' | 'FpWindow' | 'Gear' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GpsState' | 'GradeEstimatePercent' | 'GuestModeEnabled' | 'GuestModeMobileAccessState' | 'HomelinkDeviceCount' | 'HomelinkNearby' | 'HvacACEnabled' | 'HvacAutoMode' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacPower' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatAuto' | 'HvacSteeringWheelHeatLevel' | 'Hvil' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LaneDepartureAvoidance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LightsHazardsActive' | 'LightsHighBeams' | 'LightsTurnSignal' | 'LocatedAtFavorite' | 'LocatedAtHome' | 'LocatedAtWork' | 'Locked' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingAlbum' | 'MediaNowPlayingArtist' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MediaNowPlayingStation' | 'MediaNowPlayingTitle' | 'MediaPlaybackSource' | 'MediaPlaybackStatus' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NotEnoughPowerToHeat' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OffroadLightbarPresent' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PassengerSeatBelt' | 'PedalPosition' | 'PinToDriveEnabled' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'PowershareStatus' | 'PowershareStopReason' | 'PowershareType' | 'PreconditioningEnabled' | 'RatedRange' | 'RdWindow' | 'RearDefrostEnabled' | 'RearDisplayHvacEnabled' | 'RearSeatHeaters' | 'RemoteStartActive' | 'RemoteStartEnabled' | 'RightHandDrive' | 'RoofColor' | 'RouteLine' | 'RouteTrafficMinutesDelay' | 'RpWindow' | 'ScheduledChargingMode' | 'ScheduledChargingPending' | 'ScheduledChargingStartTime' | 'ScheduledDepartureTime' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SeatVentEnabled' | 'SelfDrivingMilesSinceReset' | 'SelfDrivingSoftwareVersion' | 'SemiCruiseSpeedLimitMph' | 'SemiTrailerLatched' | 'SemiVehicleMassKg' | 'SemitruckPassengerSeatFoldPosition' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'SemitruckTractorParkBrakeStatus' | 'SemitruckTrailerParkBrakeStatus' | 'SentryMode' | 'ServiceMode' | 'Setting24HourTime' | 'SettingChargeUnit' | 'SettingDistanceUnit' | 'SettingTemperatureUnit' | 'SettingTirePressureUnit' | 'Soc' | 'SoftwareUpdateAvailable' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInProgress' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'SoftwareUpdateVersion' | 'SpeedLimitMode' | 'SpeedLimitWarning' | 'SunroofInstalled' | 'SuperchargerSessionTripPlanner' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TonneauPosition' | 'TonneauTentMode' | 'TpmsHardWarnings' | 'TpmsLastSeenPressureTimeFl' | 'TpmsLastSeenPressureTimeFr' | 'TpmsLastSeenPressureTimeRl' | 'TpmsLastSeenPressureTimeRr' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'TpmsSoftWarnings' | 'Trim' | 'ValetModeEnabled' | 'VehicleName' | 'VehicleSpeed' | 'Version' | 'WheelType' | 'WiperHeatEnabled';
+      field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'AccessoryRail' | 'AutoSeatClimateLeft' | 'AutoSeatClimateRight' | 'AutomaticBlindSpotCamera' | 'AutomaticEmergencyBrakingOff' | 'BMSState' | 'BatteryHeaterOn' | 'BatteryLevel' | 'BlindSpotCollisionWarningChime' | 'BmsFullchargecomplete' | 'BrakePedal' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'Cabin12vPortKeepOn' | 'Cabin48vPortKeepOn' | 'CabinOverheatProtectionMode' | 'CabinOverheatProtectionTemperatureLimit' | 'CarType' | 'CenterDisplay' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeEnableRequest' | 'ChargeLimitSoc' | 'ChargePort' | 'ChargePortColdWeatherMode' | 'ChargePortDoorOpen' | 'ChargePortLatch' | 'ChargeRateMilePerHour' | 'ChargeState' | 'ChargerPhases' | 'ChargerVoltage' | 'ChargingCableType' | 'ClimateKeeperMode' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseFollowDistance' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DCDCEnable' | 'DefrostForPreconditioning' | 'DefrostMode' | 'DestinationName' | 'DetailedChargeState' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStateF' | 'DiStateR' | 'DiStateREL' | 'DiStateRER' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'DriveRail' | 'DriverSeatBelt' | 'DriverSeatOccupied' | 'EfficiencyPackage' | 'EmergencyLaneDepartureAvoidance' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'EuropeVehicle' | 'ExpectedEnergyPercentAtTripArrival' | 'ExteriorColor' | 'FastChargerPresent' | 'FastChargerType' | 'FdWindow' | 'ForwardCollisionWarning' | 'FpWindow' | 'Gear' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GpsState' | 'GradeEstimatePercent' | 'GuestModeEnabled' | 'GuestModeMobileAccessState' | 'HomelinkDeviceCount' | 'HomelinkNearby' | 'HvacACEnabled' | 'HvacAutoMode' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacPower' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatAuto' | 'HvacSteeringWheelHeatLevel' | 'Hvil' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LaneDepartureAvoidance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LightsHazardsActive' | 'LightsHighBeams' | 'LightsTurnSignal' | 'LocatedAtFavorite' | 'LocatedAtHome' | 'LocatedAtWork' | 'Locked' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingAlbum' | 'MediaNowPlayingArtist' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MediaNowPlayingStation' | 'MediaNowPlayingTitle' | 'MediaPlaybackSource' | 'MediaPlaybackStatus' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NotEnoughPowerToHeat' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OffroadLightbarPresent' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PassengerSeatBelt' | 'PedalPosition' | 'PinToDriveEnabled' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'PowershareStatus' | 'PowershareStopReason' | 'PowershareType' | 'PreconditioningEnabled' | 'RatedRange' | 'RdWindow' | 'RearDefrostEnabled' | 'RearDisplayHvacEnabled' | 'RearSeatHeaters' | 'RemoteStartActive' | 'RemoteStartEnabled' | 'RightHandDrive' | 'RoofColor' | 'RouteLine' | 'RouteTrafficMinutesDelay' | 'RpWindow' | 'ScheduledChargingMode' | 'ScheduledChargingPending' | 'ScheduledChargingStartTime' | 'ScheduledDepartureTime' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SeatVentEnabled' | 'SelfDrivingMilesSinceReset' | 'SelfDrivingSoftwareVersion' | 'SemiCruiseSpeedLimitMph' | 'SemiTrailerLatched' | 'SemiVehicleMassKg' | 'SemitruckPassengerSeatFoldPosition' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'SemitruckTractorParkBrakeStatus' | 'SemitruckTrailerParkBrakeStatus' | 'SentryMode' | 'ServiceMode' | 'Setting24HourTime' | 'SettingChargeUnit' | 'SettingDistanceUnit' | 'SettingTemperatureUnit' | 'SettingTirePressureUnit' | 'Soc' | 'SoftwareUpdateAvailable' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInProgress' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'SoftwareUpdateVersion' | 'SpeedLimitMode' | 'SpeedLimitWarning' | 'SunroofInstalled' | 'SuperchargerSessionTripPlanner' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TonneauPosition' | 'TonneauTentMode' | 'TpmsHardWarnings' | 'TpmsLastSeenPressureTimeFl' | 'TpmsLastSeenPressureTimeFr' | 'TpmsLastSeenPressureTimeRl' | 'TpmsLastSeenPressureTimeRr' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'TpmsSoftWarnings' | 'Trim' | 'ValetModeEnabled' | 'VehicleName' | 'VehicleSpeed' | 'Version' | 'WheelType' | 'WiperHeatEnabled' | 'percentage_charged' | 'battery_power' | 'solar_power' | 'load_power' | 'grid_power' | 'generator_power' | 'grid_status' | 'island_status' | 'storm_mode_active' | 'backup_reserve_percent' | 'default_real_mode';
       /**
        * The value the field changes from
        */
@@ -23740,11 +24532,15 @@ export type PostApiAutomationsValidateData = {
       /**
        * The vehicle whose telemetry fires the trigger. It must be one of yours.
        */
-      vin: string;
+      vin?: string;
+      /**
+       * The energy site whose status fires the trigger, in place of vin. It must be one of yours. field is then an energy site field: a member of the site's live_status, which Teslemetry polls about every 30 seconds, or of its site_info, polled about every 5 minutes. A change is seen at that pace.
+       */
+      site_id?: number;
       /**
        * Numeric telemetry field name
        */
-      field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'BatteryLevel' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeLimitSoc' | 'ChargeRateMilePerHour' | 'ChargerPhases' | 'ChargerVoltage' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'ExpectedEnergyPercentAtTripArrival' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GradeEstimatePercent' | 'HomelinkDeviceCount' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatLevel' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PedalPosition' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'RatedRange' | 'RouteTrafficMinutesDelay' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SelfDrivingMilesSinceReset' | 'SemiCruiseSpeedLimitMph' | 'SemiVehicleMassKg' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'Soc' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'VehicleSpeed';
+      field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'BatteryLevel' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeLimitSoc' | 'ChargeRateMilePerHour' | 'ChargerPhases' | 'ChargerVoltage' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'ExpectedEnergyPercentAtTripArrival' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GradeEstimatePercent' | 'HomelinkDeviceCount' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatLevel' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PedalPosition' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'RatedRange' | 'RouteTrafficMinutesDelay' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SelfDrivingMilesSinceReset' | 'SemiCruiseSpeedLimitMph' | 'SemiVehicleMassKg' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'Soc' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'VehicleSpeed' | 'percentage_charged' | 'battery_power' | 'solar_power' | 'load_power' | 'grid_power' | 'generator_power' | 'backup_reserve_percent';
       /**
        * Fires when the value rises above this
        */
@@ -23757,7 +24553,13 @@ export type PostApiAutomationsValidateData = {
        * Seconds the value must hold after the change before the rule runs. A further change of the field (a state trigger) or a value outside the range (a numeric trigger) cancels the wait. The wait does not survive an engine restart.
        */
       for?: number;
-    })>;
+    }) | {
+      type: 'interval';
+      /**
+       * Fires every this many minutes, counted from midnight in the rule's time zone: 15 fires at :00, :15, :30 and :45. An interval that does not divide a day restarts at midnight. At least 5.
+       */
+      minutes: number;
+    }>;
     /**
      * Every condition must pass. Groups nest at most 3 deep, and a rule holds at most 30 conditions in all.
      */
@@ -23769,13 +24571,17 @@ export type PostApiAutomationsValidateData = {
       type?: 'api';
       method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
       /**
-       * A public /api/ route. When the route names a vehicle or energy site, it must be one of yours.
+       * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup. When the route names a vehicle or energy site, it must be one of yours.
        */
       path: string;
       /**
        * Request body. Validated by the route itself when the action runs.
        */
       body?: unknown;
+      /**
+       * Count this action as skipped instead of failed when the vehicle refuses it because it is already in the state the command asks for (for example not_charging, is_charging, already_set). The command is always sent. Only the vehicle commands marked x-automation-skip-same-state take it.
+       */
+      skip_same_state?: boolean;
     } | {
       type: 'delay';
       /**
@@ -23803,11 +24609,135 @@ export type PostApiAutomationsValidateResponses = {
         path: string;
         message: string;
       }>;
+      /**
+       * What outside the rule stops a part of it working, from the account's recorded state; empty when nothing is known to. The rule is saved and shown either way.
+       */
+      issues: Array<{
+        /**
+         * field_not_streamed: a trigger or condition reads a telemetry field the vehicle does not stream. vehicle_key_not_paired: an action commands a vehicle that only accepts commands signed with the virtual key, which is not paired. energy_key_not_verified: an action sends an energy gateway command and the gateway has not verified Teslemetry's key.
+         */
+        type: 'field_not_streamed' | 'vehicle_key_not_paired' | 'energy_key_not_verified';
+        /**
+         * JSON pointer of the part of the rule that cannot work, such as /conditions/0/field
+         */
+        path: string;
+        message: string;
+        /**
+         * How to fix it. api: send this request as given, for example to PATCH /api/config/{vin} to start streaming the field. link: the console page where the user fixes it.
+         */
+        fix: {
+          type: 'api';
+          method: string;
+          path: string;
+          body?: unknown;
+        } | {
+          type: 'link';
+          url: string;
+        };
+        /**
+         * When the rule's latest run failed at this part; absent when it did not
+         */
+        failed_at?: string;
+      }>;
     };
   };
 };
 
 export type PostApiAutomationsValidateResponse = PostApiAutomationsValidateResponses[keyof PostApiAutomationsValidateResponses];
+
+export type GetApiAutomationsRunsData = {
+  body?: never;
+  path?: never;
+  query?: {
+    limit?: number;
+  };
+  url: '/api/automations/runs';
+};
+
+export type GetApiAutomationsRunsResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response: Array<{
+      /**
+       * Position in the run log, increasing with time
+       */
+      seq: number;
+      rule: string;
+      /**
+       * The rule's name when it ran
+       */
+      name: string;
+      /**
+       * The type of the trigger that fired; manual is Run actions now, which skips the conditions unless asked to check them
+       */
+      trigger: 'time' | 'state' | 'numeric_state' | 'interval' | 'manual';
+      /**
+       * The position of the trigger that fired in the rule's triggers
+       */
+      index?: number;
+      /**
+       * The local minute a time or interval trigger fired for, YYYY-MM-DDTHH:MM in the rule's time zone
+       */
+      at?: string;
+      /**
+       * The telemetry change a state or numeric_state trigger fired for
+       */
+      change?: {
+        vin?: string;
+        site_id?: number;
+        field: string;
+        from?: unknown;
+        to?: unknown;
+      };
+      started: string;
+      finished?: string;
+      /**
+       * ran: every action succeeded or was skipped as already in that state. skipped: a condition did not pass. failed: a condition could not be checked, an action failed, or a restart stopped the run before it started.
+       */
+      result: 'ran' | 'skipped' | 'failed';
+      /**
+       * Why a failed run stopped before its conditions or actions: a restart came while it waited to start, or a fire_once rule could not be switched off
+       */
+      error?: string;
+      /**
+       * True when this run switched its fire_once rule off; absent otherwise
+       */
+      disabled?: boolean;
+      conditions: Array<Def15>;
+      /**
+       * Each action that ran, in order; the run stops at the first failure
+       */
+      actions: Array<{
+        type: 'api';
+        method: string;
+        path: string;
+        /**
+         * HTTP status the api answered, 0 when the call did not complete
+         */
+        status: number;
+        /**
+         * Why a skip_same_state action was skipped, which does not fail the run: the vehicle's refusal reason that says it is already in that state
+         */
+        skipped?: string;
+        /**
+         * Why the action failed: the api's error, a refused command's reason, or the transport error
+         */
+        error?: string;
+      } | {
+        type: 'delay';
+        seconds: number;
+        /**
+         * Why the run stopped at this delay, which fails it: a restart cut the wait short, automations were switched off, or the rule was deleted, disabled or edited during the wait
+         */
+        error?: string;
+      }>;
+    }>;
+  };
+};
+
+export type GetApiAutomationsRunsResponse = GetApiAutomationsRunsResponses[keyof GetApiAutomationsRunsResponses];
 
 export type DeleteApiAutomationsByRuleData = {
   body?: never;
@@ -23870,6 +24800,10 @@ export type GetApiAutomationsByRuleResponses = {
        */
       mode: 'single';
       /**
+       * Switch the rule off after its first run: the first time a trigger fires it, its conditions pass and its actions are sent, whether or not every action succeeds. The rule stays saved, disabled, and enabled switches it back on for one more run. Run actions now does not switch it off. A rule without it is not fire_once.
+       */
+      fire_once?: boolean;
+      /**
        * IANA time zone, such as Australia/Brisbane
        */
       tz: string;
@@ -23888,11 +24822,15 @@ export type GetApiAutomationsByRuleResponses = {
         /**
          * The vehicle whose telemetry fires the trigger. It must be one of yours.
          */
-        vin: string;
+        vin?: string;
+        /**
+         * The energy site whose status fires the trigger, in place of vin. It must be one of yours. field is then an energy site field: a member of the site's live_status, which Teslemetry polls about every 30 seconds, or of its site_info, polled about every 5 minutes. A change is seen at that pace.
+         */
+        site_id?: number;
         /**
          * Telemetry field name
          */
-        field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'AccessoryRail' | 'AutoSeatClimateLeft' | 'AutoSeatClimateRight' | 'AutomaticBlindSpotCamera' | 'AutomaticEmergencyBrakingOff' | 'BMSState' | 'BatteryHeaterOn' | 'BatteryLevel' | 'BlindSpotCollisionWarningChime' | 'BmsFullchargecomplete' | 'BrakePedal' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'Cabin12vPortKeepOn' | 'Cabin48vPortKeepOn' | 'CabinOverheatProtectionMode' | 'CabinOverheatProtectionTemperatureLimit' | 'CarType' | 'CenterDisplay' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeEnableRequest' | 'ChargeLimitSoc' | 'ChargePort' | 'ChargePortColdWeatherMode' | 'ChargePortDoorOpen' | 'ChargePortLatch' | 'ChargeRateMilePerHour' | 'ChargeState' | 'ChargerPhases' | 'ChargerVoltage' | 'ChargingCableType' | 'ClimateKeeperMode' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseFollowDistance' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DCDCEnable' | 'DefrostForPreconditioning' | 'DefrostMode' | 'DestinationName' | 'DetailedChargeState' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStateF' | 'DiStateR' | 'DiStateREL' | 'DiStateRER' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'DriveRail' | 'DriverSeatBelt' | 'DriverSeatOccupied' | 'EfficiencyPackage' | 'EmergencyLaneDepartureAvoidance' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'EuropeVehicle' | 'ExpectedEnergyPercentAtTripArrival' | 'ExteriorColor' | 'FastChargerPresent' | 'FastChargerType' | 'FdWindow' | 'ForwardCollisionWarning' | 'FpWindow' | 'Gear' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GpsState' | 'GradeEstimatePercent' | 'GuestModeEnabled' | 'GuestModeMobileAccessState' | 'HomelinkDeviceCount' | 'HomelinkNearby' | 'HvacACEnabled' | 'HvacAutoMode' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacPower' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatAuto' | 'HvacSteeringWheelHeatLevel' | 'Hvil' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LaneDepartureAvoidance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LightsHazardsActive' | 'LightsHighBeams' | 'LightsTurnSignal' | 'LocatedAtFavorite' | 'LocatedAtHome' | 'LocatedAtWork' | 'Locked' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingAlbum' | 'MediaNowPlayingArtist' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MediaNowPlayingStation' | 'MediaNowPlayingTitle' | 'MediaPlaybackSource' | 'MediaPlaybackStatus' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NotEnoughPowerToHeat' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OffroadLightbarPresent' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PassengerSeatBelt' | 'PedalPosition' | 'PinToDriveEnabled' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'PowershareStatus' | 'PowershareStopReason' | 'PowershareType' | 'PreconditioningEnabled' | 'RatedRange' | 'RdWindow' | 'RearDefrostEnabled' | 'RearDisplayHvacEnabled' | 'RearSeatHeaters' | 'RemoteStartActive' | 'RemoteStartEnabled' | 'RightHandDrive' | 'RoofColor' | 'RouteLine' | 'RouteTrafficMinutesDelay' | 'RpWindow' | 'ScheduledChargingMode' | 'ScheduledChargingPending' | 'ScheduledChargingStartTime' | 'ScheduledDepartureTime' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SeatVentEnabled' | 'SelfDrivingMilesSinceReset' | 'SelfDrivingSoftwareVersion' | 'SemiCruiseSpeedLimitMph' | 'SemiTrailerLatched' | 'SemiVehicleMassKg' | 'SemitruckPassengerSeatFoldPosition' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'SemitruckTractorParkBrakeStatus' | 'SemitruckTrailerParkBrakeStatus' | 'SentryMode' | 'ServiceMode' | 'Setting24HourTime' | 'SettingChargeUnit' | 'SettingDistanceUnit' | 'SettingTemperatureUnit' | 'SettingTirePressureUnit' | 'Soc' | 'SoftwareUpdateAvailable' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInProgress' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'SoftwareUpdateVersion' | 'SpeedLimitMode' | 'SpeedLimitWarning' | 'SunroofInstalled' | 'SuperchargerSessionTripPlanner' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TonneauPosition' | 'TonneauTentMode' | 'TpmsHardWarnings' | 'TpmsLastSeenPressureTimeFl' | 'TpmsLastSeenPressureTimeFr' | 'TpmsLastSeenPressureTimeRl' | 'TpmsLastSeenPressureTimeRr' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'TpmsSoftWarnings' | 'Trim' | 'ValetModeEnabled' | 'VehicleName' | 'VehicleSpeed' | 'Version' | 'WheelType' | 'WiperHeatEnabled';
+        field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'AccessoryRail' | 'AutoSeatClimateLeft' | 'AutoSeatClimateRight' | 'AutomaticBlindSpotCamera' | 'AutomaticEmergencyBrakingOff' | 'BMSState' | 'BatteryHeaterOn' | 'BatteryLevel' | 'BlindSpotCollisionWarningChime' | 'BmsFullchargecomplete' | 'BrakePedal' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'Cabin12vPortKeepOn' | 'Cabin48vPortKeepOn' | 'CabinOverheatProtectionMode' | 'CabinOverheatProtectionTemperatureLimit' | 'CarType' | 'CenterDisplay' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeEnableRequest' | 'ChargeLimitSoc' | 'ChargePort' | 'ChargePortColdWeatherMode' | 'ChargePortDoorOpen' | 'ChargePortLatch' | 'ChargeRateMilePerHour' | 'ChargeState' | 'ChargerPhases' | 'ChargerVoltage' | 'ChargingCableType' | 'ClimateKeeperMode' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseFollowDistance' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DCDCEnable' | 'DefrostForPreconditioning' | 'DefrostMode' | 'DestinationName' | 'DetailedChargeState' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStateF' | 'DiStateR' | 'DiStateREL' | 'DiStateRER' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'DriveRail' | 'DriverSeatBelt' | 'DriverSeatOccupied' | 'EfficiencyPackage' | 'EmergencyLaneDepartureAvoidance' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'EuropeVehicle' | 'ExpectedEnergyPercentAtTripArrival' | 'ExteriorColor' | 'FastChargerPresent' | 'FastChargerType' | 'FdWindow' | 'ForwardCollisionWarning' | 'FpWindow' | 'Gear' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GpsState' | 'GradeEstimatePercent' | 'GuestModeEnabled' | 'GuestModeMobileAccessState' | 'HomelinkDeviceCount' | 'HomelinkNearby' | 'HvacACEnabled' | 'HvacAutoMode' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacPower' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatAuto' | 'HvacSteeringWheelHeatLevel' | 'Hvil' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LaneDepartureAvoidance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LightsHazardsActive' | 'LightsHighBeams' | 'LightsTurnSignal' | 'LocatedAtFavorite' | 'LocatedAtHome' | 'LocatedAtWork' | 'Locked' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingAlbum' | 'MediaNowPlayingArtist' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MediaNowPlayingStation' | 'MediaNowPlayingTitle' | 'MediaPlaybackSource' | 'MediaPlaybackStatus' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NotEnoughPowerToHeat' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OffroadLightbarPresent' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PassengerSeatBelt' | 'PedalPosition' | 'PinToDriveEnabled' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'PowershareStatus' | 'PowershareStopReason' | 'PowershareType' | 'PreconditioningEnabled' | 'RatedRange' | 'RdWindow' | 'RearDefrostEnabled' | 'RearDisplayHvacEnabled' | 'RearSeatHeaters' | 'RemoteStartActive' | 'RemoteStartEnabled' | 'RightHandDrive' | 'RoofColor' | 'RouteLine' | 'RouteTrafficMinutesDelay' | 'RpWindow' | 'ScheduledChargingMode' | 'ScheduledChargingPending' | 'ScheduledChargingStartTime' | 'ScheduledDepartureTime' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SeatVentEnabled' | 'SelfDrivingMilesSinceReset' | 'SelfDrivingSoftwareVersion' | 'SemiCruiseSpeedLimitMph' | 'SemiTrailerLatched' | 'SemiVehicleMassKg' | 'SemitruckPassengerSeatFoldPosition' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'SemitruckTractorParkBrakeStatus' | 'SemitruckTrailerParkBrakeStatus' | 'SentryMode' | 'ServiceMode' | 'Setting24HourTime' | 'SettingChargeUnit' | 'SettingDistanceUnit' | 'SettingTemperatureUnit' | 'SettingTirePressureUnit' | 'Soc' | 'SoftwareUpdateAvailable' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInProgress' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'SoftwareUpdateVersion' | 'SpeedLimitMode' | 'SpeedLimitWarning' | 'SunroofInstalled' | 'SuperchargerSessionTripPlanner' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TonneauPosition' | 'TonneauTentMode' | 'TpmsHardWarnings' | 'TpmsLastSeenPressureTimeFl' | 'TpmsLastSeenPressureTimeFr' | 'TpmsLastSeenPressureTimeRl' | 'TpmsLastSeenPressureTimeRr' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'TpmsSoftWarnings' | 'Trim' | 'ValetModeEnabled' | 'VehicleName' | 'VehicleSpeed' | 'Version' | 'WheelType' | 'WiperHeatEnabled' | 'percentage_charged' | 'battery_power' | 'solar_power' | 'load_power' | 'grid_power' | 'generator_power' | 'grid_status' | 'island_status' | 'storm_mode_active' | 'backup_reserve_percent' | 'default_real_mode';
         /**
          * The value the field changes from
          */
@@ -23918,11 +24856,15 @@ export type GetApiAutomationsByRuleResponses = {
         /**
          * The vehicle whose telemetry fires the trigger. It must be one of yours.
          */
-        vin: string;
+        vin?: string;
+        /**
+         * The energy site whose status fires the trigger, in place of vin. It must be one of yours. field is then an energy site field: a member of the site's live_status, which Teslemetry polls about every 30 seconds, or of its site_info, polled about every 5 minutes. A change is seen at that pace.
+         */
+        site_id?: number;
         /**
          * Numeric telemetry field name
          */
-        field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'BatteryLevel' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeLimitSoc' | 'ChargeRateMilePerHour' | 'ChargerPhases' | 'ChargerVoltage' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'ExpectedEnergyPercentAtTripArrival' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GradeEstimatePercent' | 'HomelinkDeviceCount' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatLevel' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PedalPosition' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'RatedRange' | 'RouteTrafficMinutesDelay' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SelfDrivingMilesSinceReset' | 'SemiCruiseSpeedLimitMph' | 'SemiVehicleMassKg' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'Soc' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'VehicleSpeed';
+        field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'BatteryLevel' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeLimitSoc' | 'ChargeRateMilePerHour' | 'ChargerPhases' | 'ChargerVoltage' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'ExpectedEnergyPercentAtTripArrival' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GradeEstimatePercent' | 'HomelinkDeviceCount' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatLevel' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PedalPosition' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'RatedRange' | 'RouteTrafficMinutesDelay' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SelfDrivingMilesSinceReset' | 'SemiCruiseSpeedLimitMph' | 'SemiVehicleMassKg' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'Soc' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'VehicleSpeed' | 'percentage_charged' | 'battery_power' | 'solar_power' | 'load_power' | 'grid_power' | 'generator_power' | 'backup_reserve_percent';
         /**
          * Fires when the value rises above this
          */
@@ -23935,7 +24877,13 @@ export type GetApiAutomationsByRuleResponses = {
          * Seconds the value must hold after the change before the rule runs. A further change of the field (a state trigger) or a value outside the range (a numeric trigger) cancels the wait. The wait does not survive an engine restart.
          */
         for?: number;
-      })>;
+      }) | {
+        type: 'interval';
+        /**
+         * Fires every this many minutes, counted from midnight in the rule's time zone: 15 fires at :00, :15, :30 and :45. An interval that does not divide a day restarts at midnight. At least 5.
+         */
+        minutes: number;
+      }>;
       /**
        * Every condition must pass. Groups nest at most 3 deep, and a rule holds at most 30 conditions in all.
        */
@@ -23947,13 +24895,17 @@ export type GetApiAutomationsByRuleResponses = {
         type?: 'api';
         method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
         /**
-         * A public /api/ route. When the route names a vehicle or energy site, it must be one of yours.
+         * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup. When the route names a vehicle or energy site, it must be one of yours.
          */
         path: string;
         /**
          * Request body. Validated by the route itself when the action runs.
          */
         body?: unknown;
+        /**
+         * Count this action as skipped instead of failed when the vehicle refuses it because it is already in the state the command asks for (for example not_charging, is_charging, already_set). The command is always sent. Only the vehicle commands marked x-automation-skip-same-state take it.
+         */
+        skip_same_state?: boolean;
       } | {
         type: 'delay';
         /**
@@ -23963,6 +24915,36 @@ export type GetApiAutomationsByRuleResponses = {
       }>;
       created: string;
       updated: string;
+      /**
+       * What outside the rule stops a part of it working, from the account's recorded state; empty when nothing is known to. The rule is saved and shown either way.
+       */
+      issues: Array<{
+        /**
+         * field_not_streamed: a trigger or condition reads a telemetry field the vehicle does not stream. vehicle_key_not_paired: an action commands a vehicle that only accepts commands signed with the virtual key, which is not paired. energy_key_not_verified: an action sends an energy gateway command and the gateway has not verified Teslemetry's key.
+         */
+        type: 'field_not_streamed' | 'vehicle_key_not_paired' | 'energy_key_not_verified';
+        /**
+         * JSON pointer of the part of the rule that cannot work, such as /conditions/0/field
+         */
+        path: string;
+        message: string;
+        /**
+         * How to fix it. api: send this request as given, for example to PATCH /api/config/{vin} to start streaming the field. link: the console page where the user fixes it.
+         */
+        fix: {
+          type: 'api';
+          method: string;
+          path: string;
+          body?: unknown;
+        } | {
+          type: 'link';
+          url: string;
+        };
+        /**
+         * When the rule's latest run failed at this part; absent when it did not
+         */
+        failed_at?: string;
+      }>;
     };
   };
 };
@@ -23977,6 +24959,10 @@ export type PatchApiAutomationsByRuleData = {
      * Only single is valid in v1
      */
     mode?: 'single';
+    /**
+     * Switch the rule off after its first run: the first time a trigger fires it, its conditions pass and its actions are sent, whether or not every action succeeds. The rule stays saved, disabled, and enabled switches it back on for one more run. Run actions now does not switch it off. A rule without it is not fire_once.
+     */
+    fire_once?: boolean;
     /**
      * IANA time zone, such as Australia/Brisbane
      */
@@ -23996,11 +24982,15 @@ export type PatchApiAutomationsByRuleData = {
       /**
        * The vehicle whose telemetry fires the trigger. It must be one of yours.
        */
-      vin: string;
+      vin?: string;
+      /**
+       * The energy site whose status fires the trigger, in place of vin. It must be one of yours. field is then an energy site field: a member of the site's live_status, which Teslemetry polls about every 30 seconds, or of its site_info, polled about every 5 minutes. A change is seen at that pace.
+       */
+      site_id?: number;
       /**
        * Telemetry field name
        */
-      field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'AccessoryRail' | 'AutoSeatClimateLeft' | 'AutoSeatClimateRight' | 'AutomaticBlindSpotCamera' | 'AutomaticEmergencyBrakingOff' | 'BMSState' | 'BatteryHeaterOn' | 'BatteryLevel' | 'BlindSpotCollisionWarningChime' | 'BmsFullchargecomplete' | 'BrakePedal' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'Cabin12vPortKeepOn' | 'Cabin48vPortKeepOn' | 'CabinOverheatProtectionMode' | 'CabinOverheatProtectionTemperatureLimit' | 'CarType' | 'CenterDisplay' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeEnableRequest' | 'ChargeLimitSoc' | 'ChargePort' | 'ChargePortColdWeatherMode' | 'ChargePortDoorOpen' | 'ChargePortLatch' | 'ChargeRateMilePerHour' | 'ChargeState' | 'ChargerPhases' | 'ChargerVoltage' | 'ChargingCableType' | 'ClimateKeeperMode' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseFollowDistance' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DCDCEnable' | 'DefrostForPreconditioning' | 'DefrostMode' | 'DestinationName' | 'DetailedChargeState' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStateF' | 'DiStateR' | 'DiStateREL' | 'DiStateRER' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'DriveRail' | 'DriverSeatBelt' | 'DriverSeatOccupied' | 'EfficiencyPackage' | 'EmergencyLaneDepartureAvoidance' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'EuropeVehicle' | 'ExpectedEnergyPercentAtTripArrival' | 'ExteriorColor' | 'FastChargerPresent' | 'FastChargerType' | 'FdWindow' | 'ForwardCollisionWarning' | 'FpWindow' | 'Gear' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GpsState' | 'GradeEstimatePercent' | 'GuestModeEnabled' | 'GuestModeMobileAccessState' | 'HomelinkDeviceCount' | 'HomelinkNearby' | 'HvacACEnabled' | 'HvacAutoMode' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacPower' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatAuto' | 'HvacSteeringWheelHeatLevel' | 'Hvil' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LaneDepartureAvoidance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LightsHazardsActive' | 'LightsHighBeams' | 'LightsTurnSignal' | 'LocatedAtFavorite' | 'LocatedAtHome' | 'LocatedAtWork' | 'Locked' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingAlbum' | 'MediaNowPlayingArtist' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MediaNowPlayingStation' | 'MediaNowPlayingTitle' | 'MediaPlaybackSource' | 'MediaPlaybackStatus' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NotEnoughPowerToHeat' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OffroadLightbarPresent' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PassengerSeatBelt' | 'PedalPosition' | 'PinToDriveEnabled' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'PowershareStatus' | 'PowershareStopReason' | 'PowershareType' | 'PreconditioningEnabled' | 'RatedRange' | 'RdWindow' | 'RearDefrostEnabled' | 'RearDisplayHvacEnabled' | 'RearSeatHeaters' | 'RemoteStartActive' | 'RemoteStartEnabled' | 'RightHandDrive' | 'RoofColor' | 'RouteLine' | 'RouteTrafficMinutesDelay' | 'RpWindow' | 'ScheduledChargingMode' | 'ScheduledChargingPending' | 'ScheduledChargingStartTime' | 'ScheduledDepartureTime' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SeatVentEnabled' | 'SelfDrivingMilesSinceReset' | 'SelfDrivingSoftwareVersion' | 'SemiCruiseSpeedLimitMph' | 'SemiTrailerLatched' | 'SemiVehicleMassKg' | 'SemitruckPassengerSeatFoldPosition' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'SemitruckTractorParkBrakeStatus' | 'SemitruckTrailerParkBrakeStatus' | 'SentryMode' | 'ServiceMode' | 'Setting24HourTime' | 'SettingChargeUnit' | 'SettingDistanceUnit' | 'SettingTemperatureUnit' | 'SettingTirePressureUnit' | 'Soc' | 'SoftwareUpdateAvailable' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInProgress' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'SoftwareUpdateVersion' | 'SpeedLimitMode' | 'SpeedLimitWarning' | 'SunroofInstalled' | 'SuperchargerSessionTripPlanner' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TonneauPosition' | 'TonneauTentMode' | 'TpmsHardWarnings' | 'TpmsLastSeenPressureTimeFl' | 'TpmsLastSeenPressureTimeFr' | 'TpmsLastSeenPressureTimeRl' | 'TpmsLastSeenPressureTimeRr' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'TpmsSoftWarnings' | 'Trim' | 'ValetModeEnabled' | 'VehicleName' | 'VehicleSpeed' | 'Version' | 'WheelType' | 'WiperHeatEnabled';
+      field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'AccessoryRail' | 'AutoSeatClimateLeft' | 'AutoSeatClimateRight' | 'AutomaticBlindSpotCamera' | 'AutomaticEmergencyBrakingOff' | 'BMSState' | 'BatteryHeaterOn' | 'BatteryLevel' | 'BlindSpotCollisionWarningChime' | 'BmsFullchargecomplete' | 'BrakePedal' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'Cabin12vPortKeepOn' | 'Cabin48vPortKeepOn' | 'CabinOverheatProtectionMode' | 'CabinOverheatProtectionTemperatureLimit' | 'CarType' | 'CenterDisplay' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeEnableRequest' | 'ChargeLimitSoc' | 'ChargePort' | 'ChargePortColdWeatherMode' | 'ChargePortDoorOpen' | 'ChargePortLatch' | 'ChargeRateMilePerHour' | 'ChargeState' | 'ChargerPhases' | 'ChargerVoltage' | 'ChargingCableType' | 'ClimateKeeperMode' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseFollowDistance' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DCDCEnable' | 'DefrostForPreconditioning' | 'DefrostMode' | 'DestinationName' | 'DetailedChargeState' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStateF' | 'DiStateR' | 'DiStateREL' | 'DiStateRER' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'DriveRail' | 'DriverSeatBelt' | 'DriverSeatOccupied' | 'EfficiencyPackage' | 'EmergencyLaneDepartureAvoidance' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'EuropeVehicle' | 'ExpectedEnergyPercentAtTripArrival' | 'ExteriorColor' | 'FastChargerPresent' | 'FastChargerType' | 'FdWindow' | 'ForwardCollisionWarning' | 'FpWindow' | 'Gear' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GpsState' | 'GradeEstimatePercent' | 'GuestModeEnabled' | 'GuestModeMobileAccessState' | 'HomelinkDeviceCount' | 'HomelinkNearby' | 'HvacACEnabled' | 'HvacAutoMode' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacPower' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatAuto' | 'HvacSteeringWheelHeatLevel' | 'Hvil' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LaneDepartureAvoidance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LightsHazardsActive' | 'LightsHighBeams' | 'LightsTurnSignal' | 'LocatedAtFavorite' | 'LocatedAtHome' | 'LocatedAtWork' | 'Locked' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingAlbum' | 'MediaNowPlayingArtist' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MediaNowPlayingStation' | 'MediaNowPlayingTitle' | 'MediaPlaybackSource' | 'MediaPlaybackStatus' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NotEnoughPowerToHeat' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OffroadLightbarPresent' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PassengerSeatBelt' | 'PedalPosition' | 'PinToDriveEnabled' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'PowershareStatus' | 'PowershareStopReason' | 'PowershareType' | 'PreconditioningEnabled' | 'RatedRange' | 'RdWindow' | 'RearDefrostEnabled' | 'RearDisplayHvacEnabled' | 'RearSeatHeaters' | 'RemoteStartActive' | 'RemoteStartEnabled' | 'RightHandDrive' | 'RoofColor' | 'RouteLine' | 'RouteTrafficMinutesDelay' | 'RpWindow' | 'ScheduledChargingMode' | 'ScheduledChargingPending' | 'ScheduledChargingStartTime' | 'ScheduledDepartureTime' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SeatVentEnabled' | 'SelfDrivingMilesSinceReset' | 'SelfDrivingSoftwareVersion' | 'SemiCruiseSpeedLimitMph' | 'SemiTrailerLatched' | 'SemiVehicleMassKg' | 'SemitruckPassengerSeatFoldPosition' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'SemitruckTractorParkBrakeStatus' | 'SemitruckTrailerParkBrakeStatus' | 'SentryMode' | 'ServiceMode' | 'Setting24HourTime' | 'SettingChargeUnit' | 'SettingDistanceUnit' | 'SettingTemperatureUnit' | 'SettingTirePressureUnit' | 'Soc' | 'SoftwareUpdateAvailable' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInProgress' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'SoftwareUpdateVersion' | 'SpeedLimitMode' | 'SpeedLimitWarning' | 'SunroofInstalled' | 'SuperchargerSessionTripPlanner' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TonneauPosition' | 'TonneauTentMode' | 'TpmsHardWarnings' | 'TpmsLastSeenPressureTimeFl' | 'TpmsLastSeenPressureTimeFr' | 'TpmsLastSeenPressureTimeRl' | 'TpmsLastSeenPressureTimeRr' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'TpmsSoftWarnings' | 'Trim' | 'ValetModeEnabled' | 'VehicleName' | 'VehicleSpeed' | 'Version' | 'WheelType' | 'WiperHeatEnabled' | 'percentage_charged' | 'battery_power' | 'solar_power' | 'load_power' | 'grid_power' | 'generator_power' | 'grid_status' | 'island_status' | 'storm_mode_active' | 'backup_reserve_percent' | 'default_real_mode';
       /**
        * The value the field changes from
        */
@@ -24026,11 +25016,15 @@ export type PatchApiAutomationsByRuleData = {
       /**
        * The vehicle whose telemetry fires the trigger. It must be one of yours.
        */
-      vin: string;
+      vin?: string;
+      /**
+       * The energy site whose status fires the trigger, in place of vin. It must be one of yours. field is then an energy site field: a member of the site's live_status, which Teslemetry polls about every 30 seconds, or of its site_info, polled about every 5 minutes. A change is seen at that pace.
+       */
+      site_id?: number;
       /**
        * Numeric telemetry field name
        */
-      field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'BatteryLevel' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeLimitSoc' | 'ChargeRateMilePerHour' | 'ChargerPhases' | 'ChargerVoltage' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'ExpectedEnergyPercentAtTripArrival' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GradeEstimatePercent' | 'HomelinkDeviceCount' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatLevel' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PedalPosition' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'RatedRange' | 'RouteTrafficMinutesDelay' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SelfDrivingMilesSinceReset' | 'SemiCruiseSpeedLimitMph' | 'SemiVehicleMassKg' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'Soc' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'VehicleSpeed';
+      field: 'ACChargingEnergyIn' | 'ACChargingPower' | 'BatteryLevel' | 'BrakePedalPos' | 'BrickSocMinPercent' | 'BrickVoltageMax' | 'BrickVoltageMin' | 'ChargeAmps' | 'ChargeCurrentRequest' | 'ChargeCurrentRequestMax' | 'ChargeLimitSoc' | 'ChargeRateMilePerHour' | 'ChargerPhases' | 'ChargerVoltage' | 'ClimateSeatCoolingFrontLeft' | 'ClimateSeatCoolingFrontRight' | 'CruiseSetSpeed' | 'CurrentLimitMph' | 'DCChargingEnergyIn' | 'DCChargingPower' | 'DiAxleSpeedF' | 'DiAxleSpeedR' | 'DiAxleSpeedREL' | 'DiAxleSpeedRER' | 'DiHeatsinkTF' | 'DiHeatsinkTR' | 'DiHeatsinkTREL' | 'DiHeatsinkTRER' | 'DiInverterTF' | 'DiInverterTR' | 'DiInverterTREL' | 'DiInverterTRER' | 'DiMotorCurrentF' | 'DiMotorCurrentR' | 'DiMotorCurrentREL' | 'DiMotorCurrentRER' | 'DiSlaveTorqueCmd' | 'DiStatorTempF' | 'DiStatorTempR' | 'DiStatorTempREL' | 'DiStatorTempRER' | 'DiTorqueActualF' | 'DiTorqueActualR' | 'DiTorqueActualREL' | 'DiTorqueActualRER' | 'DiTorquemotor' | 'DiVBatF' | 'DiVBatR' | 'DiVBatREL' | 'DiVBatRER' | 'EnergyRemaining' | 'EstBatteryRange' | 'EstimatedHoursToChargeTermination' | 'ExpectedEnergyPercentAtTripArrival' | 'GpsAccuracyMeters' | 'GpsHeading' | 'GradeEstimatePercent' | 'HomelinkDeviceCount' | 'HvacFanSpeed' | 'HvacFanStatus' | 'HvacLeftTemperatureRequest' | 'HvacRightTemperatureRequest' | 'HvacSteeringWheelHeatLevel' | 'IdealBatteryRange' | 'InsideTemp' | 'IsolationResistance' | 'LateralAcceleration' | 'LifetimeEnergyChargedKwh' | 'LifetimeEnergyGainedRegen' | 'LifetimeEnergyUsed' | 'LongitudinalAcceleration' | 'MaxSpeedToReachDestinationMph' | 'MediaAudioVolume' | 'MediaAudioVolumeIncrement' | 'MediaAudioVolumeMax' | 'MediaNowPlayingDuration' | 'MediaNowPlayingElapsed' | 'MilesSinceReset' | 'MilesToArrival' | 'MinutesToArrival' | 'ModuleTempMax' | 'ModuleTempMin' | 'NominalFullPackEnergyKwh' | 'NumBrickVoltageMax' | 'NumBrickVoltageMin' | 'NumModuleTempMax' | 'NumModuleTempMin' | 'Odometer' | 'OutsideTemp' | 'PackCurrent' | 'PackVoltage' | 'PairedPhoneKeyAndKeyFobQty' | 'PedalPosition' | 'PowershareHoursLeft' | 'PowershareInstantaneousPowerKW' | 'RatedRange' | 'RouteTrafficMinutesDelay' | 'SeatHeaterLeft' | 'SeatHeaterRearCenter' | 'SeatHeaterRearLeft' | 'SeatHeaterRearRight' | 'SeatHeaterRight' | 'SelfDrivingMilesSinceReset' | 'SemiCruiseSpeedLimitMph' | 'SemiVehicleMassKg' | 'SemitruckTpmsPressureRe1L0' | 'SemitruckTpmsPressureRe1L1' | 'SemitruckTpmsPressureRe1R0' | 'SemitruckTpmsPressureRe1R1' | 'SemitruckTpmsPressureRe2L0' | 'SemitruckTpmsPressureRe2L1' | 'SemitruckTpmsPressureRe2R0' | 'SemitruckTpmsPressureRe2R1' | 'Soc' | 'SoftwareUpdateDownloadPercentComplete' | 'SoftwareUpdateExpectedDurationMinutes' | 'SoftwareUpdateInstallationPercentComplete' | 'SoftwareUpdateScheduledStartTime' | 'TimeToFullCharge' | 'TonneauOpenPercent' | 'TpmsPressureFl' | 'TpmsPressureFr' | 'TpmsPressureRl' | 'TpmsPressureRr' | 'VehicleSpeed' | 'percentage_charged' | 'battery_power' | 'solar_power' | 'load_power' | 'grid_power' | 'generator_power' | 'backup_reserve_percent';
       /**
        * Fires when the value rises above this
        */
@@ -24043,7 +25037,13 @@ export type PatchApiAutomationsByRuleData = {
        * Seconds the value must hold after the change before the rule runs. A further change of the field (a state trigger) or a value outside the range (a numeric trigger) cancels the wait. The wait does not survive an engine restart.
        */
       for?: number;
-    })>;
+    }) | {
+      type: 'interval';
+      /**
+       * Fires every this many minutes, counted from midnight in the rule's time zone: 15 fires at :00, :15, :30 and :45. An interval that does not divide a day restarts at midnight. At least 5.
+       */
+      minutes: number;
+    }>;
     /**
      * Every condition must pass. Groups nest at most 3 deep, and a rule holds at most 30 conditions in all.
      */
@@ -24055,13 +25055,17 @@ export type PatchApiAutomationsByRuleData = {
       type?: 'api';
       method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
       /**
-       * A public /api/ route. When the route names a vehicle or energy site, it must be one of yours.
+       * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup. When the route names a vehicle or energy site, it must be one of yours.
        */
       path: string;
       /**
        * Request body. Validated by the route itself when the action runs.
        */
       body?: unknown;
+      /**
+       * Count this action as skipped instead of failed when the vehicle refuses it because it is already in the state the command asks for (for example not_charging, is_charging, already_set). The command is always sent. Only the vehicle commands marked x-automation-skip-same-state take it.
+       */
+      skip_same_state?: boolean;
     } | {
       type: 'delay';
       /**
@@ -24137,22 +25141,23 @@ export type GetApiAutomationsByRuleRunsResponses = {
        */
       name: string;
       /**
-       * The type of the trigger that fired; manual is Run actions now, which skips the conditions
+       * The type of the trigger that fired; manual is Run actions now, which skips the conditions unless asked to check them
        */
-      trigger: 'time' | 'state' | 'numeric_state' | 'manual';
+      trigger: 'time' | 'state' | 'numeric_state' | 'interval' | 'manual';
       /**
        * The position of the trigger that fired in the rule's triggers
        */
       index?: number;
       /**
-       * The local minute a time trigger fired for, YYYY-MM-DDTHH:MM in the rule's time zone
+       * The local minute a time or interval trigger fired for, YYYY-MM-DDTHH:MM in the rule's time zone
        */
       at?: string;
       /**
        * The telemetry change a state or numeric_state trigger fired for
        */
       change?: {
-        vin: string;
+        vin?: string;
+        site_id?: number;
         field: string;
         from?: unknown;
         to?: unknown;
@@ -24160,13 +25165,17 @@ export type GetApiAutomationsByRuleRunsResponses = {
       started: string;
       finished?: string;
       /**
-       * ran: every action succeeded. skipped: a condition did not pass. failed: a condition could not be checked, an action failed, or a restart stopped the run before it started.
+       * ran: every action succeeded or was skipped as already in that state. skipped: a condition did not pass. failed: a condition could not be checked, an action failed, or a restart stopped the run before it started.
        */
       result: 'ran' | 'skipped' | 'failed';
       /**
-       * Why a failed run stopped before its conditions: a restart came while it waited to start
+       * Why a failed run stopped before its conditions or actions: a restart came while it waited to start, or a fire_once rule could not be switched off
        */
       error?: string;
+      /**
+       * True when this run switched its fire_once rule off; absent otherwise
+       */
+      disabled?: boolean;
       conditions: Array<Def15>;
       /**
        * Each action that ran, in order; the run stops at the first failure
@@ -24179,6 +25188,10 @@ export type GetApiAutomationsByRuleRunsResponses = {
          * HTTP status the api answered, 0 when the call did not complete
          */
         status: number;
+        /**
+         * Why a skip_same_state action was skipped, which does not fail the run: the vehicle's refusal reason that says it is already in that state
+         */
+        skipped?: string;
         /**
          * Why the action failed: the api's error, a refused command's reason, or the transport error
          */
@@ -24202,7 +25215,12 @@ export type PostApiAutomationsByRuleRunData = {
   path: {
     rule: string;
   };
-  query?: never;
+  query?: {
+    /**
+     * false checks the rule's conditions first and runs the actions only when every one passes
+     */
+    skip_conditions?: boolean;
+  };
   url: '/api/automations/{rule}/run';
 };
 

@@ -1069,6 +1069,7 @@ async function runCatalogCommand(
   command: string,
   payload: unknown,
   nodeConfig: Record<string, unknown> = {},
+  response: unknown = { result: true },
 ) {
   const { RED, registered } = createFakeRED();
   (RED as any).util = nodeRedUtil;
@@ -1089,7 +1090,7 @@ async function runCatalogCommand(
         body: text ? JSON.parse(text) : undefined,
         auth: request.headers.get("authorization"),
       });
-      return new Response(JSON.stringify({ response: { result: true } }), {
+      return new Response(JSON.stringify({ response }), {
         headers: { "content-type": "application/json" },
       });
     }) as typeof fetch,
@@ -1125,6 +1126,31 @@ test("a catalog command sends its fields from msg.payload and drops unknown keys
     },
   ]);
   assert.deepEqual(sent[0].payload, { result: true });
+});
+
+test("manual preconditioning commands post with no body and surface a refusal reason", async () => {
+  for (const command of ["start_manual_preconditioning", "stop_manual_preconditioning"]) {
+    const { requests, errors, sent } = await runCatalogCommand(command, { ignored: true });
+    assert.deepEqual(errors, []);
+    assert.deepEqual(requests, [
+      {
+        method: "POST",
+        url: `https://na.teslemetry.com/api/1/vehicles/TEST_VIN/custom_command/${command}`,
+        body: undefined,
+        auth: "Bearer token",
+      },
+    ]);
+    assert.deepEqual(sent[0].payload, { result: true });
+  }
+
+  const { errors, sent } = await runCatalogCommand(
+    "start_manual_preconditioning",
+    undefined,
+    {},
+    { result: false, reason: "START_MANUAL_PRECON_low_battery" },
+  );
+  assert.deepEqual(errors, ["Command refused: START_MANUAL_PRECON_low_battery"]);
+  assert.equal(sent.length, 0);
 });
 
 test("a catalog GET command sends no body", async () => {
