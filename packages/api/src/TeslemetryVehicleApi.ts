@@ -118,6 +118,8 @@ import {
   postApi1VehiclesByVinCustomCommandClosure,
   postApi1VehiclesByVinCustomCommandSeatHeater,
   postApi1VehiclesByVinCustomCommandChargeOnSolar,
+  postApi1VehiclesByVinCustomCommandStartManualPreconditioning,
+  postApi1VehiclesByVinCustomCommandStopManualPreconditioning,
   postApi1VehiclesByVinCustomCommandDashcamSave,
   postApi1VehiclesByVinCustomCommandPlayVideo,
   postApi1VehiclesByVinCustomCommandStopLightShow,
@@ -1620,6 +1622,34 @@ export class TeslemetryVehicleApi extends EventEmitter {
         lowerChargeLimit,
         upperChargeLimit,
       },
+      path: { vin: this.vin },
+      client: this.root.client,
+    });
+    return data;
+  }
+
+  /**
+   * Starts warming the battery for fast charging. Needs firmware 2026.44 or later.
+   * A vehicle that refuses answers `result: false` with its reason, such as
+   * `START_MANUAL_PRECON_low_battery`.
+   * @return Promise to an object with response containing the command result
+   */
+  public async startManualPreconditioning() {
+    const { data } = await postApi1VehiclesByVinCustomCommandStartManualPreconditioning({
+      path: { vin: this.vin },
+      client: this.root.client,
+    });
+    return data;
+  }
+
+  /**
+   * Stops warming the battery for fast charging. Needs firmware 2026.44 or later.
+   * A vehicle that is not preconditioning answers `result: false` with the reason
+   * `STOP_MANUAL_PRECON_not_preconditioning`.
+   * @return Promise to an object with response containing the command result
+   */
+  public async stopManualPreconditioning() {
+    const { data } = await postApi1VehiclesByVinCustomCommandStopManualPreconditioning({
       path: { vin: this.vin },
       client: this.root.client,
     });

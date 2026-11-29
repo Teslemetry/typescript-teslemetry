@@ -2139,12 +2139,30 @@ export const VEHICLE_COMMANDS: Record<string, CommandSpec> = {
     ],
     "badge": "1 credit (+20 if asleep)"
   },
+  "start_manual_preconditioning": {
+    "name": "start_manual_preconditioning",
+    "label": "Start Manual Preconditioning",
+    "group": "Vehicle Custom Commands",
+    "method": "POST",
+    "path": "/api/1/vehicles/{vin}/custom_command/start_manual_preconditioning",
+    "fields": [],
+    "badge": "1 credit (+20 if asleep)"
+  },
   "stop_light_show": {
     "name": "stop_light_show",
     "label": "Stop Light Show",
     "group": "Vehicle Custom Commands",
     "method": "POST",
     "path": "/api/1/vehicles/{vin}/custom_command/stop_light_show",
+    "fields": [],
+    "badge": "1 credit (+20 if asleep)"
+  },
+  "stop_manual_preconditioning": {
+    "name": "stop_manual_preconditioning",
+    "label": "Stop Manual Preconditioning",
+    "group": "Vehicle Custom Commands",
+    "method": "POST",
+    "path": "/api/1/vehicles/{vin}/custom_command/stop_manual_preconditioning",
     "fields": [],
     "badge": "1 credit (+20 if asleep)"
   }
