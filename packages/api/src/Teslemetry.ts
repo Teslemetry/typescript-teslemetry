@@ -43,7 +43,15 @@ export class Teslemetry {
 
     // Initialize client with base URL
     this.client = createClient({
-      auth: access_token,
+      // The spec lists the bearer header and a `token` query parameter for
+      // every route, and the client sends every scheme it has a token for.
+      // Tokens in URLs leak into access logs and history: header only.
+      auth: (scheme) =>
+        scheme.in === "query"
+          ? undefined
+          : typeof access_token === "function"
+            ? access_token()
+            : access_token,
       baseUrl: `https://${this.region || "api"}.teslemetry.com`,
       headers: {
         "X-Library": `typescript teslemetry ${pkg.version}`,
