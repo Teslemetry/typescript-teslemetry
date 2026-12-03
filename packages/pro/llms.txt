@@ -24,6 +24,14 @@ The main entry point.
 - The `product` stream event (`product.joined` / `product.left`, with `type`, `vin` or `energy_site_id`, `customer`, `cause` on `product.left`, `timestamp`): `teslemetry.sse.on("product", cb)`. Select it with `stream: { topics: ["products"] }` (preset) or the exact topic `"product"`.
 - Generated client functions (not exported from the package; call the endpoints with `teslemetry.client` or any HTTP client): `getApiBusinessConfigDefault`/`postApiBusinessConfigDefault`/`putApiBusinessConfigDefault`/`patchApiBusinessConfigDefault`/`deleteApiBusinessConfigDefault`/`getApiBusinessConfigDefaultStatus` (`/api/business/config/default*`) and `getApiBusinessWebhook`/`putApiBusinessWebhook`/`patchApiBusinessWebhook`/`deleteApiBusinessWebhook` (`/api/business/webhook`).
 
+### Customer app (customer access tokens)
+A customer app acts for one customer with a customer access token (`cat.`), passed to `new Teslemetry(...)` like any token.
+- `createCustomerAuthorization({ clientId, redirectUri, state? })`: `{ url, codeVerifier, state }` for OAuth authorization code with PKCE (S256). `clientId` is `pro_` and the business id.
+- `exchangeCustomerCode({ clientId, code, redirectUri, codeVerifier })` and `refreshCustomerTokens({ clientId, refreshToken })`: `{ accessToken, refreshToken, expiresAt }` (ms epoch, from the server's `expires_in`). The refresh token rotates on every refresh.
+- `customerTokenProvider({ clientId, tokens, onRefresh? })`: an access-token callback for `new Teslemetry(...)` that renews before expiry; persist the set `onRefresh` receives.
+- `teslemetry.api.me()`: the customer and the products they share. `teslemetry.api.endSharing()`: ends the customer's sharing and every token for them.
+- Stream resume: `stream: { vin, cursor }` sends a stored cursor on the first connect; `teslemetry.sse.cursor` is the last cursor received.
+
 ### `TeslemetryVehicleApi`
 Handles REST API calls for a specific vehicle.
 - **Usage:** `teslemetry.vehicle(vin)` or `teslemetry.getVehicle(vin).api`

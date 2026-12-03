@@ -1,4 +1,8 @@
-import { getApiBusinessProducts } from "./client/index.js";
+import {
+  deleteApiBusinessMe,
+  getApiBusinessMe,
+  getApiBusinessProducts,
+} from "./client/index.js";
 import type { GetApiBusinessProductsData } from "./client/types.gen.js";
 import { Teslemetry } from "./Teslemetry.js";
 import { TeslemetryEnergyApi } from "./TeslemetryEnergyApi.js";
@@ -68,6 +72,28 @@ export class TeslemetryApi {
       client: this.root.client,
       query,
     });
+    return data;
+  }
+
+  /**
+   * With a customer access token: the customer this token is bound to and the
+   * products they share with the business.
+   * @returns A promise that resolves to `{ response: { customer, ref, products } }`.
+   */
+  public async me() {
+    const { data } = await getApiBusinessMe({ client: this.root.client });
+    return data;
+  }
+
+  /**
+   * With a customer access token: ends the customer's sharing with the
+   * business, as when their subscription in the customer app ends. Every
+   * consent is revoked and this and every other token for the customer stops
+   * working; sharing again takes the customer approving again.
+   * @returns A promise that resolves to `{ response: { status, revoked, customer } }`.
+   */
+  public async endSharing() {
+    const { data } = await deleteApiBusinessMe({ client: this.root.client });
     return data;
   }
 }

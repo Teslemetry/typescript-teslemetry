@@ -585,3 +585,23 @@ test("connect() after close() sends no cursor", async () => {
 
   assert.equal(urls[1].searchParams.has("cursor"), false);
 });
+
+test("a stored cursor is sent on the first connect only, and the last one received is exposed", async () => {
+  const urls: URL[] = [];
+  const teslemetry = makeTeslemetry(async (request) => {
+    urls.push(new URL(request.url));
+    return openSseResponse({ createdAt, vin: VIN, state: "online", cursor: 50 });
+  });
+  const sse = new TeslemetryStream(teslemetry, { vin: VIN, cursor: 42 });
+
+  await sse.connect();
+  await waitFor(() => sse.cursor === 50);
+  await sse.close();
+  await sse.connect();
+  await waitFor(() => urls.length >= 2);
+  await sse.close();
+
+  assert.equal(urls[0].pathname, `/sse/${VIN}`);
+  assert.equal(urls[0].searchParams.get("cursor"), "42");
+  assert.equal(urls[1].searchParams.has("cursor"), false);
+});
