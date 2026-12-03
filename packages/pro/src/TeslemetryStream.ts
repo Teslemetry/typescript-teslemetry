@@ -37,6 +37,10 @@ export interface TeslemetryStreamOptions {
   /** Exact topic names and/or presets (see sseTopics.ts) selecting which SSE
    *  events to receive. Omitted: legacy-all mode, unchanged forever. */
   topics?: readonly (SseTopic | SseTopicPreset)[];
+  /** A `cursor` stored from an earlier run (see `TeslemetryStream.cursor`),
+   *  sent on the first connect so the snapshot holds only the changes since.
+   *  Use it only with the same vin and topics as that run. */
+  cursor?: number;
 }
 
 export interface TeslemetryStreamErrorEvent {
@@ -157,6 +161,10 @@ export class TeslemetryStream extends EventEmitter {
    *  presets; `undefined` means legacy-all mode (the `topics` param is
    *  omitted entirely, never sent as an empty value). */
   private topicsParam: string | undefined;
+  private resumeCursor: number | undefined;
+  /** The last `cursor` received. Store it to resume a later run with the
+   *  `cursor` option instead of receiving the full snapshot again. */
+  public cursor: number | undefined;
   public logger: Logger;
   public vehicles: Map<string, TeslemetryVehicleStream> = new Map();
   public energySites: Map<string, TeslemetryEnergySiteStream> = new Map();
@@ -171,6 +179,7 @@ export class TeslemetryStream extends EventEmitter {
     super();
     this.root = root;
     this.vin = options?.vin;
+    this.resumeCursor = options?.cursor;
     if (typeof options?.cache === "boolean") {
       this.cloudCache = options.cache;
       this.localCache = options.cache;
@@ -345,8 +354,10 @@ export class TeslemetryStream extends EventEmitter {
     let authFailures = 0;
     // The last `cursor` received, sent on each reconnect so the server's
     // snapshot resumes after it. Scoped to this loop: a fresh connect() gets
-    // a full snapshot, and the vin and topics never change within one.
-    let cursor: number | undefined;
+    // a full snapshot unless a stored cursor was given, which is used once,
+    // and the vin and topics never change within one.
+    let cursor = this.resumeCursor;
+    this.resumeCursor = undefined;
     while (this.active) {
       // The generated SSE client retries internally and never rethrows, so
       // limit it to a single attempt and capture its failure: every retry
@@ -360,7 +371,7 @@ export class TeslemetryStream extends EventEmitter {
           query: {
             cache: this.cloudCache,
             ...(this.topicsParam ? { topics: this.topicsParam } : {}),
-            ...(cursor !== undefined ? { cursor } : {}),
+            ...(cursor !== undefined ? { cursor: String(cursor) } : {}),
           },
           // The public spec publishes this route as the literal path
           // `/sse/{id}?`, so the generated `url` ends in a `?` and the query
@@ -397,6 +408,7 @@ export class TeslemetryStream extends EventEmitter {
             // Omitted on some events: keep the last value received.
             if ("cursor" in event && typeof event.cursor === "number") {
               cursor = event.cursor;
+              this.cursor = cursor;
             }
             this._dispatch(event);
           }

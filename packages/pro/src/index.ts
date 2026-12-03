@@ -10,6 +10,16 @@ export type {
 export { TeslemetryVehicleStream } from "./TeslemetryVehicleStream.js";
 export { TeslemetryEnergySiteStream } from "./TeslemetryEnergySiteStream.js";
 export { TeslemetryApi } from "./TeslemetryApi.js";
+export {
+  createCustomerAuthorization,
+  exchangeCustomerCode,
+  refreshCustomerTokens,
+  customerTokenProvider,
+} from "./customerAccess.js";
+export type {
+  CustomerAuthorization,
+  CustomerTokens,
+} from "./customerAccess.js";
 export { TeslemetryVehicleApi } from "./TeslemetryVehicleApi.js";
 export { TeslemetryEnergyApi } from "./TeslemetryEnergyApi.js";
 export * from "./const.js";

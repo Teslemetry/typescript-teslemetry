@@ -257,6 +257,44 @@ teslemetry.sse.on("product", (event) => {
 
 The business webhook receives the same event as `product.joined`/`product.left`.
 
+### Customer app
+
+A business's customer app acts for one customer with a customer access token (`cat.`). Register the app first (`PUT /api/business/app` with a business API key), then sign the customer in with OAuth authorization code and PKCE:
+
+```typescript
+import {
+  Teslemetry,
+  createCustomerAuthorization,
+  exchangeCustomerCode,
+  customerTokenProvider,
+} from "@teslemetry/pro";
+
+const clientId = "pro_<your business id>";
+const redirectUri = "https://app.example.com/callback"; // registered exactly
+
+// 1. Send the customer to approve sharing; keep codeVerifier and state.
+const { url, codeVerifier, state } = await createCustomerAuthorization({ clientId, redirectUri });
+
+// 2. On the redirect, check `state`, then redeem the code.
+const tokens = await exchangeCustomerCode({ clientId, code, redirectUri, codeVerifier });
+
+// 3. Use the token like any access token. The provider renews it before
+//    `expiresAt`; the refresh token rotates, so persist each new set.
+const customer = new Teslemetry(
+  customerTokenProvider({ clientId, tokens, onRefresh: (next) => save(next) }),
+  { stream: { vin, cursor: savedCursor } },
+);
+
+const { response } = await customer.api.me(); // the customer and the products they share
+customer.getVehicle(vin).sse.onSignal("BatteryLevel", (level) => console.log(level));
+await customer.sse.connect();
+// Store customer.sse.cursor; passing it back as `cursor` resumes the stream from there.
+
+await customer.api.endSharing(); // the customer stops sharing, e.g. when their subscription ends
+```
+
+`refreshCustomerTokens({ clientId, refreshToken })` renews a set directly. `endSharing()` revokes every consent the customer gave your business and ends every token for them; sharing again takes a new sign-in.
+
 ### Business configuration and webhook
 
 The generated client contains business-only functions for `/api/business/config/default*` (`getApiBusinessConfigDefault`, `postApiBusinessConfigDefault`, `putApiBusinessConfigDefault`, `patchApiBusinessConfigDefault`, `deleteApiBusinessConfigDefault`, `getApiBusinessConfigDefaultStatus`: the default telemetry configuration applied to shared vehicles) and `/api/business/webhook` (`getApiBusinessWebhook`, `putApiBusinessWebhook`, `patchApiBusinessWebhook`, `deleteApiBusinessWebhook`: the webhook that receives telemetry from every vehicle shared with your business). `@teslemetry/pro` does not export these functions yet; call the endpoints with `teslemetry.client` or any HTTP client, as described in the [API reference](https://api.teslemetry.pro/docs).
