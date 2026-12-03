@@ -5,7 +5,6 @@
 
 import { createClient } from "./client/client/index.js";
 import { postOauthToken } from "./client/sdk.gen.js";
-import pkg from "../package.json" with { type: "json" };
 
 const BASE_URL = "https://api.teslemetry.pro";
 
@@ -63,12 +62,9 @@ export async function createCustomerAuthorization(options: {
   return { url: url.toString(), codeVerifier, state };
 }
 
-const tokenClient = () =>
-  createClient({
-    baseUrl: BASE_URL,
-    headers: { "X-Library": `typescript teslemetry-pro ${pkg.version}` },
-    throwOnError: true,
-  });
+// No X-Library header: the /oauth/ CORS preflight does not allow it, and a
+// browser app must be able to exchange its code.
+const tokenClient = () => createClient({ baseUrl: BASE_URL, throwOnError: true });
 
 const toTokens = (data: {
   access_token: string;

@@ -44,6 +44,8 @@ test("exchangeCustomerCode posts the code grant and returns tokens with an expir
   t.mock.method(globalThis, "fetch", async (request: Request) => {
     assert.equal(request.url, "https://api.teslemetry.pro/oauth/token");
     assert.equal(request.headers.get("authorization"), null);
+    // The /oauth/ CORS preflight does not allow X-Library.
+    assert.equal(request.headers.get("x-library"), null);
     bodies.push(await request.json());
     return tokenResponse(1, 100);
   });

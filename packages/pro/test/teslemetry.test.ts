@@ -188,3 +188,22 @@ test("X-Library identifies @teslemetry/pro", async () => {
   await teslemetry.api.getProducts();
   assert.match(sent ?? "", /^typescript teslemetry-pro \d/);
 });
+
+for (const [kind, token] of [
+  ["string", "fake-access-token"],
+  ["callback", async () => "fake-access-token"],
+] as const) {
+  test(`sends a ${kind} access token only as a bearer header, never in the URL`, async (t) => {
+    const requests: Request[] = [];
+    t.mock.method(globalThis, "fetch", async (request: Request) => {
+      requests.push(request);
+      return Response.json({ response: [] }, { headers: { "x-region": "na" } });
+    });
+
+    await new Teslemetry(token).getRegion();
+
+    assert.equal(requests.length, 1);
+    assert.ok(!requests[0].url.includes("token="), requests[0].url);
+    assert.equal(requests[0].headers.get("authorization"), "Bearer fake-access-token");
+  });
+}
