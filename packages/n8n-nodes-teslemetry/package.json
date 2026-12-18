@@ -9,7 +9,6 @@
     "test": "tsx --test test/*.test.ts",
     "build": "tsdown && for dir in nodes/*/ credentials/; do cp \"$dir\"*.svg \"dist/$dir\"; done",
     "verify:package": "tsx scripts/verify-package.ts",
-    "dev2": "pnpm build && mkdir -p .n8n-home/nodes && ln -sf $(pwd) .n8n-home/nodes/teslemetry && N8N_LOG_OUTPUT=console N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true N8N_USER_FOLDER=$(pwd)/.n8n-home ./node_modules/.bin/n8n start",
     "tsc": "tsc",
     "validate": "n8n-node lint",
     "dev": "n8n-node dev"
@@ -61,9 +60,8 @@
   "devDependencies": {
     "@n8n/node-cli": "^0.51.5",
     "eslint": "9.29.0",
-    "n8n": "^1.122.5",
+    "n8n-core": "^1.122.61",
     "n8n-workflow": "^1.119.1",
-    "sqlite3": "^5.1.7",
     "tsdown": "^0.22.4",
     "tsx": "^4.20.6"
   }

@@ -6,14 +6,14 @@
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
-import Module, { createRequire } from "node:module";
+import Module from "node:module";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 
 const EXPECTED = { nodes: 3, credentials: 1 };
 
 const packageRoot = join(__dirname, "..");
-const n8nRoot = dirname(require.resolve("n8n/package.json"));
+const n8nCoreRoot = dirname(require.resolve("n8n-core/package.json"));
 
 async function main() {
   const workDir = mkdtempSync(join(tmpdir(), "n8n-nodes-teslemetry-"));
@@ -25,15 +25,17 @@ async function main() {
     const installed = join(workDir, "package");
 
     // n8n resolves a community package's `require("n8n-workflow")` to its own
-    // copy by putting its module paths on NODE_PATH (load-nodes-and-credentials).
+    // copy by putting its module paths on NODE_PATH (load-nodes-and-credentials);
+    // n8n-core's paths stand in for the n8n app's, which this package does not
+    // install because the app pulls in every built-in node's dependencies.
     const nodeModule = Module as unknown as {
       _nodeModulePaths(from: string): string[];
       _initPaths(): void;
     };
-    process.env.NODE_PATH = nodeModule._nodeModulePaths(join(n8nRoot, "dist")).join(delimiter);
+    process.env.NODE_PATH = nodeModule._nodeModulePaths(join(n8nCoreRoot, "dist")).join(delimiter);
     nodeModule._initPaths();
 
-    const { PackageDirectoryLoader } = createRequire(join(n8nRoot, "package.json"))("n8n-core");
+    const { PackageDirectoryLoader } = require("n8n-core");
     const loader = new PackageDirectoryLoader(installed);
     await loader.loadAll();
 
