@@ -520,19 +520,18 @@ async function withInstantBackoff(body: () => Promise<void>): Promise<void> {
 }
 
 const VIN = "TESTVIN0000000000";
+const EU_VIN = "TESTVIN0000000001";
 const createdAt = "2026-01-01T00:00:00.000Z";
 
-test("a reconnect sends the last cursor received, and the first connect none", async () => {
+/** Streams `first` on the first connection and, once it ends, holds a second
+ *  connection open; returns both request URLs. */
+async function reconnectUrls(first: object[]): Promise<URL[]> {
   const urls: URL[] = [];
   const teslemetry = makeTeslemetry(async (request) => {
     urls.push(new URL(request.url));
     if (urls.length === 1) {
-      // Ends cleanly, so the loop reconnects; the last event omits its cursor
-      return sseResponse([
-        { createdAt, vin: VIN, data: { BatteryLevel: 80 }, cursor: 4 },
-        { createdAt, vin: VIN, alerts: [], cursor: 7 },
-        { createdAt, vin: VIN, state: "online" },
-      ]);
+      // Ends cleanly, so the loop reconnects.
+      return sseResponse(first);
     }
     return openSseResponse({ createdAt, vin: VIN, state: "online" });
   });
@@ -542,46 +541,120 @@ test("a reconnect sends the last cursor received, and the first connect none", a
     await waitFor(() => urls.length >= 2);
     await teslemetry.sse.close();
   });
+  return urls;
+}
 
-  assert.equal(urls[0].searchParams.has("cursor"), false);
-  assert.equal(urls[1].searchParams.get("cursor"), "7");
+/** The cursor parameters of a request, by name. */
+function cursorParams(url: URL): Record<string, string> {
+  return Object.fromEntries(
+    [...url.searchParams].filter(([key]) => key === "cursor" || key.endsWith("_cursor")),
+  );
+}
+
+// PLAT-112: every connect sets cache and local explicitly, and a first
+// connect opts in to regional cursors with no position for either region.
+test("a first connect sends cache, local=false and a zero cursor for each region", async () => {
+  const url = await streamRequestUrl();
+
+  assert.equal(url.searchParams.get("cache"), "true");
+  assert.equal(url.searchParams.get("local"), "false");
+  assert.deepEqual(cursorParams(url), { na_cursor: "0", eu_cursor: "0" });
 });
 
-test("a reconnect sends no cursor when none was received", async () => {
+// PLAT-112: each event's cursor is a position in its own region's cache, so a
+// reconnect sends the last one of each region back as <region>_cursor.
+test("a reconnect sends the last cursor of each region as its regional cursor", async () => {
+  const urls = await reconnectUrls([
+    { createdAt, vin: VIN, data: { Soc: 81 }, cursor: 120, region: "na" },
+    { createdAt, vin: EU_VIN, data: { Soc: 42 }, cursor: 9001, region: "eu" },
+    { createdAt, vin: VIN, alerts: [], cursor: 125, region: "na" },
+    // Events without a cursor leave both positions alone.
+    { createdAt, vin: EU_VIN, state: "online", region: "eu" },
+    { createdAt, vin: VIN, config: { fields: {} }, region: "na" },
+    { createdAt, credits: 100, region: "na" },
+    { createdAt, vin: EU_VIN, networkInterface: "wifi", status: "connected", region: "eu" },
+  ]);
+
+  assert.deepEqual(cursorParams(urls[1]), { na_cursor: "125", eu_cursor: "9001" });
+  assert.equal(urls[1].searchParams.get("local"), "false");
+});
+
+test("a reconnect sends a zero cursor for a region that gave no position", async () => {
+  const urls = await reconnectUrls([
+    { createdAt, vin: VIN, data: { Soc: 81 }, cursor: 120, region: "na" },
+    { createdAt, vin: EU_VIN, state: "online", region: "eu" },
+  ]);
+
+  assert.deepEqual(cursorParams(urls[1]), { na_cursor: "120", eu_cursor: "0" });
+});
+
+// The server's schema says to accept region values beyond na and eu.
+test("a region other than na and eu is sent back as its own regional cursor", async () => {
+  const urls = await reconnectUrls([
+    { createdAt, vin: VIN, data: { Soc: 81 }, cursor: 120, region: "na" },
+    { createdAt, vin: VIN, data: { Soc: 80 }, cursor: 77, region: "ap" },
+    // Not a lower-case name, so it cannot become a query key.
+    { createdAt, vin: VIN, data: { Soc: 79 }, cursor: 5, region: "AP-1" },
+  ]);
+
+  assert.deepEqual(cursorParams(urls[1]), {
+    na_cursor: "120",
+    eu_cursor: "0",
+    ap_cursor: "77",
+  });
+});
+
+// PLAT-112: against a server that sends no region, keep today's behaviour.
+test("against a server that sends no region, a reconnect sends the last cursor received", async () => {
+  const urls = await reconnectUrls([
+    { createdAt, vin: VIN, data: { BatteryLevel: 80 }, cursor: 4 },
+    { createdAt, vin: VIN, alerts: [], cursor: 7 },
+    // Omits its cursor: the last value received still applies.
+    { createdAt, vin: VIN, state: "online" },
+  ]);
+
+  assert.deepEqual(cursorParams(urls[1]), { cursor: "7" });
+});
+
+test("a reconnect sends only the kind of cursor the latest positioned event had", async () => {
+  // A server upgraded since the last connection names regions.
+  const upgraded = await reconnectUrls([
+    { createdAt, vin: VIN, data: { Soc: 81 }, cursor: 7 },
+    { createdAt, vin: VIN, data: { Soc: 82 }, cursor: 130, region: "na" },
+  ]);
+  assert.deepEqual(cursorParams(upgraded[1]), { na_cursor: "130", eu_cursor: "0" });
+
+  // A server rolled back to one that predates regions ignores regional cursors.
+  const rolledBack = await reconnectUrls([
+    { createdAt, vin: VIN, data: { Soc: 81 }, cursor: 130, region: "na" },
+    { createdAt, vin: EU_VIN, data: { Soc: 42 }, cursor: 9001, region: "eu" },
+    { createdAt, vin: VIN, data: { Soc: 82 }, cursor: 131 },
+  ]);
+  assert.deepEqual(cursorParams(rolledBack[1]), { cursor: "131" });
+});
+
+test("connect() after close() starts again with no position", async () => {
   const urls: URL[] = [];
   const teslemetry = makeTeslemetry(async (request) => {
     urls.push(new URL(request.url));
-    if (urls.length === 1) {
-      return sseResponse([{ createdAt, vin: VIN, state: "online" }]);
-    }
-    return openSseResponse({ createdAt, vin: VIN, state: "online" });
+    return openSseResponse({
+      createdAt,
+      vin: VIN,
+      data: { Soc: 81 },
+      cursor: 3,
+      region: "na",
+    });
   });
 
-  await withInstantBackoff(async () => {
-    await teslemetry.sse.connect();
-    await waitFor(() => urls.length >= 2);
-    await teslemetry.sse.close();
-  });
-
-  assert.equal(urls[1].searchParams.has("cursor"), false);
-});
-
-test("connect() after close() sends no cursor", async () => {
-  const urls: URL[] = [];
-  const teslemetry = makeTeslemetry(async (request) => {
-    urls.push(new URL(request.url));
-    return openSseResponse({ createdAt, vin: VIN, state: "online", cursor: 3 });
-  });
-
-  const states: string[] = [];
-  teslemetry.sse.on("state", (event) => states.push(event.state));
+  const data: number[] = [];
+  teslemetry.sse.on("data", (event) => data.push(event.cursor!));
 
   await teslemetry.sse.connect();
-  await waitFor(() => states.length >= 1);
+  await waitFor(() => data.length >= 1);
   await teslemetry.sse.close();
   await teslemetry.sse.connect();
   await waitFor(() => urls.length >= 2);
   await teslemetry.sse.close();
 
-  assert.equal(urls[1].searchParams.has("cursor"), false);
+  assert.deepEqual(cursorParams(urls[1]), { na_cursor: "0", eu_cursor: "0" });
 });

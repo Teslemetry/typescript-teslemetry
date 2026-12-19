@@ -23,6 +23,7 @@ import { expandSseTopics, SseTopic, SseTopicPreset } from "./sseTopics.js";
 import { Teslemetry } from "./Teslemetry.js";
 import { Logger } from "./logger.js";
 import { getSseById_ } from "./client/sdk.gen.js";
+import type { GetSseById_Data } from "./client/types.gen.js";
 import { TeslemetryStreamAuthError } from "./exceptions.js";
 
 export interface TeslemetryStreamOptions {
@@ -141,6 +142,68 @@ type EnergyCache = Record<string, EnergySiteCache>;
  *  fleet's reconnects after an outage, short enough that recovery does not
  *  trail the server coming back by more than a minute. */
 const MAX_BACKOFF_SECONDS = 60;
+
+/** The stream's query. `local`, `na_cursor`, `eu_cursor` and any other
+ *  `<region>_cursor` are declared here until the public spec, and so the
+ *  generated query type, carries them. */
+type SseQuery = NonNullable<GetSseById_Data["query"]> & {
+  local?: boolean;
+} & { [regionCursor: `${string}_cursor`]: string };
+
+/** The regions a first connection names with no position yet. Sending any
+ *  `<region>_cursor` is what makes the server stamp every event's cursor with
+ *  its own region's position, so a first connect sends `0` for each. */
+const REGIONS = ["na", "eu"] as const;
+
+/** A region becomes the query key `<region>_cursor`, so only lower-case
+ *  letters are accepted, as the server sends them. */
+const REGION_PATTERN = /^[a-z]+$/;
+
+/**
+ * The resume positions of one connect loop.
+ *
+ * A server that names each event's `region` gives every data, alerts, errors
+ * and connectivity event the position in that region's cache once the request
+ * sends a regional cursor, so one position is kept per region and each is
+ * sent back as `<region>_cursor`. A server that predates regions sends no
+ * `region` and one cursor for its own cache, which is sent back as `cursor`
+ * exactly as before.
+ *
+ * Whichever kind the latest positioned event was decides what is held: a
+ * rollback to an older server ignores regional cursors, and an upgraded server
+ * reads the legacy `cursor` as its own region's, so mixing the two would
+ * either never resume or misplace a position.
+ */
+class StreamPositions {
+  private regional = new Map<string, number>();
+  private legacy: number | undefined;
+
+  /** Keeps the position an event carries. An event without a cursor (some
+   *  omit it, and state, config, credits and energy events never have one)
+   *  leaves every held position as it is. */
+  record(event: SseEvent): void {
+    if (!("cursor" in event) || typeof event.cursor !== "number") return;
+    const region = event.region;
+    if (region === undefined) {
+      this.legacy = event.cursor;
+      this.regional.clear();
+    } else if (typeof region === "string" && REGION_PATTERN.test(region)) {
+      this.regional.set(region, event.cursor);
+      this.legacy = undefined;
+    }
+  }
+
+  /** The cursor parameters for the next connection. */
+  query(): Record<`${string}_cursor`, string> | { cursor: string } {
+    if (this.legacy !== undefined) return { cursor: String(this.legacy) };
+    const query: Record<`${string}_cursor`, string> = {};
+    for (const region of REGIONS) query[`${region}_cursor`] = "0";
+    for (const [region, cursor] of this.regional) {
+      query[`${region}_cursor`] = String(cursor);
+    }
+    return query;
+  }
+}
 
 /** Top-level keys `_dispatch` checks ahead of `data` or `vin`: on an ingested event they would misroute it. */
 const DISPATCH_KEYS = new Set(["state", "site_id", "totals"]);
@@ -344,25 +407,28 @@ export class TeslemetryStream extends EventEmitter {
   private async _connectLoop(signal: AbortSignal) {
     let retries = 0;
     let authFailures = 0;
-    // The last `cursor` received, sent on each reconnect so the server's
-    // snapshot resumes after it. Scoped to this loop: a fresh connect() gets
-    // a full snapshot, and the vin and topics never change within one.
-    let cursor: number | undefined;
+    // Scoped to this loop: a fresh connect() gets a full snapshot, and the
+    // vin and topics never change within one.
+    const positions = new StreamPositions();
     while (this.active) {
       // The generated SSE client retries internally and never rethrows, so
       // limit it to a single attempt and capture its failure: every retry
       // then flows through this loop, which re-resolves auth (a refreshed
       // token is picked up on reconnect) and applies the policy below.
       let streamError: unknown;
+      const query: SseQuery = {
+        cache: this.cloudCache,
+        // Always sent: our clients set API options explicitly, and this
+        // stream carries every region's products on one connection.
+        local: false,
+        ...(this.topicsParam ? { topics: this.topicsParam } : {}),
+        ...positions.query(),
+      };
       try {
         const sse = await getSseById_({
           client: this.root.client,
           path: { id: this.vin || "" },
-          query: {
-            cache: this.cloudCache,
-            ...(this.topicsParam ? { topics: this.topicsParam } : {}),
-            ...(cursor !== undefined ? { cursor: String(cursor) } : {}),
-          },
+          query,
           // The public spec publishes this route as the literal path
           // `/sse/{id}?`, so the generated `url` ends in a `?` and the query
           // was sent as `/sse/??cache=...`: the server parsed the first key
@@ -395,10 +461,7 @@ export class TeslemetryStream extends EventEmitter {
             if (!this.active) break;
             retries = 0;
             authFailures = 0;
-            // Omitted on some events: keep the last value received.
-            if ("cursor" in event && typeof event.cursor === "number") {
-              cursor = event.cursor;
-            }
+            positions.record(event);
             this._dispatch(event);
           }
         }

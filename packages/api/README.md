@@ -128,6 +128,11 @@ request is sent. Each failed attempt, and each connection the server ends,
 emits a `stream_error` event with the error, the HTTP status (when one was
 received), and the number of consecutive failures.
 
+A reconnect resumes where the last connection stopped: the stream keeps the
+last `cursor` received for each event `region` and sends them back as
+`na_cursor` and `eu_cursor`, so the server's snapshot holds only what changed.
+A fresh `connect()` starts with the full snapshot.
+
 Authentication failures are handled differently: after a `401`/`403` the
 stream reconnects once immediately (so a refreshed token can take over), and
 if that attempt is also rejected it **stops reconnecting** and emits a
