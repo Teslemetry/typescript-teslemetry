@@ -9,13 +9,20 @@ import type { TeslemetryVehicleApi } from "./TeslemetryVehicleApi.js";
 import type { TeslemetryVehicleStream } from "./TeslemetryVehicleStream.js";
 import type { TeslemetryEnergySiteStream } from "./TeslemetryEnergySiteStream.js";
 
-// Helper to extract members from the union
-type ExtractSse<T> = Extract<GetSseById_Response, T>;
+/** Where an event's data was written, in lower case: `na` or `eu` today, but
+ *  other values may come. Absent from servers that predate regional cursors.
+ *  Declared here until the public spec, and so the generated types, carry it. */
+export type SseRegion = "na" | "eu" | (string & {});
+type SseRegionMember = { region?: SseRegion };
 
-export type SseEvent = GetSseById_Response;
+// Helper to extract members from the union
+type ExtractSse<T> = Extract<GetSseById_Response, T> & SseRegionMember;
+
+export type SseEvent = GetSseById_Response & SseRegionMember;
 export type SseState = ExtractSse<{ state: any }>;
-/** The stream cache position of a vehicle event. It never goes backwards and
- *  may be omitted, in which case the last value received still applies. */
+/** The stream cache position of a vehicle event, in the cache of the event's
+ *  `region`. It never goes backwards for a region and may be omitted, in which
+ *  case the last value received for that region still applies. */
 type SseCursor = { cursor?: number };
 export type SseData = ExtractSse<{ data: any }> & SseCursor;
 export type SseErrors = ExtractSse<{ errors: any }> & SseCursor;
