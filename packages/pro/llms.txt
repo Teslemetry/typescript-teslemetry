@@ -30,7 +30,7 @@ A customer app acts for one customer with a customer access token (`cat.`), pass
 - `exchangeCustomerCode({ clientId, code, redirectUri, codeVerifier })` and `refreshCustomerTokens({ clientId, refreshToken })`: `{ accessToken, refreshToken, expiresAt }` (ms epoch, from the server's `expires_in`). The refresh token rotates on every refresh.
 - `customerTokenProvider({ clientId, tokens, onRefresh? })`: an access-token callback for `new Teslemetry(...)` that renews before expiry; persist the set `onRefresh` receives.
 - `teslemetry.api.me()`: the customer and the products they share. `teslemetry.api.endSharing()`: ends the customer's sharing and every token for them.
-- Stream resume: `stream: { vin, cursor }` sends a stored cursor on the first connect; `teslemetry.sse.cursor` is the last cursor received.
+- Stream resume: `teslemetry.sse.cursor` is the last cursor received for each event `region` (`{ na, eu }`, or a number from a server that names no region); pass it back as `stream: { vin, cursor }` to resume the first connect. Reconnects send each region's cursor as `na_cursor`/`eu_cursor`.
 
 ### `TeslemetryVehicleApi`
 Handles REST API calls for a specific vehicle.
