@@ -4,6 +4,7 @@ export { Teslemetry, useTeslaModel } from "./Teslemetry.js";
 export type { DateInput } from "./dateHelper.js";
 export { TeslemetryStream } from "./TeslemetryStream.js";
 export type {
+  TeslemetryStreamCursor,
   TeslemetryStreamErrorEvent,
   TeslemetryStreamOptions,
 } from "./TeslemetryStream.js";
