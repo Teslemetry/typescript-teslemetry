@@ -551,8 +551,8 @@ function cursorParams(url: URL): Record<string, string> {
   );
 }
 
-// PLAT-112: every connect sets cache and local explicitly, and a first
-// connect opts in to regional cursors with no position for either region.
+// Every connect sets cache and local explicitly, and a first connect opts in
+// to regional cursors with no position for either region.
 test("a first connect sends cache, local=false and a zero cursor for each region", async () => {
   const url = await streamRequestUrl();
 
@@ -561,7 +561,7 @@ test("a first connect sends cache, local=false and a zero cursor for each region
   assert.deepEqual(cursorParams(url), { na_cursor: "0", eu_cursor: "0" });
 });
 
-// PLAT-112: each event's cursor is a position in its own region's cache, so a
+// Each event's cursor is a position in its own region's cache, so a
 // reconnect sends the last one of each region back as <region>_cursor.
 test("a reconnect sends the last cursor of each region as its regional cursor", async () => {
   const urls = await reconnectUrls([
@@ -604,7 +604,6 @@ test("a region other than na and eu is sent back as its own regional cursor", as
   });
 });
 
-// PLAT-112: against a server that sends no region, keep today's behaviour.
 test("against a server that sends no region, a reconnect sends the last cursor received", async () => {
   const urls = await reconnectUrls([
     { createdAt, vin: VIN, data: { BatteryLevel: 80 }, cursor: 4 },
