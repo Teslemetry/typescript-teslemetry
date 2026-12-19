@@ -1,5 +1,12 @@
 # @teslemetry/homebridge-teslemetry
 
+## 1.2.15
+
+### Patch Changes
+
+- Updated dependencies [885b4ed]
+  - @teslemetry/api@0.19.0
+
 ## 1.2.14
 
 ### Patch Changes
