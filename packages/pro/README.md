@@ -117,9 +117,10 @@ emits a `stream_error` event with the error, the HTTP status (when one was
 received), and the number of consecutive failures.
 
 A reconnect resumes where the last connection stopped: the stream keeps the
-last `cursor` received for each event `region` and sends them back as
-`na_cursor` and `eu_cursor`, so the server's snapshot holds only what changed
-in each region. A fresh `connect()` starts with the full snapshot unless you
+last `cursor` received for each region and sends them back as `na_cursor` and
+`eu_cursor`, so the server's snapshot holds only what changed in each region.
+Each vehicle's region is the one its latest `vehicle_metadata` event on the
+connection names (`teslemetry.sse.on("vehicle_metadata", ...)` receives it). A fresh `connect()` starts with the full snapshot unless you
 pass a stored position as `stream.cursor`. `teslemetry.sse.cursor` is the
 position to store, one cursor per region such as `{ na: 1520, eu: 87 }`; a
 single number from an earlier version of this package is still accepted and

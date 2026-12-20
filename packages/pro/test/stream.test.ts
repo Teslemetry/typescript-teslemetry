@@ -523,25 +523,35 @@ const VIN = "TESTVIN0000000000";
 const EU_VIN = "TESTVIN0000000001";
 const createdAt = "2026-01-01T00:00:00.000Z";
 
-/** Streams `first` on the first connection and, once it ends, holds a second
- *  connection open; returns both request URLs. */
-async function reconnectUrls(first: object[]): Promise<URL[]> {
+/** Streams each list of events on its own connection, each ending cleanly so
+ *  the loop reconnects, then holds one more connection open; returns every
+ *  request URL. */
+async function connectionUrls(connections: object[][]): Promise<URL[]> {
   const urls: URL[] = [];
   const teslemetry = makeTeslemetry(async (request) => {
     urls.push(new URL(request.url));
-    if (urls.length === 1) {
-      // Ends cleanly, so the loop reconnects.
-      return sseResponse(first);
-    }
+    const events = connections[urls.length - 1];
+    if (events) return sseResponse(events);
     return openSseResponse({ createdAt, vin: VIN, state: "online" });
   });
 
   await withInstantBackoff(async () => {
     await teslemetry.sse.connect();
-    await waitFor(() => urls.length >= 2);
+    await waitFor(() => urls.length > connections.length);
     await teslemetry.sse.close();
   });
   return urls;
+}
+
+/** Streams `first` on the first connection and, once it ends, holds a second
+ *  connection open; returns both request URLs. */
+async function reconnectUrls(first: object[]): Promise<URL[]> {
+  return connectionUrls([first]);
+}
+
+/** The `vehicle_metadata` event naming a vehicle's region (PLAT-172 design). */
+function metadata(vin: string, region: string): object {
+  return { vehicle_metadata: { region }, vin, createdAt };
 }
 
 /** The cursor parameters of a request, by name. */
@@ -604,32 +614,89 @@ test("a region other than na and eu is sent back as its own regional cursor", as
   });
 });
 
-test("against a server that sends no region, a reconnect sends the last cursor received", async () => {
+// PLAT-172 design: a vehicle's cursors count in the region its
+// vehicle_metadata names, and events carry no region of their own.
+test("a cursor is filed under the region its vehicle's metadata names", async () => {
+  const urls = await reconnectUrls([
+    metadata(VIN, "na"),
+    metadata(EU_VIN, "eu"),
+    { createdAt, vin: VIN, data: { Soc: 81 }, cursor: 120 },
+    { createdAt, vin: EU_VIN, data: { Soc: 42 }, cursor: 9001 },
+    { createdAt, vin: VIN, alerts: [], cursor: 125 },
+    { createdAt, vin: EU_VIN, errors: [], cursor: 9002 },
+  ]);
+
+  assert.deepEqual(cursorParams(urls[1]), { na_cursor: "125", eu_cursor: "9002" });
+});
+
+// PLAT-172 design: metadata outranks the event's own region, which is read
+// only while no metadata has come for the vehicle (today's server).
+test("metadata outranks an event's region, which applies only to a vehicle without metadata", async () => {
+  const urls = await reconnectUrls([
+    metadata(VIN, "eu"),
+    { createdAt, vin: VIN, data: { Soc: 81 }, cursor: 300, region: "na" },
+    { createdAt, vin: EU_VIN, data: { Soc: 42 }, cursor: 40, region: "na" },
+  ]);
+
+  assert.deepEqual(cursorParams(urls[1]), { na_cursor: "40", eu_cursor: "300" });
+});
+
+// Captain's pick on PLAT-172: the server sends the metadata again when a
+// vehicle's cursor region changes mid-stream, and the later one replaces it.
+test("a later metadata for a vehicle replaces the earlier one", async () => {
+  const urls = await reconnectUrls([
+    metadata(VIN, "na"),
+    { createdAt, vin: VIN, data: { Soc: 81 }, cursor: 120 },
+    metadata(VIN, "eu"),
+    { createdAt, vin: VIN, data: { Soc: 80 }, cursor: 15 },
+  ]);
+
+  assert.deepEqual(cursorParams(urls[1]), { na_cursor: "120", eu_cursor: "15" });
+});
+
+// PLAT-172 design: the vin-to-region map is per connection, and a cursor with
+// neither metadata nor a region is ignored.
+test("metadata lasts one connection, and a cursor with no region is ignored", async () => {
+  const urls = await connectionUrls([
+    [metadata(VIN, "eu"), { createdAt, vin: VIN, data: { Soc: 81 }, cursor: 300 }],
+    // No metadata on this connection: the first one's no longer applies.
+    [{ createdAt, vin: VIN, data: { Soc: 80 }, cursor: 999 }],
+  ]);
+
+  assert.deepEqual(cursorParams(urls[1]), { na_cursor: "0", eu_cursor: "300" });
+  assert.deepEqual(cursorParams(urls[2]), { na_cursor: "0", eu_cursor: "300" });
+});
+
+test("a cursor from a server that names no region is ignored", async () => {
   const urls = await reconnectUrls([
     { createdAt, vin: VIN, data: { BatteryLevel: 80 }, cursor: 4 },
     { createdAt, vin: VIN, alerts: [], cursor: 7 },
-    // Omits its cursor: the last value received still applies.
-    { createdAt, vin: VIN, state: "online" },
   ]);
 
-  assert.deepEqual(cursorParams(urls[1]), { cursor: "7" });
+  assert.deepEqual(cursorParams(urls[1]), { na_cursor: "0", eu_cursor: "0" });
 });
 
-test("a reconnect sends only the kind of cursor the latest positioned event had", async () => {
-  // A server upgraded since the last connection names regions.
-  const upgraded = await reconnectUrls([
-    { createdAt, vin: VIN, data: { Soc: 81 }, cursor: 7 },
-    { createdAt, vin: VIN, data: { Soc: 82 }, cursor: 130, region: "na" },
-  ]);
-  assert.deepEqual(cursorParams(upgraded[1]), { na_cursor: "130", eu_cursor: "0" });
+// Brief for PLAT-172's TypeScript part: emit vehicle_metadata as its own event.
+test("vehicle_metadata reaches its own listeners on the stream and the vehicle", async () => {
+  const teslemetry = makeTeslemetry(async () => openSseResponse(metadata(VIN, "eu")));
+  const onStream: unknown[] = [];
+  const onAll: unknown[] = [];
+  const onVehicle: unknown[] = [];
+  const onData: unknown[] = [];
+  teslemetry.sse.on("vehicle_metadata", (event) => onStream.push(event));
+  teslemetry.sse.on("all", (event) => onAll.push(event));
+  teslemetry.sse.on("data", (event) => onData.push(event));
+  teslemetry.sse.getVehicle(VIN).on("vehicle_metadata", (event) => onVehicle.push(event));
 
-  // A server rolled back to one that predates regions ignores regional cursors.
-  const rolledBack = await reconnectUrls([
-    { createdAt, vin: VIN, data: { Soc: 81 }, cursor: 130, region: "na" },
-    { createdAt, vin: EU_VIN, data: { Soc: 42 }, cursor: 9001, region: "eu" },
-    { createdAt, vin: VIN, data: { Soc: 82 }, cursor: 131 },
-  ]);
-  assert.deepEqual(cursorParams(rolledBack[1]), { cursor: "131" });
+  await teslemetry.sse.connect();
+  await waitFor(() => onAll.length >= 1);
+  await teslemetry.sse.close();
+
+  const expected = { vehicle_metadata: { region: "eu" }, vin: VIN, createdAt };
+  assert.deepEqual(onStream, [expected]);
+  assert.deepEqual(onVehicle, [expected]);
+  assert.deepEqual(onAll, [expected]);
+  assert.deepEqual(onData, []);
 });
 
 test("connect() after close() starts again with no position", async () => {
@@ -693,17 +760,50 @@ test("a stored per-region cursor resumes the first connect only, and sse.cursor 
 });
 
 // A cursor stored by an earlier version of this library is a single number.
-test("a stored number is sent as cursor, and a server that names no region keeps sse.cursor a number", async () => {
+// PLAT-172 design: a cursor with no region (no metadata, no event region) is
+// ignored, so it never replaces the stored number.
+test("a stored number is sent as cursor, and a cursor with no region leaves it", async () => {
   const urls: URL[] = [];
   const teslemetry = makeTeslemetry(async (request) => {
     urls.push(new URL(request.url));
-    return openSseResponse({ createdAt, vin: VIN, data: { Soc: 81 }, cursor: 50 });
+    if (urls.length === 1) {
+      return sseResponse([{ createdAt, vin: VIN, data: { Soc: 81 }, cursor: 50 }]);
+    }
+    return openSseResponse({ createdAt, vin: VIN, state: "online" });
   });
   const sse = new TeslemetryStream(teslemetry, { vin: VIN, cursor: 42 });
 
-  await sse.connect();
-  await waitFor(() => sse.cursor === 50);
-  await sse.close();
+  await withInstantBackoff(async () => {
+    await sse.connect();
+    await waitFor(() => urls.length >= 2);
+    await sse.close();
+  });
 
   assert.deepEqual(cursorParams(urls[0]), { cursor: "42" });
+  assert.deepEqual(cursorParams(urls[1]), { cursor: "42" });
+  assert.equal(sse.cursor, 42);
+});
+
+test("a regional position replaces a stored number", async () => {
+  const urls: URL[] = [];
+  const teslemetry = makeTeslemetry(async (request) => {
+    urls.push(new URL(request.url));
+    if (urls.length === 1) {
+      return sseResponse([
+        metadata(VIN, "eu"),
+        { createdAt, vin: VIN, data: { Soc: 81 }, cursor: 60 },
+      ]);
+    }
+    return openSseResponse({ createdAt, vin: VIN, state: "online" });
+  });
+  const sse = new TeslemetryStream(teslemetry, { vin: VIN, cursor: 42 });
+
+  await withInstantBackoff(async () => {
+    await sse.connect();
+    await waitFor(() => urls.length >= 2);
+    await sse.close();
+  });
+
+  assert.deepEqual(cursorParams(urls[1]), { na_cursor: "0", eu_cursor: "60" });
+  assert.deepEqual(sse.cursor, { eu: 60 });
 });
