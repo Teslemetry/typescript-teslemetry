@@ -129,9 +129,11 @@ emits a `stream_error` event with the error, the HTTP status (when one was
 received), and the number of consecutive failures.
 
 A reconnect resumes where the last connection stopped: the stream keeps the
-last `cursor` received for each event `region` and sends them back as
-`na_cursor` and `eu_cursor`, so the server's snapshot holds only what changed.
-A fresh `connect()` starts with the full snapshot.
+last `cursor` received for each region and sends them back as `na_cursor` and
+`eu_cursor`, so the server's snapshot holds only what changed. Each vehicle's
+region is the one its latest `vehicle_metadata` event on the connection names
+(`teslemetry.sse.on("vehicle_metadata", ...)` receives it). A fresh
+`connect()` starts with the full snapshot.
 
 Authentication failures are handled differently: after a `401`/`403` the
 stream reconnects once immediately (so a refreshed token can take over), and

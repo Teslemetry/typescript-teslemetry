@@ -9,20 +9,37 @@ import type { TeslemetryVehicleApi } from "./TeslemetryVehicleApi.js";
 import type { TeslemetryVehicleStream } from "./TeslemetryVehicleStream.js";
 import type { TeslemetryEnergySiteStream } from "./TeslemetryEnergySiteStream.js";
 
-/** Where an event's data was written, in lower case: `na` or `eu` today, but
- *  other values may come. Absent from servers that predate regional cursors.
+/** A region in lower case: `na` or `eu` today, but other values may come.
  *  Declared here until the public spec, and so the generated types, carry it. */
 export type SseRegion = "na" | "eu" | (string & {});
+/** The per-event region a server sent before `vehicle_metadata` replaced it.
+ *  Read only for a vehicle with no metadata on the connection. */
 type SseRegionMember = { region?: SseRegion };
+
+/** Facts about one vehicle that hold for the rest of the connection, or until
+ *  the next `vehicle_metadata` for that vehicle replaces them. The server sends
+ *  it before the vehicle's first event and again before a cursor of another
+ *  region. Declared here until the public spec, and so the generated types,
+ *  carry it. */
+export type SseVehicleMetadata = {
+  vehicle_metadata: {
+    /** The region whose cache this vehicle's `cursor` values count. */
+    region?: SseRegion;
+    [key: string]: unknown;
+  };
+  vin: string;
+  createdAt: string;
+};
 
 // Helper to extract members from the union
 type ExtractSse<T> = Extract<GetSseById_Response, T> & SseRegionMember;
 
-export type SseEvent = GetSseById_Response & SseRegionMember;
+export type SseEvent = (GetSseById_Response | SseVehicleMetadata) & SseRegionMember;
 export type SseState = ExtractSse<{ state: any }>;
-/** The stream cache position of a vehicle event, in the cache of the event's
- *  `region`. It never goes backwards for a region and may be omitted, in which
- *  case the last value received for that region still applies. */
+/** The stream cache position of a vehicle event, in the cache of the region
+ *  the vehicle's latest `vehicle_metadata` names. It never goes backwards for
+ *  a region and may be omitted, in which case the last value received for that
+ *  region still applies. */
 type SseCursor = { cursor?: number };
 export type SseData = ExtractSse<{ data: any }> & SseCursor;
 export type SseErrors = ExtractSse<{ errors: any }> & SseCursor;

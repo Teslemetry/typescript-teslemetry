@@ -15,6 +15,7 @@ import type {
   SseAlerts,
   SseConnectivity,
   SseVehicleData,
+  SseVehicleMetadata,
   Signals,
 } from "./const.js";
 import { Logger } from "./logger.js";
@@ -42,6 +43,7 @@ type TeslemetryStreamEventMap = {
   connectivity: SseConnectivity;
   vehicle_data: SseVehicleData;
   config: SseConfig;
+  vehicle_metadata: SseVehicleMetadata;
 };
 
 // Base event emitter types
