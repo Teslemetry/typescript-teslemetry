@@ -17,6 +17,7 @@ import {
   SseWallConnectorTotals,
   isWallConnectorTotals,
   SseTariffContentV2,
+  SseVehicleMetadata,
   Signals,
 } from "./const.js";
 import { expandSseTopics, SseTopic, SseTopicPreset } from "./sseTopics.js";
@@ -63,6 +64,7 @@ type TeslemetryStreamEventMap = {
   tariff_content_v2: SseTariffContentV2;
   energy_totals: SseEnergyTotals;
   wall_connector_totals: SseWallConnectorTotals;
+  vehicle_metadata: SseVehicleMetadata;
   connect: void;
   disconnect: void;
   stream_error: TeslemetryStreamErrorEvent;
@@ -162,40 +164,50 @@ const REGION_PATTERN = /^[a-z]+$/;
 /**
  * The resume positions of one connect loop.
  *
- * A server that names each event's `region` gives every data, alerts, errors
- * and connectivity event the position in that region's cache once the request
- * sends a regional cursor, so one position is kept per region and each is
- * sent back as `<region>_cursor`. A server that predates regions sends no
- * `region` and one cursor for its own cache, which is sent back as `cursor`
- * exactly as before.
- *
- * Whichever kind the latest positioned event was decides what is held: a
- * rollback to an older server ignores regional cursors, and an upgraded server
- * reads the legacy `cursor` as its own region's, so mixing the two would
- * either never resume or misplace a position.
+ * Every data, alerts, errors and connectivity event's cursor is a position in
+ * one region's cache, so one position is kept per region and each is sent
+ * back as `<region>_cursor`. The region of a vehicle's cursors is the one its
+ * latest `vehicle_metadata` on this connection names; a server that predates
+ * that event instead names the `region` on each event, which is used until
+ * metadata for the vehicle arrives. A cursor with neither is left out, as
+ * there is no region to resume it in: that region's vehicles are sent whole.
  */
 class StreamPositions {
   private regional = new Map<string, number>();
-  private legacy: number | undefined;
+  /** Metadata holds for one connection: a new connection sends it again, and
+   *  may serve a vehicle from another region. */
+  private regionByVin = new Map<string, string>();
 
-  /** Keeps the position an event carries. An event without a cursor (some
-   *  omit it, and state, config, credits and energy events never have one)
-   *  leaves every held position as it is. */
+  /** Forgets what the previous connection said about each vehicle. */
+  newConnection(): void {
+    this.regionByVin.clear();
+  }
+
+  /** Keeps a vehicle's region and the position an event carries. An event
+   *  without a cursor (some omit it, and state, config, credits and energy
+   *  events never have one) leaves every held position as it is. */
   record(event: SseEvent): void {
+    if ("vehicle_metadata" in event && typeof event.vin === "string") {
+      const region = event.vehicle_metadata?.region;
+      if (typeof region === "string" && REGION_PATTERN.test(region)) {
+        this.regionByVin.set(event.vin, region);
+      } else {
+        this.regionByVin.delete(event.vin);
+      }
+      return;
+    }
     if (!("cursor" in event) || typeof event.cursor !== "number") return;
-    const region = event.region;
-    if (region === undefined) {
-      this.legacy = event.cursor;
-      this.regional.clear();
-    } else if (typeof region === "string" && REGION_PATTERN.test(region)) {
+    const region =
+      ("vin" in event && typeof event.vin === "string"
+        ? this.regionByVin.get(event.vin)
+        : undefined) ?? event.region;
+    if (typeof region === "string" && REGION_PATTERN.test(region)) {
       this.regional.set(region, event.cursor);
-      this.legacy = undefined;
     }
   }
 
   /** The cursor parameters for the next connection. */
-  query(): Record<`${string}_cursor`, string> | { cursor: string } {
-    if (this.legacy !== undefined) return { cursor: String(this.legacy) };
+  query(): Record<`${string}_cursor`, string> {
     const query: Record<`${string}_cursor`, string> = {};
     for (const region of REGIONS) query[`${region}_cursor`] = "0";
     for (const [region, cursor] of this.regional) {
@@ -411,6 +423,7 @@ export class TeslemetryStream extends EventEmitter {
     // vin and topics never change within one.
     const positions = new StreamPositions();
     while (this.active) {
+      positions.newConnection();
       // The generated SSE client retries internally and never rethrows, so
       // limit it to a single attempt and capture its failure: every retry
       // then flows through this loop, which re-resolves auth (a refreshed
@@ -613,6 +626,8 @@ export class TeslemetryStream extends EventEmitter {
       } else {
         this.emit("energy_totals", event as SseEnergyTotals);
       }
+    } else if ("vehicle_metadata" in event) {
+      this.emit("vehicle_metadata", event);
     }
     this.emit("all", event);
 
@@ -666,6 +681,8 @@ export class TeslemetryStream extends EventEmitter {
         vehicle.emit("vehicle_data", event);
       } else if ("config" in event) {
         vehicle.emit("config", event);
+      } else if ("vehicle_metadata" in event) {
+        vehicle.emit("vehicle_metadata", event);
       }
     }
   }
