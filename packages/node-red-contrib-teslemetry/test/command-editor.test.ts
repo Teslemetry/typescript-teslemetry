@@ -1,50 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { dirname, resolve } from "node:path";
 import { ENERGY_COMMANDS, VEHICLE_COMMANDS } from "@teslemetry/api";
 import { SECRET_CREDENTIALS } from "../src/catalog.js";
 import energyCommand from "../src/nodes/teslemetry-energy-command.js";
 import vehicleCommand from "../src/nodes/teslemetry-vehicle-command.js";
-
-// Runs the command nodes' editor files on Node-RED's own editor scripts, so
-// jQuery and typedInput are the real ones. jsdom has no type declarations.
-const load = createRequire(import.meta.url);
-const { JSDOM } = load("jsdom");
-const fromNodeRed = createRequire(load.resolve("node-red/package.json"));
-const fromEditorApi = createRequire(fromNodeRed.resolve("@node-red/editor-api"));
-const editorClient = dirname(fromEditorApi.resolve("@node-red/editor-client/package.json"));
-const editorScripts = ["vendor/vendor.js", "red/red.js"].map((file) =>
-  readFileSync(resolve(editorClient, "public", file), "utf8"),
-);
-const root = resolve(__dirname, "..");
-const commandEditor = readFileSync(resolve(root, "resources/command-editor.js"), "utf8");
+import { loadDefinition } from "./helpers/editor.js";
 
 /** What Node-RED sends the editor instead of a saved password credential. */
 const SAVED = "__PWRD__";
 
 type NodeType = "teslemetry-vehicle-command" | "teslemetry-energy-command";
 type Secrets = { pin?: string; password?: string };
-
-function loadDefinition(type: NodeType) {
-  const { window } = new JSDOM("<body></body>", {
-    runScripts: "outside-only",
-    url: "http://localhost/",
-  });
-  for (const script of [...editorScripts, commandEditor]) window.eval(script);
-  const { $, RED } = window;
-  RED.nodes.registerType = (_type: string, def: unknown) => {
-    window.definition = def;
-  };
-  const file = new window.DOMParser().parseFromString(
-    readFileSync(resolve(root, `src/nodes/${type}.html`), "utf8"),
-    "text/html",
-  );
-  window.eval(file.querySelector("script[type='text/javascript']:not([src])").textContent);
-  $("body").append(file.querySelector("script[data-template-name]").textContent);
-  return { $, window, definition: window.definition };
-}
 
 /** Opens a saved node's edit dialog. `done` presses Done and returns what Node-RED would store. */
 function openNode(

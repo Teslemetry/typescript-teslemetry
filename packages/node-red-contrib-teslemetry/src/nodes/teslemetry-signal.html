@@ -35,13 +35,9 @@
                             if (data && data.length > 0) {
                                 data.forEach(function ([id, name]) {
                                     vinSelect.append(
-                                        '<option value="' +
-                                            id +
-                                            '">' +
-                                            name +
-                                            " (" +
-                                            id +
-                                            ")</option>",
+                                        $("<option>")
+                                            .val(id)
+                                            .text(name + " (" + id + ")"),
                                     );
                                 });
                             }
@@ -64,13 +60,7 @@
                             fieldSelect.empty();
                             if (data && data.length > 0) {
                                 data.forEach(function (f) {
-                                    fieldSelect.append(
-                                        '<option value="' +
-                                            f +
-                                            '">' +
-                                            f +
-                                            "</option>",
-                                    );
+                                    fieldSelect.append($("<option>").val(f).text(f));
                                 });
                             }
                             if (current) {
