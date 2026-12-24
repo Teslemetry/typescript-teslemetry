@@ -6,6 +6,7 @@ import {
 	ILoadOptionsFunctions,
 	INode,
 	IPollFunctions,
+	jsonParse,
 	NodeApiError,
 	NodeOperationError,
 } from 'n8n-workflow';
@@ -158,3 +159,12 @@ export function commandFailure(result: unknown): string | undefined {
 	if (BENIGN_COMMAND_REASONS.includes(reason)) return undefined;
 	return reason ? `Command failed: ${reason}` : 'Command failed with no reason given';
 }
+
+/** Reads one node parameter of the item being processed. */
+export type Param = (name: string) => IDataObject[string];
+
+/** A JSON parameter, which n8n hands over as text or, from an expression, already parsed. */
+export const jsonParam = (param: Param, name: string): IDataObject => {
+	const value = param(name);
+	return typeof value === 'string' ? jsonParse<IDataObject>(value) : (value as IDataObject);
+};

@@ -7,11 +7,20 @@ import {
 	INodePropertyOptions,
 	INodeType,
 	INodeTypeDescription,
-	jsonParse,
 	NodeConnectionTypes,
 	NodeOperationError,
 } from 'n8n-workflow';
-import { checkVin, commandFailure, errorText, loadOptions, teslemetryRequest, toNodeError, vehicleOptions } from '../shared';
+import {
+	checkVin,
+	commandFailure,
+	errorText,
+	jsonParam,
+	loadOptions,
+	Param,
+	teslemetryRequest,
+	toNodeError,
+	vehicleOptions,
+} from '../shared';
 
 // The API numbers seats; the node offers their names.
 const FRONT_SEATS: Record<string, number> = { front_left: 1, front_right: 2 };
@@ -23,8 +32,6 @@ const ALL_SEATS: Record<string, number> = {
 	rear_right: 5,
 };
 
-/** Reads one node parameter of the item being processed. */
-type Param = (name: string) => IDataObject[string];
 type VehicleRequest = { method: IHttpRequestMethods; path: string; body?: IDataObject; qs?: IDataObject };
 
 /** A signed vehicle command at command/<name>, with an optional JSON body. */
@@ -32,16 +39,13 @@ const command =
 	(name: string, body?: (param: Param) => IDataObject) =>
 	(param: Param): VehicleRequest => ({ method: 'POST', path: `command/${name}`, body: body?.(param) });
 
-/** A Teslemetry custom command at custom_command/<name>. */
+/** A Teslemetry custom command at custom_command/<name>, with an optional JSON body. */
 const customCommand =
-	(name: string, body: (param: Param) => IDataObject) =>
-	(param: Param): VehicleRequest => ({ method: 'POST', path: `custom_command/${name}`, body: body(param) });
+	(name: string, body?: (param: Param) => IDataObject) =>
+	(param: Param): VehicleRequest => ({ method: 'POST', path: `custom_command/${name}`, body: body?.(param) });
 
-/** A JSON parameter, which n8n hands over as text or, from an expression, already parsed. */
-const jsonParam = (param: Param, name: string): IDataObject => {
-	const value = param(name);
-	return typeof value === 'string' ? jsonParse<IDataObject>(value) : (value as IDataObject);
-};
+/** A PIN as text: an expression can hand over a number, which the API refuses. */
+const pinParam = (param: Param, name: string): string => String(param(name) ?? '');
 
 // Each operation's request, relative to /api/1/vehicles/{vin}/.
 const OPERATIONS: Record<string, (param: Param) => VehicleRequest> = {
@@ -133,6 +137,124 @@ const OPERATIONS: Record<string, (param: Param) => VehicleRequest> = {
 	scheduleSoftwareUpdate: command('schedule_software_update', (param) => ({ offset_sec: param('offset_sec') })),
 	cancelSoftwareUpdate: command('cancel_software_update'),
 	adjustVolume: command('adjust_volume', (param) => ({ volume: param('volume') })),
+	setGuestMode: command('guest_mode', (param) => ({ enable: param('on') })),
+	setVehicleName: command('set_vehicle_name', (param) => ({ vehicle_name: param('vehicle_name') })),
+	setSuspensionLevel: customCommand('set_suspension_level', (param) => ({ level: param('suspension_level') })),
+	setTentMode: customCommand('set_tent_mode', (param) => ({ on: param('on') })),
+	dashcamSave: customCommand('dashcam_save'),
+	ping: customCommand('ping'),
+	cancelSohTest: customCommand('cancel_soh_test'),
+	upcomingCalendarEntries: command('upcoming_calendar_entries', (param) => ({
+		calendar_data: jsonParam(param, 'calendar_data'),
+	})),
+	navigationGpsRequest: command('navigation_gps_request', (param) => ({
+		lat: param('lat'),
+		lon: param('lon'),
+		order: param('trip_order'),
+	})),
+	navigationGpsDestination: customCommand('navigation_gps_destination', (param) => ({
+		lat: param('lat'),
+		lon: param('lon'),
+		...(param('destination_options') as IDataObject),
+	})),
+	navigationSuperchargerRequest: command('navigation_sc_request', (param) => ({
+		id: param('supercharger_id'),
+		order: param('trip_order'),
+	})),
+	navigationWaypointsRequest: command('navigation_waypoints_request', (param) => ({ waypoints: param('waypoints') })),
+	autoSecureVehicle: customCommand('auto_secure_vehicle'),
+	closure: customCommand('closure', (param) => param('closures') as IDataObject),
+	setHvacRecirculation: customCommand('hvac_recirculation', (param) => ({ on: param('on') })),
+	setSeatHeaters: customCommand('seat_heater', (param) => param('seat_heaters') as IDataObject),
+	getChargeOnSolar: () => ({ method: 'GET', path: 'custom_command/charge_on_solar' }),
+	getManagedChargingSites: () => ({ method: 'GET', path: 'custom_command/managed_charging_sites' }),
+	addManagedChargingSite: customCommand('add_managed_charging_site', (param) => ({
+		public_key: param('site_public_key'),
+		din: param('din'),
+		latitude: param('latitude'),
+		longitude: param('longitude'),
+	})),
+	removeManagedChargingSite: customCommand('remove_managed_charging_site', (param) => ({
+		public_key: param('site_public_key'),
+	})),
+	getNearbyChargingSites: customCommand(
+		'get_nearby_charging_sites',
+		(param) => param('nearby_options') as IDataObject,
+	),
+	getRateTariff: customCommand('get_rate_tariff'),
+	startManualPreconditioning: customCommand('start_manual_preconditioning'),
+	stopManualPreconditioning: customCommand('stop_manual_preconditioning'),
+	setDistanceUnit: customCommand('set_distance_unit', (param) => ({ unit: param('distance_unit') })),
+	setEnergyDisplayFormat: customCommand('set_energy_display_format', (param) => ({ format: param('energy_format') })),
+	setTemperatureUnit: customCommand('set_temperature_unit', (param) => ({ unit: param('temperature_unit') })),
+	setTimeDisplayFormat: customCommand('set_time_display_format', (param) => ({ format: param('time_format') })),
+	setTirePressureUnit: customCommand('set_tire_pressure_unit', (param) => ({ unit: param('tire_pressure_unit') })),
+	startLightShow: customCommand('start_light_show', (param) => ({
+		show_index: param('show_index'),
+		...(param('light_show_options') as IDataObject),
+	})),
+	stopLightShow: customCommand('stop_light_show'),
+	setLightbarBrightness: customCommand('set_lightbar_brightness', (param) => ({ brightness: param('brightness') })),
+	setLightbarDitch: customCommand('set_lightbar_ditch', (param) => ({ on: param('on') })),
+	setLightbarMiddle: customCommand('set_lightbar_middle', (param) => ({ on: param('on') })),
+	setFrontZoneLight: customCommand('front_zone_light', (param) => ({ level: param('light_level') })),
+	setRearZoneLight: customCommand('rear_zone_light', (param) => ({ level: param('light_level') })),
+	setTrailerLightTest: customCommand('set_trailer_light_test', (param) => ({ start: param('on') })),
+	setTruckBedLightAuto: customCommand('set_truck_bed_light_auto', (param) => ({ on: param('on') })),
+	setTruckBedLightBrightness: customCommand('set_truck_bed_light_brightness', (param) => ({
+		brightness: param('brightness'),
+	})),
+	mediaNextFavorite: command('media_next_fav'),
+	mediaNextTrack: command('media_next_track'),
+	mediaPreviousFavorite: command('media_prev_fav'),
+	mediaPreviousTrack: command('media_prev_track'),
+	mediaTogglePlayback: command('media_toggle_playback'),
+	mediaVolumeDown: command('media_volume_down'),
+	remoteBoombox: command('remote_boombox', (param) => ({ sound: param('sound') })),
+	playVideo: customCommand('play_video', (param) => ({ url: param('video_url') })),
+	setKeepAccessoryPowerMode: customCommand('set_keep_accessory_power_mode', (param) => ({ on: param('on') })),
+	setLowPowerMode: customCommand('set_low_power_mode', (param) => ({ on: param('on') })),
+	setOutlets: customCommand('set_outlets', (param) => ({ outlet_request: param('outlet_request') })),
+	setOutletSocLimit: customCommand('set_outlet_soc_limit', (param) => ({ percent: param('soc_limit_percent') })),
+	setPowerFeed: customCommand('set_power_feed', (param) => ({ power_feed_request: param('power_feed_request') })),
+	setPowerFeedSocLimit: customCommand('set_power_feed_soc_limit', (param) => ({
+		percent: param('soc_limit_percent'),
+	})),
+	setPowershareDischargeLimit: customCommand('set_powershare_discharge_limit', (param) => ({
+		percent: param('soc_limit_percent'),
+	})),
+	setPowershareFeature: customCommand('set_powershare_feature', (param) => ({ request: param('powershare_request') })),
+	setPowershareRequest: customCommand('set_powershare_request', (param) => ({ request: param('powershare_request') })),
+	setPinToDrive: command('set_pin_to_drive', (param) => ({ on: param('on'), password: pinParam(param, 'pin') })),
+	resetPinToDrive: command('reset_pin_to_drive_pin'),
+	clearPinToDrive: customCommand('clear_pin_to_drive', (param) => ({ pin: pinParam(param, 'pin') })),
+	clearPinToDriveAdmin: command('clear_pin_to_drive_admin'),
+	setValetMode: command('set_valet_mode', (param) => {
+		const password = pinParam(param, 'optional_pin');
+		return password ? { on: param('on'), password } : { on: param('on') };
+	}),
+	resetValetPin: command('reset_valet_pin'),
+	speedLimitActivate: command('speed_limit_activate', (param) => ({ pin: pinParam(param, 'pin') })),
+	speedLimitDeactivate: command('speed_limit_deactivate', (param) => ({ pin: pinParam(param, 'pin') })),
+	speedLimitClearPin: command('speed_limit_clear_pin', (param) => ({ pin: pinParam(param, 'pin') })),
+	speedLimitClearPinAdmin: command('speed_limit_clear_pin_admin', (param) => {
+		const pin = pinParam(param, 'optional_pin');
+		return pin ? { pin } : {};
+	}),
+	speedLimitSetLimit: command('speed_limit_set_limit', (param) => ({ limit_mph: param('limit_mph') })),
+	setParentalControls: customCommand('parental_controls', (param) => ({
+		activate: param('on'),
+		pin: pinParam(param, 'pin'),
+	})),
+	parentalControlsEnableSetting: customCommand('parental_controls_enable_setting', (param) => ({
+		setting: param('parental_setting'),
+		enable: param('on'),
+	})),
+	parentalControlsSetSpeedLimit: customCommand('parental_controls_set_speed_limit', (param) => ({
+		limit_mph: param('limit_mph'),
+	})),
+	parentalControlsClearPin: customCommand('parental_controls_clear_pin', (param) => ({ pin: pinParam(param, 'pin') })),
+	parentalControlsClearPinAdmin: customCommand('parental_controls_clear_pin_admin'),
 };
 
 export class TeslemetryVehicle implements INodeType {
@@ -174,10 +296,15 @@ export class TeslemetryVehicle implements INodeType {
 				type: 'options',
 				noDataExpression: true,
 				options: [
-					{ name: 'Charging', value: 'charging', description: 'Charge port, limits, amps and charge schedules' },
+					{ name: 'Charging', value: 'charging', description: 'Charge port, limits, amps, schedules and charging sites' },
 					{ name: 'Climate', value: 'climate', description: 'Cabin climate, seats, steering wheel and preconditioning' },
-					{ name: 'Doors and Closure', value: 'closures', description: 'Locks, trunks, windows, sunroof and tonneau' },
-					{ name: 'Vehicle', value: 'vehicle', description: 'Read data, wake, locate and other general commands' },
+					{ name: 'Display', value: 'display', description: 'Units and formats shown on the touchscreen' },
+					{ name: 'Doors and Closure', value: 'closures', description: 'Locks, doors, trunks, windows, sunroof and tonneau' },
+					{ name: 'Light', value: 'lights', description: 'Light show, lightbar, zone, truck bed and trailer lights' },
+					{ name: 'Media', value: 'media', description: 'Playback, boombox and video. Set Volume is under Vehicle.' },
+					{ name: 'Power', value: 'power', description: 'Powershare, outlets, power feeds and power modes' },
+					{ name: 'Security', value: 'security', description: 'PINs, valet, guest, speed limit and parental controls' },
+					{ name: 'Vehicle', value: 'vehicle', description: 'Read data, wake, navigation and other general commands' },
 				],
 				default: 'vehicle',
 			},
@@ -198,6 +325,11 @@ export class TeslemetryVehicle implements INodeType {
 						action: 'Cancel a scheduled software update',
 					},
 					{
+						name: 'Cancel State-of-Health Test',
+						value: 'cancelSohTest',
+						action: 'Cancel a running battery state of health test',
+					},
+					{
 						name: 'Flash Lights',
 						value: 'flashLights',
 						action: 'Flash the lights',
@@ -213,9 +345,35 @@ export class TeslemetryVehicle implements INodeType {
 						action: 'Honk the horn',
 					},
 					{
+						name: 'Navigate to Coordinates',
+						value: 'navigationGpsDestination',
+						action: 'Navigate to coordinates with a place name',
+					},
+					{
+						name: 'Navigate to Coordinates (Trip Order)',
+						value: 'navigationGpsRequest',
+						action: 'Navigate to coordinates as a trip stop',
+					},
+					{
+						name: 'Navigate to Supercharger',
+						value: 'navigationSuperchargerRequest',
+						action: 'Navigate to a supercharger',
+					},
+					{
+						name: 'Navigate to Waypoints',
+						value: 'navigationWaypointsRequest',
+						action: 'Send a list of waypoints to the navigation',
+					},
+					{
 						name: 'Navigation Request',
 						value: 'navigationRequest',
 						action: 'Send a navigation request to the vehicle',
+					},
+					{
+						name: 'Ping',
+						value: 'ping',
+						action: 'Ping the vehicle',
+						description: 'Send a command that does nothing, to check the vehicle answers',
 					},
 					{
 						name: 'Remote Start',
@@ -223,14 +381,39 @@ export class TeslemetryVehicle implements INodeType {
 						action: 'Remote start the vehicle',
 					},
 					{
+						name: 'Save Dashcam Clip',
+						value: 'dashcamSave',
+						action: 'Save the last ten minutes of dashcam footage',
+					},
+					{
 						name: 'Schedule Software Update',
 						value: 'scheduleSoftwareUpdate',
 						action: 'Schedule a software update install',
 					},
 					{
+						name: 'Send Calendar Entries',
+						value: 'upcomingCalendarEntries',
+						action: 'Send upcoming calendar entries to the vehicle',
+					},
+					{
 						name: 'Set Sentry Mode',
 						value: 'setSentryMode',
 						action: 'Enable or disable sentry mode',
+					},
+					{
+						name: 'Set Suspension Level',
+						value: 'setSuspensionLevel',
+						action: 'Set the suspension level',
+					},
+					{
+						name: 'Set Tent Mode',
+						value: 'setTentMode',
+						action: 'Enable or disable tent mode',
+					},
+					{
+						name: 'Set Vehicle Name',
+						value: 'setVehicleName',
+						action: 'Set the vehicle name',
 					},
 					{
 						name: 'Set Volume',
@@ -265,6 +448,16 @@ export class TeslemetryVehicle implements INodeType {
 						name: 'Actuate Trunk',
 						value: 'actuateTrunk',
 						action: 'Open or close the trunk',
+					},
+					{
+						name: 'Auto Secure Vehicle',
+						value: 'autoSecureVehicle',
+						action: 'Automatically secure the vehicle',
+					},
+					{
+						name: 'Control Closures',
+						value: 'closure',
+						action: 'Move several doors trunks or ports at once',
 					},
 					{
 						name: 'Control Sunroof',
@@ -346,6 +539,16 @@ export class TeslemetryVehicle implements INodeType {
 						action: 'Set climate keeper mode',
 					},
 					{
+						name: 'Set HVAC Recirculation',
+						value: 'setHvacRecirculation',
+						action: 'Enable or disable cabin air recirculation',
+					},
+					{
+						name: 'Set Multiple Seat Heaters',
+						value: 'setSeatHeaters',
+						action: 'Set several seat heaters at once',
+					},
+					{
 						name: 'Set Preconditioning Max',
 						value: 'setPreconditioningMax',
 						action: 'Enable or disable maximum power preconditioning',
@@ -405,6 +608,12 @@ export class TeslemetryVehicle implements INodeType {
 						action: 'Add or update a repeating charge schedule',
 					},
 					{
+						name: 'Add Managed Charging Site',
+						value: 'addManagedChargingSite',
+						action: 'Add a managed charging site',
+						description: 'Let the vehicle charge on solar at a Powerwall site',
+					},
+					{
 						name: 'Charge on Solar',
 						value: 'chargeOnSolar',
 						action: 'Enable or disable charging on solar with limits',
@@ -425,6 +634,27 @@ export class TeslemetryVehicle implements INodeType {
 						action: 'Close charge port',
 					},
 					{
+						name: 'Get Charge on Solar',
+						value: 'getChargeOnSolar',
+						action: 'Get the charge on solar settings',
+					},
+					{
+						name: 'Get Managed Charging Sites',
+						value: 'getManagedChargingSites',
+						action: 'Get the managed charging sites',
+						description: 'List the Powerwall sites the vehicle will charge on solar at',
+					},
+					{
+						name: 'Get Nearby Charging Sites',
+						value: 'getNearbyChargingSites',
+						action: 'Get nearby charging sites',
+					},
+					{
+						name: 'Get Rate Tariff',
+						value: 'getRateTariff',
+						action: 'Get the rate tariff stored on the vehicle',
+					},
+					{
 						name: 'Open Charge Port',
 						value: 'openChargePort',
 						action: 'Open charge port',
@@ -433,6 +663,11 @@ export class TeslemetryVehicle implements INodeType {
 						name: 'Remove Charge Schedule',
 						value: 'removeChargeSchedule',
 						action: 'Remove a charge schedule',
+					},
+					{
+						name: 'Remove Managed Charging Site',
+						value: 'removeManagedChargingSite',
+						action: 'Remove a managed charging site',
 					},
 					{
 						name: 'Set Charge Limit',
@@ -455,9 +690,21 @@ export class TeslemetryVehicle implements INodeType {
 						action: 'Set scheduled departure and off peak charging',
 					},
 					{
+						name: 'Start Battery Preconditioning',
+						value: 'startManualPreconditioning',
+						action: 'Start warming the battery for fast charging',
+						description: 'Needs vehicle firmware 2026.44 or later',
+					},
+					{
 						name: 'Start Charging',
 						value: 'startCharging',
 						action: 'Start charging',
+					},
+					{
+						name: 'Stop Battery Preconditioning',
+						value: 'stopManualPreconditioning',
+						action: 'Stop warming the battery for fast charging',
+						description: 'Needs vehicle firmware 2026.44 or later',
 					},
 					{
 						name: 'Stop Charging',
@@ -466,6 +713,321 @@ export class TeslemetryVehicle implements INodeType {
 					},
 				],
 				default: 'startCharging',
+			},
+			{
+				displayName: 'Operation',
+				name: 'operation',
+				type: 'options',
+				noDataExpression: true,
+				displayOptions: {
+					show: { resource: ['display'] },
+				},
+				options: [
+					{
+						name: 'Set Distance Unit',
+						value: 'setDistanceUnit',
+						action: 'Set the displayed distance unit',
+					},
+					{
+						name: 'Set Energy Display Format',
+						value: 'setEnergyDisplayFormat',
+						action: 'Set the displayed energy format',
+					},
+					{
+						name: 'Set Temperature Unit',
+						value: 'setTemperatureUnit',
+						action: 'Set the displayed temperature unit',
+					},
+					{
+						name: 'Set Time Format',
+						value: 'setTimeDisplayFormat',
+						action: 'Set the displayed time format',
+					},
+					{
+						name: 'Set Tire Pressure Unit',
+						value: 'setTirePressureUnit',
+						action: 'Set the displayed tire pressure unit',
+					},
+				],
+				default: 'setDistanceUnit',
+			},
+			{
+				displayName: 'Operation',
+				name: 'operation',
+				type: 'options',
+				noDataExpression: true,
+				displayOptions: {
+					show: { resource: ['lights'] },
+				},
+				options: [
+					{
+						name: 'Set Front Zone Light',
+						value: 'setFrontZoneLight',
+						action: 'Set the front zone light level',
+					},
+					{
+						name: 'Set Lightbar Brightness',
+						value: 'setLightbarBrightness',
+						action: 'Set the lightbar brightness',
+					},
+					{
+						name: 'Set Lightbar Ditch Lights',
+						value: 'setLightbarDitch',
+						action: 'Turn the lightbar ditch lights on or off',
+					},
+					{
+						name: 'Set Lightbar Middle',
+						value: 'setLightbarMiddle',
+						action: 'Turn the middle of the lightbar on or off',
+					},
+					{
+						name: 'Set Rear Zone Light',
+						value: 'setRearZoneLight',
+						action: 'Set the rear zone light level',
+					},
+					{
+						name: 'Set Trailer Light Test',
+						value: 'setTrailerLightTest',
+						action: 'Start or stop the trailer light test',
+					},
+					{
+						name: 'Set Truck Bed Light Auto',
+						value: 'setTruckBedLightAuto',
+						action: 'Enable or disable the automatic truck bed light',
+					},
+					{
+						name: 'Set Truck Bed Light Brightness',
+						value: 'setTruckBedLightBrightness',
+						action: 'Set the truck bed light brightness',
+					},
+					{
+						name: 'Start Light Show',
+						value: 'startLightShow',
+						action: 'Start a light show',
+					},
+					{
+						name: 'Stop Light Show',
+						value: 'stopLightShow',
+						action: 'Stop the light show',
+					},
+				],
+				default: 'startLightShow',
+			},
+			{
+				displayName: 'Operation',
+				name: 'operation',
+				type: 'options',
+				noDataExpression: true,
+				displayOptions: {
+					show: { resource: ['media'] },
+				},
+				options: [
+					{
+						name: 'Next Favorite',
+						value: 'mediaNextFavorite',
+						action: 'Play the next favorite',
+					},
+					{
+						name: 'Next Track',
+						value: 'mediaNextTrack',
+						action: 'Play the next track',
+					},
+					{
+						name: 'Play Boombox Sound',
+						value: 'remoteBoombox',
+						action: 'Play a sound on the external speaker',
+					},
+					{
+						name: 'Play Video',
+						value: 'playVideo',
+						action: 'Play a video in the vehicle',
+					},
+					{
+						name: 'Previous Favorite',
+						value: 'mediaPreviousFavorite',
+						action: 'Play the previous favorite',
+					},
+					{
+						name: 'Previous Track',
+						value: 'mediaPreviousTrack',
+						action: 'Play the previous track',
+					},
+					{
+						name: 'Toggle Playback',
+						value: 'mediaTogglePlayback',
+						action: 'Toggle between play and pause',
+					},
+					{
+						name: 'Volume Down',
+						value: 'mediaVolumeDown',
+						action: 'Turn the volume down by one step',
+					},
+				],
+				default: 'mediaTogglePlayback',
+			},
+			{
+				displayName: 'Operation',
+				name: 'operation',
+				type: 'options',
+				noDataExpression: true,
+				displayOptions: {
+					show: { resource: ['power'] },
+				},
+				options: [
+					{
+						name: 'Set Keep Accessory Power',
+						value: 'setKeepAccessoryPowerMode',
+						action: 'Enable or disable keep accessory power',
+					},
+					{
+						name: 'Set Low Power Mode',
+						value: 'setLowPowerMode',
+						action: 'Enable or disable low power mode',
+					},
+					{
+						name: 'Set Outlet Charge Limit',
+						value: 'setOutletSocLimit',
+						action: 'Set the battery limit for the outlets',
+						description: 'Cybertruck only',
+					},
+					{
+						name: 'Set Outlets',
+						value: 'setOutlets',
+						action: 'Turn the outlets on or off',
+						description: 'Cybertruck only',
+					},
+					{
+						name: 'Set Power Feed',
+						value: 'setPowerFeed',
+						action: 'Turn the power feeds on or off',
+						description: 'Cybertruck only',
+					},
+					{
+						name: 'Set Power Feed Charge Limit',
+						value: 'setPowerFeedSocLimit',
+						action: 'Set the battery limit for the power feeds',
+						description: 'Cybertruck only',
+					},
+					{
+						name: 'Set Powershare Discharge Limit',
+						value: 'setPowershareDischargeLimit',
+						action: 'Set the powershare discharge limit',
+					},
+					{
+						name: 'Set Powershare Feature',
+						value: 'setPowershareFeature',
+						action: 'Enable or disable the powershare feature',
+					},
+					{
+						name: 'Set Powershare Request',
+						value: 'setPowershareRequest',
+						action: 'Request powershare on or off',
+					},
+				],
+				default: 'setPowershareRequest',
+			},
+			{
+				displayName: 'Operation',
+				name: 'operation',
+				type: 'options',
+				noDataExpression: true,
+				displayOptions: {
+					show: { resource: ['security'] },
+				},
+				options: [
+					{
+						name: 'Activate Speed Limit',
+						value: 'speedLimitActivate',
+						action: 'Activate speed limit mode',
+					},
+					{
+						name: 'Clear Parental Controls PIN',
+						value: 'parentalControlsClearPin',
+						action: 'Clear the parental controls PIN',
+					},
+					{
+						name: 'Clear Parental Controls PIN (Admin)',
+						value: 'parentalControlsClearPinAdmin',
+						action: 'Clear the parental controls PIN as an admin',
+					},
+					{
+						name: 'Clear PIN to Drive',
+						value: 'clearPinToDrive',
+						action: 'Turn off PIN to drive with its PIN',
+					},
+					{
+						name: 'Clear PIN to Drive (Admin)',
+						value: 'clearPinToDriveAdmin',
+						action: 'Turn off PIN to drive as an admin',
+						description: 'Also resets the PIN. For owners and fleet managers. Needs vehicle firmware 2023.44 or later.',
+					},
+					{
+						name: 'Clear Speed Limit PIN',
+						value: 'speedLimitClearPin',
+						action: 'Turn off speed limit mode and clear its PIN',
+					},
+					{
+						name: 'Clear Speed Limit PIN (Admin)',
+						value: 'speedLimitClearPinAdmin',
+						action: 'Clear the speed limit PIN as an admin',
+						description: 'Also turns off speed limit mode. For owners and fleet managers. Needs vehicle firmware 2023.38 or later.',
+					},
+					{
+						name: 'Deactivate Speed Limit',
+						value: 'speedLimitDeactivate',
+						action: 'Deactivate speed limit mode',
+					},
+					{
+						name: 'Reset PIN to Drive',
+						value: 'resetPinToDrive',
+						action: 'Remove the PIN to drive PIN',
+						description: 'PIN to Drive must be off',
+					},
+					{
+						name: 'Reset Valet PIN',
+						value: 'resetValetPin',
+						action: 'Remove the valet mode PIN',
+						description: 'Valet Mode must be off',
+					},
+					{
+						name: 'Set Guest Mode',
+						value: 'setGuestMode',
+						action: 'Enable or disable guest mode',
+						description: 'Needs vehicle firmware 2024.14 or later',
+					},
+					{
+						name: 'Set Parental Control',
+						value: 'parentalControlsEnableSetting',
+						action: 'Enable or disable one parental control',
+					},
+					{
+						name: 'Set Parental Controls',
+						value: 'setParentalControls',
+						action: 'Activate or deactivate parental controls',
+					},
+					{
+						name: 'Set Parental Controls Speed Limit',
+						value: 'parentalControlsSetSpeedLimit',
+						action: 'Set the parental controls speed limit',
+					},
+					{
+						name: 'Set PIN to Drive',
+						value: 'setPinToDrive',
+						action: 'Set PIN to drive',
+						description: 'For owners and fleet managers. The vehicle keeps an existing PIN and ignores a new one until Reset PIN to Drive runs.',
+					},
+					{
+						name: 'Set Speed Limit',
+						value: 'speedLimitSetLimit',
+						action: 'Set the maximum speed for speed limit mode',
+					},
+					{
+						name: 'Set Valet Mode',
+						value: 'setValetMode',
+						action: 'Enable or disable valet mode',
+					},
+				],
+				default: 'setValetMode',
 			},
 			// Operation parameters
 			{
@@ -545,7 +1107,23 @@ export class TeslemetryVehicle implements INodeType {
 				default: true,
 				displayOptions: {
 					show: {
-						operation: ['setSteeringWheelHeater', 'setSentryMode'],
+						operation: [
+							'setSteeringWheelHeater',
+							'setSentryMode',
+							'setGuestMode',
+							'setHvacRecirculation',
+							'setKeepAccessoryPowerMode',
+							'setLightbarDitch',
+							'setLightbarMiddle',
+							'setLowPowerMode',
+							'setParentalControls',
+							'parentalControlsEnableSetting',
+							'setPinToDrive',
+							'setTentMode',
+							'setTrailerLightTest',
+							'setTruckBedLightAuto',
+							'setValetMode',
+						],
 					},
 				},
 			},
@@ -582,7 +1160,7 @@ export class TeslemetryVehicle implements INodeType {
 				default: 0,
 				displayOptions: {
 					show: {
-						operation: ['triggerHomelink', 'windowControl'],
+						operation: ['triggerHomelink', 'windowControl', 'navigationGpsRequest', 'navigationGpsDestination'],
 					},
 				},
 			},
@@ -593,7 +1171,7 @@ export class TeslemetryVehicle implements INodeType {
 				default: 0,
 				displayOptions: {
 					show: {
-						operation: ['triggerHomelink', 'windowControl'],
+						operation: ['triggerHomelink', 'windowControl', 'navigationGpsRequest', 'navigationGpsDestination'],
 					},
 				},
 			},
@@ -907,6 +1485,694 @@ export class TeslemetryVehicle implements INodeType {
 					show: {
 						operation: ['adjustVolume'],
 					},
+				},
+			},
+			{
+				displayName: 'Closures',
+				name: 'closures',
+				type: 'collection',
+				options: [
+					{
+						displayName: 'Charge Port',
+						name: 'chargePort',
+						type: 'options',
+						options: [
+							{ name: 'Close', value: 'close' },
+							{ name: 'Move', value: 'move' },
+							{ name: 'None', value: 'none' },
+							{ name: 'Open', value: 'open' },
+							{ name: 'Stop', value: 'stop' },
+						],
+						default: 'open',
+					},
+					{
+						displayName: 'Front Driver Door',
+						name: 'frontDriverDoor',
+						type: 'options',
+						options: [
+							{ name: 'Close', value: 'close' },
+							{ name: 'Move', value: 'move' },
+							{ name: 'None', value: 'none' },
+							{ name: 'Open', value: 'open' },
+							{ name: 'Stop', value: 'stop' },
+						],
+						default: 'open',
+					},
+					{
+						displayName: 'Front Passenger Door',
+						name: 'frontPassengerDoor',
+						type: 'options',
+						options: [
+							{ name: 'Close', value: 'close' },
+							{ name: 'Move', value: 'move' },
+							{ name: 'None', value: 'none' },
+							{ name: 'Open', value: 'open' },
+							{ name: 'Stop', value: 'stop' },
+						],
+						default: 'open',
+					},
+					{
+						displayName: 'Front Trunk',
+						name: 'frontTrunk',
+						type: 'options',
+						options: [
+							{ name: 'Close', value: 'close' },
+							{ name: 'Move', value: 'move' },
+							{ name: 'None', value: 'none' },
+							{ name: 'Open', value: 'open' },
+							{ name: 'Stop', value: 'stop' },
+						],
+						default: 'open',
+					},
+					{
+						displayName: 'Rear Driver Door',
+						name: 'rearDriverDoor',
+						type: 'options',
+						options: [
+							{ name: 'Close', value: 'close' },
+							{ name: 'Move', value: 'move' },
+							{ name: 'None', value: 'none' },
+							{ name: 'Open', value: 'open' },
+							{ name: 'Stop', value: 'stop' },
+						],
+						default: 'open',
+					},
+					{
+						displayName: 'Rear Passenger Door',
+						name: 'rearPassengerDoor',
+						type: 'options',
+						options: [
+							{ name: 'Close', value: 'close' },
+							{ name: 'Move', value: 'move' },
+							{ name: 'None', value: 'none' },
+							{ name: 'Open', value: 'open' },
+							{ name: 'Stop', value: 'stop' },
+						],
+						default: 'open',
+					},
+					{
+						displayName: 'Rear Trunk',
+						name: 'rearTrunk',
+						type: 'options',
+						options: [
+							{ name: 'Close', value: 'close' },
+							{ name: 'Move', value: 'move' },
+							{ name: 'None', value: 'none' },
+							{ name: 'Open', value: 'open' },
+							{ name: 'Stop', value: 'stop' },
+						],
+						default: 'open',
+					},
+					{
+						displayName: 'Tonneau',
+						name: 'tonneau',
+						type: 'options',
+						options: [
+							{ name: 'Close', value: 'close' },
+							{ name: 'Move', value: 'move' },
+							{ name: 'None', value: 'none' },
+							{ name: 'Open', value: 'open' },
+							{ name: 'Stop', value: 'stop' },
+						],
+						default: 'open',
+					},
+				],
+				default: {  },
+				placeholder: 'Add Closure',
+				description: 'Closures you do not add stay as they are',
+				displayOptions: {
+					show: { operation: ['closure'] },
+				},
+			},
+			{
+				displayName: 'Seat Heaters',
+				name: 'seat_heaters',
+				type: 'collection',
+				options: [
+					{
+						displayName: 'Front Left',
+						name: 'frontLeft',
+						type: 'options',
+						options: [
+							{ name: 'Off', value: 'off' },
+							{ name: 'Low', value: 'low' },
+							{ name: 'Medium', value: 'medium' },
+							{ name: 'High', value: 'high' },
+						],
+						default: 'high',
+					},
+					{
+						displayName: 'Front Right',
+						name: 'frontRight',
+						type: 'options',
+						options: [
+							{ name: 'Off', value: 'off' },
+							{ name: 'Low', value: 'low' },
+							{ name: 'Medium', value: 'medium' },
+							{ name: 'High', value: 'high' },
+						],
+						default: 'high',
+					},
+					{
+						displayName: 'Rear Center',
+						name: 'rearCenter',
+						type: 'options',
+						options: [
+							{ name: 'Off', value: 'off' },
+							{ name: 'Low', value: 'low' },
+							{ name: 'Medium', value: 'medium' },
+							{ name: 'High', value: 'high' },
+						],
+						default: 'high',
+					},
+					{
+						displayName: 'Rear Left',
+						name: 'rearLeft',
+						type: 'options',
+						options: [
+							{ name: 'Off', value: 'off' },
+							{ name: 'Low', value: 'low' },
+							{ name: 'Medium', value: 'medium' },
+							{ name: 'High', value: 'high' },
+						],
+						default: 'high',
+					},
+					{
+						displayName: 'Rear Left Back',
+						name: 'rearLeftBack',
+						type: 'options',
+						options: [
+							{ name: 'Off', value: 'off' },
+							{ name: 'Low', value: 'low' },
+							{ name: 'Medium', value: 'medium' },
+							{ name: 'High', value: 'high' },
+						],
+						default: 'high',
+					},
+					{
+						displayName: 'Rear Right',
+						name: 'rearRight',
+						type: 'options',
+						options: [
+							{ name: 'Off', value: 'off' },
+							{ name: 'Low', value: 'low' },
+							{ name: 'Medium', value: 'medium' },
+							{ name: 'High', value: 'high' },
+						],
+						default: 'high',
+					},
+					{
+						displayName: 'Rear Right Back',
+						name: 'rearRightBack',
+						type: 'options',
+						options: [
+							{ name: 'Off', value: 'off' },
+							{ name: 'Low', value: 'low' },
+							{ name: 'Medium', value: 'medium' },
+							{ name: 'High', value: 'high' },
+						],
+						default: 'high',
+					},
+					{
+						displayName: 'Third Row Left',
+						name: 'thirdRowLeft',
+						type: 'options',
+						options: [
+							{ name: 'Off', value: 'off' },
+							{ name: 'Low', value: 'low' },
+							{ name: 'Medium', value: 'medium' },
+							{ name: 'High', value: 'high' },
+						],
+						default: 'high',
+					},
+					{
+						displayName: 'Third Row Right',
+						name: 'thirdRowRight',
+						type: 'options',
+						options: [
+							{ name: 'Off', value: 'off' },
+							{ name: 'Low', value: 'low' },
+							{ name: 'Medium', value: 'medium' },
+							{ name: 'High', value: 'high' },
+						],
+						default: 'high',
+					},
+				],
+				default: {  },
+				placeholder: 'Add Seat',
+				description: 'Seats you do not add stay as they are',
+				displayOptions: {
+					show: { operation: ['setSeatHeaters'] },
+				},
+			},
+			{
+				displayName: 'Trip Order',
+				name: 'trip_order',
+				type: 'options',
+				options: [
+					{ name: 'Replace Trip', value: 1 },
+					{ name: 'Add as Next Stop', value: 2 },
+					{ name: 'Add as Last Stop', value: 3 },
+				],
+				default: 1,
+				displayOptions: {
+					show: { operation: ['navigationGpsRequest', 'navigationSuperchargerRequest'] },
+				},
+			},
+			{
+				displayName: 'Supercharger ID',
+				name: 'supercharger_id',
+				type: 'number',
+				typeOptions: { numberPrecision: 0 },
+				default: 0,
+				required: true,
+				description: "Tesla's number for the Supercharger location",
+				displayOptions: {
+					show: { operation: ['navigationSuperchargerRequest'] },
+				},
+			},
+			{
+				displayName: 'Waypoints',
+				name: 'waypoints',
+				type: 'string',
+				default: '',
+				required: true,
+				placeholder: 'refId:ChIJIQBpAG2ahYAR_6128GcTUEo,refId:ChIJw____96GhYARCVVwg5cT7c0',
+				description: 'Comma-separated Google Maps place IDs, each starting with refId:',
+				displayOptions: {
+					show: { operation: ['navigationWaypointsRequest'] },
+				},
+			},
+			{
+				displayName: 'Options',
+				name: 'destination_options',
+				type: 'collection',
+				options: [
+					{
+						displayName: 'Destination Name',
+						name: 'destination',
+						type: 'string',
+						default: '',
+					},
+					{
+						displayName: 'Trip Order',
+						name: 'order',
+						type: 'options',
+						options: [
+							{ name: 'Add as Last Stop', value: 'append' },
+							{ name: 'Add as Next Stop', value: 'prepend' },
+							{ name: 'Replace Trip', value: 'replace' },
+						],
+						default: 'replace',
+					},
+				],
+				default: {  },
+				placeholder: 'Add option',
+				displayOptions: {
+					show: { operation: ['navigationGpsDestination'] },
+				},
+			},
+			{
+				displayName: 'Calendar Data (JSON)',
+				name: 'calendar_data',
+				type: 'json',
+				default: '',
+				required: true,
+				description: 'The calendar entries to send, as a JSON object',
+				displayOptions: {
+					show: { operation: ['upcomingCalendarEntries'] },
+				},
+			},
+			{
+				displayName: 'Suspension Level',
+				name: 'suspension_level',
+				type: 'options',
+				options: [
+					{ name: 'Entry', value: 'entry' },
+					{ name: 'Extract', value: 'extract' },
+					{ name: 'High', value: 'high' },
+					{ name: 'Low', value: 'low' },
+					{ name: 'Medium', value: 'medium' },
+					{ name: 'Very High', value: 'very_high' },
+				],
+				default: 'medium',
+				displayOptions: {
+					show: { operation: ['setSuspensionLevel'] },
+				},
+			},
+			{
+				displayName: 'Vehicle Name',
+				name: 'vehicle_name',
+				type: 'string',
+				default: '',
+				required: true,
+				displayOptions: {
+					show: { operation: ['setVehicleName'] },
+				},
+			},
+			{
+				displayName: 'Site Public Key',
+				name: 'site_public_key',
+				type: 'string',
+				default: '',
+				required: true,
+				description: "The gateway's signing key. For Add, use the key from Get Signed Commands Public Key in the Energy node. For Remove, use the key from Get Managed Charging Sites.",
+				displayOptions: {
+					show: { operation: ['addManagedChargingSite', 'removeManagedChargingSite'] },
+				},
+			},
+			{
+				displayName: 'Gateway DIN',
+				name: 'din',
+				type: 'string',
+				default: '',
+				required: true,
+				description: "The Powerwall gateway's device number, from Get System Info in the Energy node",
+				displayOptions: {
+					show: { operation: ['addManagedChargingSite'] },
+				},
+			},
+			{
+				displayName: 'Site Latitude',
+				name: 'latitude',
+				type: 'number',
+				typeOptions: { maxValue: 90, minValue: -90 },
+				default: 0,
+				required: true,
+				displayOptions: {
+					show: { operation: ['addManagedChargingSite'] },
+				},
+			},
+			{
+				displayName: 'Site Longitude',
+				name: 'longitude',
+				type: 'number',
+				typeOptions: { maxValue: 180, minValue: -180 },
+				default: 0,
+				required: true,
+				displayOptions: {
+					show: { operation: ['addManagedChargingSite'] },
+				},
+			},
+			{
+				displayName: 'Options',
+				name: 'nearby_options',
+				type: 'collection',
+				options: [
+					{
+						displayName: 'Count',
+						name: 'count',
+						type: 'number',
+						typeOptions: { numberPrecision: 0 },
+						default: 10,
+						description: 'How many sites to return',
+					},
+					{
+						displayName: 'Include Metadata',
+						name: 'include_metadata',
+						type: 'boolean',
+						default: true,
+					},
+					{
+						displayName: 'Radius',
+						name: 'radius',
+						type: 'number',
+						typeOptions: { numberPrecision: 0 },
+						default: 50,
+						description: 'How far from the vehicle to search',
+					},
+				],
+				default: {  },
+				placeholder: 'Add option',
+				displayOptions: {
+					show: { operation: ['getNearbyChargingSites'] },
+				},
+			},
+			{
+				displayName: 'Distance Unit',
+				name: 'distance_unit',
+				type: 'options',
+				options: [
+					{ name: 'Kilometers', value: 'kilometers' },
+					{ name: 'Miles', value: 'miles' },
+				],
+				default: 'kilometers',
+				displayOptions: {
+					show: { operation: ['setDistanceUnit'] },
+				},
+			},
+			{
+				displayName: 'Energy Format',
+				name: 'energy_format',
+				type: 'options',
+				options: [
+					{ name: 'Distance', value: 'distance' },
+					{ name: 'Percentage', value: 'percentage' },
+				],
+				default: 'percentage',
+				displayOptions: {
+					show: { operation: ['setEnergyDisplayFormat'] },
+				},
+			},
+			{
+				displayName: 'Temperature Unit',
+				name: 'temperature_unit',
+				type: 'options',
+				options: [
+					{ name: 'Celsius', value: 'celsius' },
+					{ name: 'Fahrenheit', value: 'fahrenheit' },
+				],
+				default: 'celsius',
+				displayOptions: {
+					show: { operation: ['setTemperatureUnit'] },
+				},
+			},
+			{
+				displayName: 'Time Format',
+				name: 'time_format',
+				type: 'options',
+				options: [
+					{ name: '12-Hour', value: '12' },
+					{ name: '24-Hour', value: '24' },
+				],
+				default: '24',
+				displayOptions: {
+					show: { operation: ['setTimeDisplayFormat'] },
+				},
+			},
+			{
+				displayName: 'Tire Pressure Unit',
+				name: 'tire_pressure_unit',
+				type: 'options',
+				options: [
+					{ name: 'Bar', value: 'bar' },
+					{ name: 'PSI', value: 'psi' },
+				],
+				default: 'psi',
+				displayOptions: {
+					show: { operation: ['setTirePressureUnit'] },
+				},
+			},
+			{
+				displayName: 'Light Level',
+				name: 'light_level',
+				type: 'options',
+				options: [
+					{ name: 'Off', value: 'off' },
+					{ name: 'Low', value: 'low' },
+					{ name: 'Medium', value: 'med' },
+					{ name: 'High', value: 'high' },
+				],
+				default: 'high',
+				displayOptions: {
+					show: { operation: ['setFrontZoneLight', 'setRearZoneLight'] },
+				},
+			},
+			{
+				displayName: 'Brightness',
+				name: 'brightness',
+				type: 'number',
+				typeOptions: { minValue: 0, numberPrecision: 0 },
+				default: 0,
+				description: 'Whole number, 0 or more',
+				displayOptions: {
+					show: { operation: ['setLightbarBrightness', 'setTruckBedLightBrightness'] },
+				},
+			},
+			{
+				displayName: 'Light Show Index',
+				name: 'show_index',
+				type: 'number',
+				typeOptions: { numberPrecision: 0 },
+				default: 0,
+				description: 'Which light show to play, by its number',
+				displayOptions: {
+					show: { operation: ['startLightShow'] },
+				},
+			},
+			{
+				displayName: 'Options',
+				name: 'light_show_options',
+				type: 'collection',
+				options: [
+					{
+						displayName: 'Dance Moves',
+						name: 'dance_moves',
+						type: 'boolean',
+						default: true,
+						description: 'Whether to enable dance moves during the show',
+					},
+					{
+						displayName: 'Start Time (Ms)',
+						name: 'start_time',
+						type: 'number',
+						typeOptions: { numberPrecision: 0 },
+						default: 0,
+						description: 'When to start, in milliseconds since 1 January 1970 UTC',
+					},
+					{
+						displayName: 'Volume',
+						name: 'volume',
+						type: 'number',
+						default: 5,
+					},
+				],
+				default: {  },
+				placeholder: 'Add option',
+				displayOptions: {
+					show: { operation: ['startLightShow'] },
+				},
+			},
+			{
+				displayName: 'Sound',
+				name: 'sound',
+				type: 'number',
+				default: 0,
+				description: 'The number of the sound to play',
+				displayOptions: {
+					show: { operation: ['remoteBoombox'] },
+				},
+			},
+			{
+				displayName: 'Video URL',
+				name: 'video_url',
+				type: 'string',
+				default: '',
+				required: true,
+				placeholder: 'https://www.youtube.com/watch?v=BO1XXRwp3mc',
+				displayOptions: {
+					show: { operation: ['playVideo'] },
+				},
+			},
+			{
+				displayName: 'Battery Limit (%)',
+				name: 'soc_limit_percent',
+				type: 'number',
+				typeOptions: { maxValue: 100, minValue: 0, numberPrecision: 0 },
+				default: 20,
+				displayOptions: {
+					show: {
+						operation: ['setOutletSocLimit', 'setPowerFeedSocLimit', 'setPowershareDischargeLimit'],
+					},
+				},
+			},
+			{
+				displayName: 'Outlets',
+				name: 'outlet_request',
+				type: 'options',
+				options: [
+					{ name: 'Cabin', value: 'cabin' },
+					{ name: 'Cabin and Bed', value: 'cabin_and_bed' },
+					{ name: 'Off', value: 'off' },
+				],
+				default: 'cabin_and_bed',
+				displayOptions: {
+					show: { operation: ['setOutlets'] },
+				},
+			},
+			{
+				displayName: 'Power Feed',
+				name: 'power_feed_request',
+				type: 'options',
+				options: [
+					{ name: 'Feed 1', value: 'feed_1' },
+					{ name: 'Feed 1 and Feed 2', value: 'feed_1_and_feed_2' },
+					{ name: 'Feed 2', value: 'feed_2' },
+					{ name: 'Off', value: 'off' },
+				],
+				default: 'feed_1_and_feed_2',
+				displayOptions: {
+					show: { operation: ['setPowerFeed'] },
+				},
+			},
+			{
+				displayName: 'Powershare',
+				name: 'powershare_request',
+				type: 'options',
+				options: [
+					{ name: 'Off', value: 'off' },
+					{ name: 'On', value: 'on' },
+				],
+				default: 'on',
+				displayOptions: {
+					show: { operation: ['setPowershareFeature', 'setPowershareRequest'] },
+				},
+			},
+			{
+				displayName: 'Parental Control',
+				name: 'parental_setting',
+				type: 'options',
+				options: [
+					{ name: 'Acceleration', value: 'acceleration' },
+					{ name: 'Curfew', value: 'curfew' },
+					{ name: 'Safety Features', value: 'safety_features' },
+					{ name: 'Speed Limit', value: 'speed_limit' },
+				],
+				default: 'speed_limit',
+				displayOptions: {
+					show: { operation: ['parentalControlsEnableSetting'] },
+				},
+			},
+			{
+				displayName: 'PIN',
+				name: 'pin',
+				type: 'string',
+				typeOptions: { password: true },
+				default: '',
+				required: true,
+				description: 'Four digits',
+				displayOptions: {
+					show: {
+						operation: [
+							'clearPinToDrive',
+							'setParentalControls',
+							'parentalControlsClearPin',
+							'setPinToDrive',
+							'speedLimitActivate',
+							'speedLimitClearPin',
+							'speedLimitDeactivate',
+						],
+					},
+				},
+			},
+			{
+				displayName: 'PIN',
+				name: 'optional_pin',
+				type: 'string',
+				typeOptions: { password: true },
+				default: '',
+				description: 'Four digits, or empty to send no PIN',
+				displayOptions: {
+					show: { operation: ['setValetMode', 'speedLimitClearPinAdmin'] },
+				},
+			},
+			{
+				displayName: 'Speed Limit (Mph)',
+				name: 'limit_mph',
+				type: 'number',
+				default: 65,
+				displayOptions: {
+					show: { operation: ['speedLimitSetLimit', 'parentalControlsSetSpeedLimit'] },
 				},
 			},
 		],

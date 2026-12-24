@@ -10,19 +10,44 @@ import {
 	NodeConnectionTypes,
 	NodeOperationError,
 } from 'n8n-workflow';
-import { checkSiteId, errorText, loadOptions, siteOptions, teslemetryRequest, toNodeError } from '../shared';
+import {
+	checkSiteId,
+	errorText,
+	jsonParam,
+	loadOptions,
+	Param,
+	siteOptions,
+	teslemetryRequest,
+	toNodeError,
+} from '../shared';
 
 type Metadata = { energy_sites?: Record<string, { paired?: boolean | null }> };
 
 // Signed gateway commands: Teslemetry's key must be verified on the gateway.
-const PAIRED_OPERATIONS = ['dispatchBatteryPower', 'resumeBatteryOperation', 'setIslandMode'];
+const PAIRED_OPERATIONS = [
+	'cancelBackupEvent',
+	'checkForUpdate',
+	'checkForUpdateUrgency',
+	'checkInternet',
+	'dispatchBatteryPower',
+	'getBackupEvents',
+	'getCellularInfo',
+	'getConfig',
+	'getConfigJson',
+	'getDeviceCert',
+	'resumeBatteryOperation',
+	'scanWifi',
+	'scheduleBackupEvent',
+	'setConfigJson',
+	'setIslandMode',
+];
 
 type SiteInfo = { response?: { tariff_id?: unknown; tariff_content?: unknown; tariff_content_v2?: unknown } };
 
 // Each operation's request, relative to /api/1/energy_sites/{id}/.
 const OPERATIONS: Record<
 	string,
-	(param: (name: string) => IDataObject[string]) => { method: IHttpRequestMethods; path: string; body?: IDataObject }
+	(param: Param) => { method: IHttpRequestMethods; path: string; body?: IDataObject }
 > = {
 	getLiveStatus: () => ({ method: 'GET', path: 'live_status' }),
 	getSiteInfo: () => ({ method: 'GET', path: 'site_info' }),
@@ -56,6 +81,45 @@ const OPERATIONS: Record<
 		body: { power_watts: param('power_watts'), duration_seconds: param('duration_seconds') },
 	}),
 	resumeBatteryOperation: () => ({ method: 'POST', path: 'command/resume_battery_operation' }),
+	setConfigJson: (param) => ({
+		method: 'POST',
+		path: 'command/config_json',
+		body: param('power_limits') as IDataObject,
+	}),
+	setTimeOfUseSettings: (param) => ({
+		method: 'POST',
+		path: 'time_of_use_settings',
+		body: { tou_settings: { tariff_content_v2: jsonParam(param, 'tariff_content_v2') } },
+	}),
+	scheduleBackupEvent: (param) => {
+		const startTime = param('backup_start_time');
+		return {
+			method: 'POST',
+			path: 'command/schedule_backup_event',
+			body: {
+				scheduling_info: {
+					...(startTime ? { start_time: startTime } : {}),
+					duration_seconds: param('backup_duration_seconds'),
+					...(param('backup_options') as IDataObject),
+				},
+			},
+		};
+	},
+	cancelBackupEvent: () => ({ method: 'POST', path: 'command/cancel_backup_event' }),
+	getBackupEvents: () => ({ method: 'GET', path: 'command/backup_events' }),
+	getPrograms: () => ({ method: 'GET', path: 'programs' }),
+	getAuthorizedClients: () => ({ method: 'GET', path: 'command/authorized_clients' }),
+	getCellularInfo: () => ({ method: 'GET', path: 'command/cellular_info' }),
+	checkForUpdate: () => ({ method: 'GET', path: 'command/check_for_update' }),
+	checkForUpdateUrgency: () => ({ method: 'GET', path: 'command/check_for_update_urgency' }),
+	checkInternet: () => ({ method: 'GET', path: 'command/check_internet' }),
+	getConfig: () => ({ method: 'GET', path: 'command/config' }),
+	getConfigJson: () => ({ method: 'GET', path: 'command/config_json' }),
+	getDeviceCert: () => ({ method: 'GET', path: 'command/device_cert' }),
+	getNetworkingStatus: () => ({ method: 'GET', path: 'command/networking_status' }),
+	getSignedCommandsPublicKey: () => ({ method: 'GET', path: 'command/signed_commands_public_key' }),
+	getSystemInfo: () => ({ method: 'GET', path: 'command/system_info' }),
+	scanWifi: () => ({ method: 'GET', path: 'command/wifi_scan' }),
 	setIslandMode: (param) => {
 		const mode = param('island_mode');
 		// Some gateways only open the grid contactor when forced.
@@ -103,12 +167,15 @@ export class TeslemetryEnergy implements INodeType {
 				type: 'options',
 				noDataExpression: true,
 				options: [
+					{ name: 'Backup Event', value: 'backupEvent', description: 'Schedule, cancel and list backup events' },
+					{ name: 'Gateway', value: 'gateway', description: 'System, network, firmware and configuration details' },
 					{
 						name: 'Setting',
 						value: 'settings',
-						description: 'Backup reserve, operation mode, storm mode, grid rules, battery dispatch and island mode',
+						description:
+							'Backup reserve, operation mode, storm mode, grid rules and limits, tariff, battery dispatch and island mode',
 					},
-					{ name: 'Status', value: 'status', description: 'Live status, site information and tariff' },
+					{ name: 'Status', value: 'status', description: 'Live status, site information, tariff and programs' },
 				],
 				default: 'status',
 			},
@@ -127,6 +194,11 @@ export class TeslemetryEnergy implements INodeType {
 						name: 'Get Live Status',
 						value: 'getLiveStatus',
 						action: 'Get live status',
+					},
+					{
+						name: 'Get Programs',
+						value: 'getPrograms',
+						action: 'Get the site programs',
 					},
 					{
 						name: 'Get Site Info',
@@ -170,6 +242,12 @@ export class TeslemetryEnergy implements INodeType {
 						action: 'Set backup reserve percentage',
 					},
 					{
+						name: 'Set Gateway Power Limits',
+						value: 'setConfigJson',
+						action: 'Set grid import and export limits',
+						description: "Lists only sites with Teslemetry's key verified on the gateway",
+					},
+					{
 						name: 'Set Grid Import/Export',
 						value: 'gridImportExport',
 						action: 'Set grid import export rules',
@@ -196,8 +274,123 @@ export class TeslemetryEnergy implements INodeType {
 						value: 'setStormMode',
 						action: 'Set storm mode',
 					},
+					{
+						name: 'Set Time-of-Use Tariff',
+						value: 'setTimeOfUseSettings',
+						action: 'Set the time of use tariff',
+					},
 				],
 				default: 'setBackupReserve',
+			},
+			{
+				displayName: 'Operation',
+				name: 'operation',
+				type: 'options',
+				noDataExpression: true,
+				displayOptions: {
+					show: { resource: ['backupEvent'] },
+				},
+				options: [
+					{
+						name: 'Cancel Backup Event',
+						value: 'cancelBackupEvent',
+						action: 'Cancel the scheduled backup event',
+						description: "Lists only sites with Teslemetry's key verified on the gateway",
+					},
+					{
+						name: 'Get Backup Events',
+						value: 'getBackupEvents',
+						action: 'Get backup events',
+						description: "Lists only sites with Teslemetry's key verified on the gateway",
+					},
+					{
+						name: 'Schedule Backup Event',
+						value: 'scheduleBackupEvent',
+						action: 'Schedule a backup event',
+						description: "The Powerwall enters backup mode for the time you set. Lists only sites with Teslemetry's key verified on the gateway.",
+					},
+				],
+				default: 'getBackupEvents',
+			},
+			{
+				displayName: 'Operation',
+				name: 'operation',
+				type: 'options',
+				noDataExpression: true,
+				displayOptions: {
+					show: { resource: ['gateway'] },
+				},
+				options: [
+					{
+						name: 'Check for Update',
+						value: 'checkForUpdate',
+						action: 'Check for a gateway firmware update',
+						description: "Only checks; it never downloads or installs an update. Lists only sites with Teslemetry's key verified on the gateway.",
+					},
+					{
+						name: 'Check Internet',
+						value: 'checkInternet',
+						action: 'Check the gateway internet connection',
+						description: "Lists only sites with Teslemetry's key verified on the gateway",
+					},
+					{
+						name: 'Check Update Urgency',
+						value: 'checkForUpdateUrgency',
+						action: 'Check how urgent a gateway update is',
+						description: "Lists only sites with Teslemetry's key verified on the gateway",
+					},
+					{
+						name: 'Get Authorized Clients',
+						value: 'getAuthorizedClients',
+						action: 'Get the clients authorized on the gateway',
+					},
+					{
+						name: 'Get Cellular Info',
+						value: 'getCellularInfo',
+						action: 'Get cellular modem information',
+						description: "Lists only sites with Teslemetry's key verified on the gateway",
+					},
+					{
+						name: 'Get Config',
+						value: 'getConfig',
+						action: 'Get the gateway configuration',
+						description: "Lists only sites with Teslemetry's key verified on the gateway",
+					},
+					{
+						name: 'Get Config File',
+						value: 'getConfigJson',
+						action: 'Get the gateway config json file',
+						description: "Includes the grid import and export limits. Lists only sites with Teslemetry's key verified on the gateway.",
+					},
+					{
+						name: 'Get Device Certificate',
+						value: 'getDeviceCert',
+						action: 'Get the device certificate',
+						description: "Lists only sites with Teslemetry's key verified on the gateway",
+					},
+					{
+						name: 'Get Networking Status',
+						value: 'getNetworkingStatus',
+						action: 'Get networking status',
+					},
+					{
+						name: 'Get Signed Commands Public Key',
+						value: 'getSignedCommandsPublicKey',
+						action: 'Get the signed commands public key',
+					},
+					{
+						name: 'Get System Info',
+						value: 'getSystemInfo',
+						action: 'Get system information',
+					},
+					{
+						name: 'Scan Wi-Fi',
+						value: 'scanWifi',
+						action: 'Scan for wi fi networks',
+						description: "Lists only sites with Teslemetry's key verified on the gateway",
+					},
+				],
+				default: 'getSystemInfo',
 			},
 			// Params
 			{
@@ -324,6 +517,94 @@ export class TeslemetryEnergy implements INodeType {
 					show: {
 						operation: ['setOffGridVehicleChargingReserve'],
 					},
+				},
+			},
+			{
+				displayName: 'Start Time',
+				name: 'backup_start_time',
+				type: 'string',
+				default: '',
+				placeholder: '2026-01-31T18:00:00Z',
+				description: 'When the backup event starts, as an ISO 8601 time with its time zone. An expression such as {{ $now.plus({ hours: 1 }) }} works too. Leave empty to send no start time.',
+				displayOptions: {
+					show: { operation: ['scheduleBackupEvent'] },
+				},
+			},
+			{
+				displayName: 'Duration (Seconds)',
+				name: 'backup_duration_seconds',
+				type: 'number',
+				typeOptions: { minValue: 0, numberPrecision: 0 },
+				default: 3600,
+				description: 'How long the backup event lasts',
+				displayOptions: {
+					show: { operation: ['scheduleBackupEvent'] },
+				},
+			},
+			{
+				displayName: 'Options',
+				name: 'backup_options',
+				type: 'collection',
+				options: [
+					{
+						displayName: 'Priority',
+						name: 'priority',
+						type: 'number',
+						typeOptions: { minValue: 0, numberPrecision: 0 },
+						default: 0,
+						description: 'Priority level of the backup event',
+					},
+				],
+				default: {  },
+				placeholder: 'Add option',
+				displayOptions: {
+					show: { operation: ['scheduleBackupEvent'] },
+				},
+			},
+			{
+				displayName: 'Power Limits',
+				name: 'power_limits',
+				type: 'collection',
+				options: [
+					{
+						displayName: 'Allow Solar Curtailment',
+						name: 'on_grid_solar_curtailment_enabled',
+						type: 'boolean',
+						default: true,
+						description: 'Whether the gateway may curtail solar while on grid to hold the export limit',
+					},
+					{
+						displayName: 'Export Limit (kW)',
+						name: 'min_site_meter_power_ac',
+						type: 'number',
+						typeOptions: { maxValue: 0, minValue: -1000 },
+						default: 0,
+						description: 'A negative number: -5 lets the site export at most 5 kW',
+					},
+					{
+						displayName: 'Import Limit (kW)',
+						name: 'max_site_meter_power_ac',
+						type: 'number',
+						typeOptions: { maxValue: 1000, minValue: 0 },
+						default: 100,
+					},
+				],
+				default: {  },
+				placeholder: 'Add Limit',
+				description: 'Add at least one. Settings you do not add stay as they are.',
+				displayOptions: {
+					show: { operation: ['setConfigJson'] },
+				},
+			},
+			{
+				displayName: 'Tariff (JSON)',
+				name: 'tariff_content_v2',
+				type: 'json',
+				default: '',
+				required: true,
+				description: "The tariff in Tesla's tariff_content_v2 format, as Get Tariff returns it",
+				displayOptions: {
+					show: { operation: ['setTimeOfUseSettings'] },
 				},
 			},
 		],

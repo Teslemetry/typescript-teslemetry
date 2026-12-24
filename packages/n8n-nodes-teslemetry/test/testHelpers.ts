@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import type { IHttpRequestOptions } from "n8n-workflow";
+import { NodeHelpers, type IHttpRequestOptions, type INode, type INodeParameters, type INodeType } from "n8n-workflow";
 
 type Handler = (request: Request) => Promise<Response> | Response;
 
@@ -148,4 +148,30 @@ export function fakeExecuteContext(itemsParams: Array<Record<string, unknown>>, 
     helpers: fakeHelpers,
   };
   return context as never;
+}
+
+/**
+ * The parameters n8n hands an operation when only `params` are filled in: its
+ * own defaults for the rest, and nothing for a field the editor does not show.
+ */
+export function editorParameters(nodeType: INodeType, operation: string, params: Record<string, unknown> = {}) {
+  const { description } = nodeType;
+  const list = description.properties.find(
+    (property) =>
+      property.name === "operation" &&
+      property.options?.some((option) => "value" in option && option.value === operation),
+  );
+  assert.ok(list, `no resource offers ${operation}`);
+  const resource = list.displayOptions!.show!.resource![0] as string;
+  const node = { ...fakeNode, position: [0, 0], parameters: {} } as INode;
+  const parameters = NodeHelpers.getNodeParameters(
+    description.properties,
+    { resource, operation, ...params } as INodeParameters,
+    true,
+    false,
+    node,
+    description,
+  )!;
+  assert.equal(NodeHelpers.getNodeParametersIssues(description.properties, { ...node, parameters }, description), null);
+  return parameters as Record<string, unknown>;
 }
