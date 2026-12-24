@@ -206,3 +206,27 @@ for (const failure of API_FAILURES) {
     assert.deepEqual(result[0][0].json, { error: failure.message });
   });
 }
+
+for (const operation of ["getLiveStatus", "getTariff"]) {
+  for (const siteId of ["", "123 ", "12-3", "abc", 1.5]) {
+    test(`TeslemetryEnergy.execute ${operation} accepts only a whole number as a site, not ${JSON.stringify(siteId)}`, async () => {
+      const { handler, getRequest } = captureRequest();
+      const context = fakeExecuteContext([{ operation, siteId }]);
+
+      await assert.rejects(
+        () => withMockedFetch(handler, () => new TeslemetryEnergy().execute.call(context)),
+        /The energy site must be a whole number/,
+      );
+      assert.equal(getRequest(), undefined);
+    });
+  }
+}
+
+test("TeslemetryEnergy.execute accepts a site number given as text", async () => {
+  const { handler, getRequest } = captureRequest();
+  const context = fakeExecuteContext([{ operation: "getLiveStatus", siteId: String(SITE_ID) }]);
+
+  await withMockedFetch(handler, () => new TeslemetryEnergy().execute.call(context));
+
+  assert.equal(new URL(getRequest()!.url).pathname, "/api/1/energy_sites/123/live_status");
+});

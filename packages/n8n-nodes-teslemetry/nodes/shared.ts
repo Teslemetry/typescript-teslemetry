@@ -105,6 +105,20 @@ export async function loadOptions<T>(context: ILoadOptionsFunctions, load: () =>
 	}
 }
 
+export function checkVin(node: INode, vin: unknown, itemIndex?: number): string {
+	if (typeof vin === 'string' && /^[A-Za-z0-9]{17}$/.test(vin)) return vin;
+	throw new NodeOperationError(node, 'The VIN must be exactly 17 letters and digits, with no spaces or other characters', {
+		itemIndex,
+	});
+}
+
+export function checkSiteId<T>(node: INode, siteId: T, itemIndex?: number): T {
+	if (/^[0-9]+$/.test(String(siteId))) return siteId;
+	throw new NodeOperationError(node, 'The energy site must be a whole number, with no spaces or other characters', {
+		itemIndex,
+	});
+}
+
 type Vehicle = { vin: string; display_name?: string };
 type Product = { energy_site_id?: number; site_name?: string; resource_type?: string };
 

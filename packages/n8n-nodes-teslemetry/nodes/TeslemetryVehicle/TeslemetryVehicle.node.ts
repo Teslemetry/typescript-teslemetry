@@ -11,7 +11,7 @@ import {
 	NodeConnectionTypes,
 	NodeOperationError,
 } from 'n8n-workflow';
-import { commandFailure, errorText, loadOptions, teslemetryRequest, toNodeError, vehicleOptions } from '../shared';
+import { checkVin, commandFailure, errorText, loadOptions, teslemetryRequest, toNodeError, vehicleOptions } from '../shared';
 
 // The API numbers seats; the node offers their names.
 const FRONT_SEATS: Record<string, number> = { front_left: 1, front_right: 2 };
@@ -927,7 +927,7 @@ export class TeslemetryVehicle implements INodeType {
 		for (let itemIndex = 0; itemIndex < items.length; itemIndex++) {
 			try {
 				const operation = this.getNodeParameter('operation', itemIndex) as string;
-				const vin = this.getNodeParameter('vin', itemIndex) as string;
+				const vin = checkVin(this.getNode(), this.getNodeParameter('vin', itemIndex), itemIndex);
 				const build = OPERATIONS[operation];
 				if (!build) {
 					throw new NodeOperationError(this.getNode(), `Unknown operation: ${operation}`, { itemIndex });

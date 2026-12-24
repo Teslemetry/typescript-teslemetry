@@ -104,7 +104,7 @@ test("TeslemetryTrigger starts a new baseline when the watched vehicle changes",
     node.poll.call(fakePollContext({ resource: "vehicle", vin: VIN, event: "data" }, "trigger", staticData).context),
   );
   const result = await withMockedFetch(handler, () =>
-    node.poll.call(fakePollContext({ resource: "vehicle", vin: "OTHERVIN", event: "data" }, "trigger", staticData).context),
+    node.poll.call(fakePollContext({ resource: "vehicle", vin: "5YJ3E1EA7KF000000", event: "data" }, "trigger", staticData).context),
   );
 
   assert.equal(result, null);
@@ -160,4 +160,20 @@ test("TeslemetryTrigger fails the poll with the api's text and no credential", a
       return true;
     },
   );
+});
+
+test("TeslemetryTrigger accepts only 17 letters and digits as a VIN and a whole number as a site", async () => {
+  const { handler, requests } = server({ response: {} });
+  const poll = (params: Record<string, unknown>) =>
+    withMockedFetch(handler, () => new TeslemetryTrigger().poll.call(fakePollContext(params).context));
+
+  await assert.rejects(
+    () => poll({ resource: "vehicle", vin: "5YJSA1E14FF-00000", event: "state" }),
+    /The VIN must be exactly 17 letters and digits/,
+  );
+  await assert.rejects(
+    () => poll({ resource: "energySite", siteId: "12-3", event: "live_status" }),
+    /The energy site must be a whole number/,
+  );
+  assert.equal(requests.length, 0);
 });

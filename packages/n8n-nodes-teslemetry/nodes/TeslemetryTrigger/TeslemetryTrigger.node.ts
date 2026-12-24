@@ -9,7 +9,7 @@ import {
 	NodeConnectionTypes,
 	NodeOperationError,
 } from 'n8n-workflow';
-import { loadOptions, siteOptions, teslemetryRequest, toNodeError, vehicleOptions } from '../shared';
+import { checkSiteId, checkVin, loadOptions, siteOptions, teslemetryRequest, toNodeError, vehicleOptions } from '../shared';
 
 // Snapshot topics that map a name (a telemetry field, a network interface) to
 // a `{ value, createdAt }` leaf. Every other topic holds one value.
@@ -233,6 +233,7 @@ export class TeslemetryTrigger implements INodeType {
 			if (resource === 'energySite') {
 				const siteId = this.getNodeParameter('siteId') as string;
 				if (!siteId) throw new NodeOperationError(this.getNode(), 'Choose the energy site to watch');
+				checkSiteId(this.getNode(), siteId);
 				subject = `site:${siteId}:${event}`;
 				const path = event === 'live_status' ? 'live_status' : 'site_info';
 				const { response } = await teslemetryRequest<{ response?: IDataObject }>(
@@ -254,6 +255,7 @@ export class TeslemetryTrigger implements INodeType {
 				const vin = this.getNodeParameter('vin') as string;
 				const field = event === 'signal' ? (this.getNodeParameter('field', '') as string) : '';
 				if (!vin) throw new NodeOperationError(this.getNode(), 'Choose the vehicle to watch');
+				checkVin(this.getNode(), vin);
 				if (event === 'signal' && !field) {
 					throw new NodeOperationError(this.getNode(), 'Choose the field to watch for Signal events');
 				}
