@@ -2,7 +2,7 @@ import { Node, NodeAPI, NodeDef } from "node-red";
 import { failInput, getInstance } from "../shared";
 import { validateParameters, ValidationRules } from "../validation";
 import { Teslemetry, VEHICLE_COMMANDS } from "@teslemetry/api";
-import { CommandArg, resolveArgs, sendCatalogCommand } from "../catalog";
+import { CommandArg, CommandSecrets, resolveArgs, SECRET_CREDENTIALS, sendCatalogCommand } from "../catalog";
 import { Msg } from "../types";
 
 export interface TeslemetryVehicleCommandNodeDef extends NodeDef {
@@ -12,7 +12,7 @@ export interface TeslemetryVehicleCommandNodeDef extends NodeDef {
   args?: Record<string, CommandArg>;
 }
 
-export interface TeslemetryVehicleCommandNode extends Node {
+export interface TeslemetryVehicleCommandNode extends Node<CommandSecrets> {
   teslemetry?: Teslemetry;
   vin: string;
   command: string;
@@ -636,5 +636,7 @@ export default function (RED: NodeAPI) {
       }
     });
   }
-  RED.nodes.registerType("teslemetry-vehicle-command", CommandNode);
+  RED.nodes.registerType("teslemetry-vehicle-command", CommandNode, {
+    credentials: SECRET_CREDENTIALS,
+  });
 }

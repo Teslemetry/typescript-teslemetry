@@ -98,6 +98,9 @@ importers:
       '@types/node-red':
         specifier: ^1.3.5
         version: 1.3.5
+      jsdom:
+        specifier: 23.0.1
+        version: 23.0.1
       node-red:
         specifier: ^4.1.1
         version: 4.1.1(typescript@5.9.3)

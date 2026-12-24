@@ -24,6 +24,10 @@
             command: { value: "live_status" },
             args: { value: {} },
         },
+        credentials: {
+            pin: { type: "password" },
+            password: { type: "password" },
+        },
         inputs: 1,
         outputs: 1,
         icon: "font-awesome/fa-bolt",
@@ -228,6 +232,8 @@
         <div id="node-input-command-badge"></div>
     </div>
     <div id="node-input-args-container"></div>
+    <input type="hidden" id="node-input-pin" />
+    <input type="hidden" id="node-input-password" />
 </script>
 
 <script type="text/html" data-help-name="teslemetry-energy-command">

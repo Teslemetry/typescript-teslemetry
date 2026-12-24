@@ -18,6 +18,10 @@
             command: { value: "vehicleData" },
             args: { value: {} },
         },
+        credentials: {
+            pin: { type: "password" },
+            password: { type: "password" },
+        },
         inputs: 1,
         outputs: 1,
         icon: "font-awesome/fa-car",
@@ -284,6 +288,8 @@
         <div id="node-input-command-badge"></div>
     </div>
     <div id="node-input-args-container"></div>
+    <input type="hidden" id="node-input-pin" />
+    <input type="hidden" id="node-input-password" />
 </script>
 
 <script type="text/html" data-help-name="teslemetry-vehicle-command">
@@ -354,6 +360,15 @@
             Location the schedule/GPS navigation destination applies to.
         </dd>
     </dl>
+
+    <h3>PINs and passwords</h3>
+    <p>
+        A PIN or password typed into the node is stored as a Node-RED
+        credential, outside the flow, and is not exported with it. After
+        importing or copying the node, type it again; until then the node
+        raises an error instead of sending the command. To take it from a
+        message or a variable, change the field's type.
+    </p>
 
     <h3>Navigation Requests</h3>
     <p>

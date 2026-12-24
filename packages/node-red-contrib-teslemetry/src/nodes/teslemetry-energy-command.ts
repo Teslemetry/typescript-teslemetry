@@ -1,7 +1,7 @@
 import { Node, NodeAPI, NodeDef } from "node-red";
 import { ENERGY_COMMANDS, Teslemetry } from "@teslemetry/api";
 import { failInput, getInstance } from "../shared";
-import { catalogBody, CommandArg, resolveArgs, sendCatalogCommand } from "../catalog";
+import { catalogBody, CommandArg, CommandSecrets, resolveArgs, SECRET_CREDENTIALS, sendCatalogCommand } from "../catalog";
 import { validateParameters, ValidationRules } from "../validation";
 import { Msg } from "../types";
 import type { SiteCommands } from "../localPowerwall";
@@ -103,7 +103,7 @@ export interface TeslemetryEnergyCommandNodeDef extends NodeDef {
   args?: Record<string, CommandArg>;
 }
 
-export interface TeslemetryEnergyCommandNode extends Node {
+export interface TeslemetryEnergyCommandNode extends Node<CommandSecrets> {
   teslemetry?: Teslemetry;
   siteId: string;
   command: string;
@@ -340,8 +340,7 @@ export default function (RED: NodeAPI) {
       }
     });
   }
-  RED.nodes.registerType(
-    "teslemetry-energy-command",
-    TeslemetryEnergyCommandNode,
-  );
+  RED.nodes.registerType("teslemetry-energy-command", TeslemetryEnergyCommandNode, {
+    credentials: SECRET_CREDENTIALS,
+  });
 }
