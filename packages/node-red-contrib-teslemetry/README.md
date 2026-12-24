@@ -153,6 +153,8 @@ A site or command selected in the node always wins; `msg.siteId` and `msg.comman
 - `msg.tariffContentV2` (object): Full time-of-use tariff document for `setTimeOfUseSettings`, matching the `TariffContentV2` shape (`version`, `utility`, `code`, `name`, `currency`, `daily_charges`, `demand_charges`, `energy_charges`, `seasons` required). **Replaces the site's entire time-of-use schedule** - it is not merged with the existing schedule.
 - `msg.powerWatts` (number) and `msg.durationSeconds` (number): For `dispatchBatteryPower`, the battery power in watts from -100000 to 100000 (positive discharges, negative charges) and how long to hold it, 1 to 86400 whole seconds.
 
+When the Powerwall refuses to go off-grid or reconnect (`goOffGrid`, `reconnectGrid` or `set_island_mode`), the node raises an error naming the reason (e.g. `Command refused: low energy (REJECTED_LOW_ENERGY)`) that a **catch** node receives with the original message, shows it in a red status, and sends nothing on its output.
+
 ### teslemetry-energy-history
 Retrieve historical data for a Tesla Energy Site.
 
