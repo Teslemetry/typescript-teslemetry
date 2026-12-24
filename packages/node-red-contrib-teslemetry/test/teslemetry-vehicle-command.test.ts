@@ -1069,7 +1069,10 @@ async function runCatalogCommand(
   command: string,
   payload: unknown,
   nodeConfig: Record<string, unknown> = {},
-  response: unknown = { result: true },
+  { credentials, response = { result: true } }: {
+    credentials?: Record<string, string>;
+    response?: unknown;
+  } = {},
 ) {
   const { RED, registered } = createFakeRED();
   (RED as any).util = nodeRedUtil;
@@ -1103,6 +1106,7 @@ async function runCatalogCommand(
   node.error = (msg?: string) => {
     errors.push(msg || "");
   };
+  node.credentials = credentials;
   ctor.call(node, { teslemetryConfig: configId, vin: "TEST_VIN", command: "", ...nodeConfig });
   const sent: Msg[] = [];
   await node.handlers.input({ command, payload } as Partial<Msg> as Msg, (m: Msg) => sent.push(m), failTo(node));
@@ -1147,7 +1151,7 @@ test("manual preconditioning commands post with no body and surface a refusal re
     "start_manual_preconditioning",
     undefined,
     {},
-    { result: false, reason: "START_MANUAL_PRECON_low_battery" },
+    { response: { result: false, reason: "START_MANUAL_PRECON_low_battery" } },
   );
   assert.deepEqual(errors, ["Command refused: START_MANUAL_PRECON_low_battery"]);
   assert.equal(sent.length, 0);
@@ -1212,4 +1216,52 @@ test("the node's fields are ignored when the command comes from msg.command", as
   );
   assert.deepEqual(errors, []);
   assert.deepEqual(requests[0].body, { percent: 60 });
+});
+
+// Intent of the tests below: a PIN typed into the node is a Node-RED
+// credential, and nodes saved with it in the flow, or taking it from a
+// message, run as they did.
+test("a PIN stored as a credential is sent with the command", async () => {
+  const { requests, errors } = await runCatalogCommand(
+    "",
+    {},
+    { command: "speed_limit_activate", args: { pin: { type: "cred", value: "" } } },
+    { credentials: { pin: "4321" } },
+  );
+  assert.deepEqual(errors, []);
+  assert.deepEqual(requests[0].body, { pin: "4321" });
+});
+
+test("a node saved with its PIN in the flow still sends it", async () => {
+  const { requests, errors } = await runCatalogCommand(
+    "",
+    {},
+    { command: "speed_limit_activate", args: { pin: { type: "str", value: "4321" } } },
+  );
+  assert.deepEqual(errors, []);
+  assert.deepEqual(requests[0].body, { pin: "4321" });
+});
+
+test("a PIN taken from a message is sent with the command", async () => {
+  const { requests, errors } = await runCatalogCommand(
+    "",
+    { code: "4321" },
+    { command: "speed_limit_activate", args: { pin: { type: "msg", value: "payload.code" } } },
+  );
+  assert.deepEqual(errors, []);
+  assert.deepEqual(requests[0].body, { pin: "4321" });
+});
+
+// An imported flow has no credentials. set_valet_mode's password is optional,
+// so without this check valet mode would turn on with no PIN.
+test("a node whose stored password is missing fails instead of sending without it", async () => {
+  const { requests, errors } = await runCatalogCommand(
+    "",
+    { on: true },
+    { command: "set_valet_mode", args: { password: { type: "cred", value: "" } } },
+  );
+  assert.equal(requests.length, 0);
+  assert.deepEqual(errors, [
+    "The password saved in this node is missing; open the node and type it again",
+  ]);
 });

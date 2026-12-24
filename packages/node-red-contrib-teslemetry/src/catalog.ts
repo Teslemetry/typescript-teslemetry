@@ -1,5 +1,5 @@
 import type { CommandSpec, Teslemetry } from "@teslemetry/api";
-import type { Node, NodeAPI } from "node-red";
+import type { Node, NodeAPI, NodeCredentials } from "node-red";
 import type { Msg } from "./types";
 import { validateParameters, ValidationRules } from "./validation";
 
@@ -55,7 +55,21 @@ export async function sendCatalogCommand(
   return data;
 }
 
-/** A command field set in the editor: a typedInput type and value. */
+/** The command fields kept as Node-RED credentials when typed into a node. The
+ *  editor files repeat this list, because Node-RED reads it on both sides. */
+export const SECRET_CREDENTIALS: NodeCredentials<CommandSecrets> = {
+  pin: { type: "password" },
+  password: { type: "password" },
+};
+
+/** Each is absent until one is typed into the node. */
+export interface CommandSecrets {
+  pin: string | undefined;
+  password: string | undefined;
+}
+
+/** A command field set in the editor: a typedInput type and value. Type "cred"
+ *  has no value here: it is in the node's credential of the field's name. */
 export interface CommandArg {
   type: string;
   value: string;
@@ -64,7 +78,7 @@ export interface CommandArg {
 /** The command's arguments: `msg.payload`, overlaid with each field set in the node. */
 export async function resolveArgs(
   RED: NodeAPI,
-  node: Node,
+  node: Node<CommandSecrets>,
   msg: Msg,
   args: Record<string, CommandArg> | undefined,
 ): Promise<Record<string, unknown>> {
@@ -72,6 +86,16 @@ export async function resolveArgs(
   const out: Record<string, unknown> =
     payload && typeof payload === "object" && !Array.isArray(payload) ? { ...payload } : {};
   for (const [name, { type, value }] of Object.entries(args ?? {})) {
+    if (type === "cred") {
+      const secret = node.credentials?.[name as keyof CommandSecrets];
+      // Exports, imports and copies leave credentials behind. Sending without
+      // the PIN could still run a command whose PIN is optional.
+      if (!secret) {
+        throw new Error(`The ${name} saved in this node is missing; open the node and type it again`);
+      }
+      out[name] = secret;
+      continue;
+    }
     if (value === "") continue;
     const resolved = await new Promise<unknown>((resolve, reject) =>
       RED.util.evaluateNodeProperty(value, type, node, msg, (err, result) =>

@@ -105,7 +105,9 @@ Send commands to a specific vehicle or retrieve vehicle data.
 **Configuration:**
 - **VIN**: Select a vehicle or leave empty to use `msg.vin`.
 - **Command**: Select a command, or choose **From msg.command** to take it from each message. The list holds every vehicle command in the Teslemetry API, grouped as the API groups them, with its credit cost. Commands only some models take, such as Cybertruck outlets, are listed only for that model. A node saved with an earlier command name keeps it, under **Earlier names (still supported)**.
-- **Fields**: Each argument of the selected command, as a fixed value or read from `msg`, `flow`, `global`, an environment variable or JSONata. By default each reads `msg.payload.<field>`. Allowed values are a dropdown, and the field shows its range and whether it is required.
+- **Fields**: Each argument of the selected command, as a fixed value or read from `msg`, `flow`, `global`, an environment variable or JSONata. By default each reads `msg.payload.<field>`. Allowed values are a dropdown, and the field shows its range and whether it is required. A PIN or password typed here (type **credential**) is shown as dots and stored as a Node-RED credential: outside your flows and never in an exported flow. After importing or copying a node, type it again; until then the node raises an error instead of sending the command.
+
+  A node saved by an earlier version keeps its PIN in the flow until you open it, press **Done** and deploy. Flows exported before that still contain the PIN.
 
 A VIN or command selected in the node always wins; `msg.vin` and `msg.command` are only read when the matching dropdown is set to its **From msg…** option. Command arguments are read from the top level of the message (`msg.percent`, not `msg.payload.percent`).
 

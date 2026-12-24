@@ -1,9 +1,11 @@
 // Shared editor code for the Command nodes: a command picker filled from the
 // API command catalog and one typedInput per field of the selected command.
 // Expects #node-input-command, #node-input-command-badge,
-// #node-input-command-earlier and #node-input-args-container in the template.
+// #node-input-command-earlier, #node-input-args-container and a hidden
+// #node-input-<name> per credential in the template.
 (function () {
     const CONTEXT_TYPES = ["msg", "flow", "global", "env", "jsonata"];
+    const SECRET_TYPE = { value: "cred", label: "credential", icon: "fa fa-lock", inputType: "password" };
     const TIP_STYLE = { margin: "2px 0 0 105px", "font-size": "0.85em", opacity: 0.7 };
 
     function readArgs() {
@@ -14,6 +16,42 @@
                 type: input.typedInput("type"),
                 value: input.typedInput("value"),
             };
+        });
+        return args;
+    }
+
+    /**
+     * The node's fields as the editor shows them: a typed secret gets its value
+     * from the credential, or from the flow in a node saved before secrets were
+     * credentials.
+     */
+    function loadArgs(node) {
+        const args = Object.assign({}, node.args);
+        Object.keys(node._def.credentials).forEach(function (name) {
+            const arg = args[name];
+            if (!arg) return;
+            if (arg.type === "cred") {
+                args[name] = { type: "cred", value: $("#node-input-" + name).val() };
+            } else if (arg.type === "str") {
+                args[name] = { type: "cred", value: arg.value };
+            }
+        });
+        return args;
+    }
+
+    /**
+     * Moves typed secrets into the hidden credential inputs, which Node-RED
+     * saves after oneditsave, and returns the fields to keep in the flow. Only
+     * a filled secret stays "cred", so the runtime can tell a credential lost
+     * in an export from a field left empty.
+     */
+    function storeArgs(node, shown) {
+        const args = Object.assign({}, shown);
+        Object.keys(node._def.credentials).forEach(function (name) {
+            const typed = args[name] && args[name].type === "cred";
+            const secret = typed ? args[name].value.trim() : "";
+            $("#node-input-" + name).val(secret);
+            if (typed) args[name] = { type: secret ? "cred" : "str", value: "" };
         });
         return args;
     }
@@ -31,6 +69,7 @@
     }
 
     function fieldTypes(field) {
+        if (field.sensitive) return [SECRET_TYPE].concat(CONTEXT_TYPES);
         if (field.enum) {
             return [{ value: "enum", label: "value", options: field.enum }].concat(CONTEXT_TYPES);
         }
@@ -51,7 +90,8 @@
         let catalog = {};
         let loaded = false;
         // Field settings survive switching to another command and back.
-        const args = { [node.command]: node.args || {} };
+        const args = { [node.command]: loadArgs(node) };
+        container.data("saved", args[node.command]);
 
         // Earlier names stay listed only when this node is saved with one.
         $("#node-input-command-earlier option")
@@ -87,6 +127,13 @@
                 const value = saved[field.name] || { type: "msg", value: "payload." + field.name };
                 input.typedInput("type", value.type);
                 input.typedInput("value", value.value);
+                if (field.sensitive) {
+                    // Node-RED sends a placeholder for a saved credential;
+                    // typing must replace it, not add to it.
+                    row.find(".red-ui-typedInput-input").on("focus", function () {
+                        if (this.value === "__PWRD__") this.select();
+                    });
+                }
                 const text = hint(field);
                 if (text) $("<div></div>").css(TIP_STYLE).text(text).appendTo(row);
                 row.appendTo(container);
@@ -140,11 +187,12 @@
         return load;
     }
 
-    /** Stores the fields, only when they were shown for the saved command, so a failed catalog load keeps them. */
+    /** Stores the fields shown for the saved command. With none shown, such as after a failed catalog load, the saved ones are kept. */
     function save(node) {
-        if ($("#node-input-args-container").data("command") === $("#node-input-command").val()) {
-            node.args = readArgs();
-        }
+        const container = $("#node-input-args-container");
+        const shown = container.data("command") === $("#node-input-command").val();
+        const args = storeArgs(node, shown ? readArgs() : container.data("saved"));
+        if (shown || node.args) node.args = args;
     }
 
     window.TeslemetryCommandEditor = { setup: setup, save: save };
