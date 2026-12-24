@@ -10,7 +10,7 @@ import {
 	NodeConnectionTypes,
 	NodeOperationError,
 } from 'n8n-workflow';
-import { errorText, loadOptions, siteOptions, teslemetryRequest, toNodeError } from '../shared';
+import { checkSiteId, errorText, loadOptions, siteOptions, teslemetryRequest, toNodeError } from '../shared';
 
 type Metadata = { energy_sites?: Record<string, { paired?: boolean | null }> };
 
@@ -349,7 +349,7 @@ export class TeslemetryEnergy implements INodeType {
 		for (let itemIndex = 0; itemIndex < items.length; itemIndex++) {
 			try {
 				const operation = this.getNodeParameter('operation', itemIndex) as string;
-				const siteId = this.getNodeParameter('siteId', itemIndex) as number;
+				const siteId = checkSiteId(this.getNode(), this.getNodeParameter('siteId', itemIndex) as number, itemIndex);
 				const base = `/api/1/energy_sites/${siteId}/`;
 
 				let result: IDataObject;

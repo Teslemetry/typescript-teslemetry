@@ -445,3 +445,16 @@ test("requests identify the integration in the X-Client header", async () => {
 
   assert.equal(getRequest()!.headers.get("X-Client"), `${pkg.name}/${pkg.version}`);
 });
+
+for (const vin of ["", VIN.slice(1), `${VIN}0`, `${VIN} `, `${VIN}\n`, "5YJSA1E14FF-00000"]) {
+  test(`TeslemetryVehicle.execute accepts only 17 letters and digits as a VIN, not ${JSON.stringify(vin)}`, async () => {
+    const { handler, getRequest } = captureRequest();
+    const context = fakeExecuteContext([{ operation: "flashLights", vin }]);
+
+    await assert.rejects(
+      () => withMockedFetch(handler, () => new TeslemetryVehicle().execute.call(context)),
+      /The VIN must be exactly 17 letters and digits/,
+    );
+    assert.equal(getRequest(), undefined);
+  });
+}
