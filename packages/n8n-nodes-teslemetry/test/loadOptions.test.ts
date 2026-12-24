@@ -51,7 +51,24 @@ test("TeslemetryEnergy.getSites calls a real TeslemetryApi method (regression: a
 
 test("TeslemetryEnergy.getSites lists only sites with Teslemetry's key verified on the gateway for signed gateway commands", async () => {
   const node = new TeslemetryEnergy();
-  for (const operation of ["dispatchBatteryPower", "resumeBatteryOperation", "setIslandMode"]) {
+  // The energy commands whose documentation says they answer 409 energy_site_not_paired.
+  for (const operation of [
+    "cancelBackupEvent",
+    "checkForUpdate",
+    "checkForUpdateUrgency",
+    "checkInternet",
+    "dispatchBatteryPower",
+    "getBackupEvents",
+    "getCellularInfo",
+    "getConfig",
+    "getConfigJson",
+    "getDeviceCert",
+    "resumeBatteryOperation",
+    "scanWifi",
+    "scheduleBackupEvent",
+    "setConfigJson",
+    "setIslandMode",
+  ]) {
     const context = { ...(fakeLoadOptionsContext as object), getCurrentNodeParameter: () => operation } as never;
     const options = await withMockedFetch(
       (request) =>

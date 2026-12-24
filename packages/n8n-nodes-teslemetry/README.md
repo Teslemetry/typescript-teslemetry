@@ -50,7 +50,7 @@ Then restart your n8n instance.
 ## Nodes
 
 ### Teslemetry Vehicle
-Perform operations on your Tesla vehicles. Operations are grouped by resource: **Vehicle**, **Doors and Closure**, **Climate** and **Charging**.
+Perform operations on your Tesla vehicles. Operations are grouped by resource: **Vehicle**, **Doors and Closure**, **Climate**, **Charging**, **Display**, **Light**, **Media**, **Power** and **Security**.
 
 **Operations:**
 - **Get Vehicle Data**: Retrieves comprehensive data.
@@ -65,14 +65,27 @@ Perform operations on your Tesla vehicles. Operations are grouped by resource: *
 - **Sentry Mode**: Enable/Disable Sentry Mode.
 - **Homelink**: Trigger Homelink.
 - **Navigation Request**: Send a destination to the vehicle navigation.
+- **Navigate to Coordinates, Supercharger or Waypoints**: Start navigation, or add a stop to the current trip.
+- **Ping, Save Dashcam Clip, Send Calendar Entries, Set Suspension Level, Set Tent Mode, Set Vehicle Name, Cancel State-of-Health Test**: Other general commands.
+- **Move Several**: Move several doors, trunks, the charge port or the tonneau at once. **Auto Secure Vehicle** secures the vehicle.
+- **Set Multiple Seat Heaters** and **Set HVAC Recirculation**: More climate control.
+- **Battery Preconditioning**: Start or stop warming the battery for fast charging. Needs vehicle firmware 2026.44 or later.
+- **Charging Sites**: Get Nearby Charging Sites, and get, add or remove the Powerwall sites (managed charging sites) the vehicle charges on solar at.
+- **Get Charge on Solar** and **Get Rate Tariff**: Read the settings stored on the vehicle.
+- **Display**: Set the distance, energy, temperature, time and tire pressure units shown in the vehicle.
+- **Light**: Start or stop a light show, and control the lightbar, zone lights, truck bed light and trailer light test.
+- **Media**: Play or pause, change track or favorite, turn the volume down, play a boombox sound or a video.
+- **Power**: Powershare feature, request and discharge limit, low power mode, keep accessory power, and the Cybertruck outlets and power feeds with their battery limits.
+- **Security**: Guest Mode, Valet Mode, PIN to Drive, speed limit mode and parental controls. A PIN typed into the node is saved in the workflow, so anyone who can open or export the workflow can read it.
 
 ### Teslemetry Energy
-Interact with Tesla Energy sites (Solar/Powerwall). Operations are grouped by resource: **Status** and **Setting**.
+Interact with Tesla Energy sites (Solar/Powerwall). Operations are grouped by resource: **Status**, **Setting**, **Backup Event** and **Gateway**.
 
 **Operations:**
 - **Get Live Status**: Live power usage details.
 - **Get Site Info**: Configuration and site details.
 - **Get Tariff**: Time-of-use rate schedule.
+- **Get Programs**: The site's programs.
 - **Set Backup Reserve**: Set the battery reserve percentage.
 - **Set Operation Mode**: Self Consumption, Backup, or Autonomous.
 - **Set Storm Mode**: Enable/Disable Storm Mode.
@@ -81,8 +94,12 @@ Interact with Tesla Energy sites (Solar/Powerwall). Operations are grouped by re
 - **Dispatch Battery Power**: Charge or discharge the Powerwall at a set power (W, positive discharges, negative charges) for a set duration (1 to 86400 seconds). The battery returns to normal by itself when the duration ends, and a new dispatch replaces the previous one.
 - **Resume Battery Operation**: End a dispatch early.
 - **Set Island Mode**: Go off-grid or reconnect to the grid. Going off-grid runs the whole home from the battery until you reconnect. The gateway can refuse, for example when the battery is low. Check `island_status` from Get Live Status afterwards.
+- **Set Gateway Power Limits**: Set the grid export limit (kW, -1000 to 0), the grid import limit (kW, 0 to 1000) and whether solar may be curtailed to hold the export limit. Settings you do not add stay as they are.
+- **Set Time-of-Use Tariff**: Replace the site's tariff, in the `tariff_content_v2` format Get Tariff returns.
+- **Schedule, Cancel and Get Backup Events**: Put the Powerwall in backup mode for a set time.
+- **Gateway**: Read system information, networking, cellular, configuration, the device certificate, authorized clients and the signed commands public key; scan for Wi-Fi; check the internet connection and firmware updates.
 
-The dispatch and island mode operations are signed by Teslemetry, so the site list shows only sites with Teslemetry's key verified on the gateway (from the Teslemetry console).
+Teslemetry signs the dispatch, island mode, backup event and power limit operations, and most Gateway operations. For these the site list shows only sites with Teslemetry's key verified on the gateway (from the Teslemetry console).
 
 ### Teslemetry Trigger
 A polling trigger: it checks Teslemetry on the node's **Poll Times** schedule (every minute by default) and starts the workflow once for each value that changed since the previous check. The first check after you activate the workflow only records the current values. A manual test run returns the current values.

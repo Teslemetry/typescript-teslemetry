@@ -6,6 +6,7 @@ import {
   assertApiFailure,
   withMockedFetch,
   captureRequest,
+  editorParameters,
   fakeExecuteContext,
 } from "./testHelpers.js";
 
@@ -87,6 +88,74 @@ const CASES: Case[] = [
     method: "POST",
     body: { mode: 1 },
   },
+  { operation: "getPrograms", path: "programs", method: "GET", body: null },
+  {
+    operation: "getAuthorizedClients",
+    path: "command/authorized_clients",
+    method: "GET",
+    body: null,
+  },
+  { operation: "getBackupEvents", path: "command/backup_events", method: "GET", body: null },
+  { operation: "getCellularInfo", path: "command/cellular_info", method: "GET", body: null },
+  { operation: "checkForUpdate", path: "command/check_for_update", method: "GET", body: null },
+  {
+    operation: "checkForUpdateUrgency",
+    path: "command/check_for_update_urgency",
+    method: "GET",
+    body: null,
+  },
+  { operation: "checkInternet", path: "command/check_internet", method: "GET", body: null },
+  { operation: "getConfig", path: "command/config", method: "GET", body: null },
+  { operation: "getConfigJson", path: "command/config_json", method: "GET", body: null },
+  { operation: "getDeviceCert", path: "command/device_cert", method: "GET", body: null },
+  {
+    operation: "getNetworkingStatus",
+    path: "command/networking_status",
+    method: "GET",
+    body: null,
+  },
+  {
+    operation: "getSignedCommandsPublicKey",
+    path: "command/signed_commands_public_key",
+    method: "GET",
+    body: null,
+  },
+  { operation: "getSystemInfo", path: "command/system_info", method: "GET", body: null },
+  { operation: "scanWifi", path: "command/wifi_scan", method: "GET", body: null },
+  {
+    operation: "scheduleBackupEvent",
+    params: { backup_duration_seconds: 7200, backup_options: { start_time: "2026-12-31T18:00:00Z", priority: 1 } },
+    path: "command/schedule_backup_event",
+    method: "POST",
+    body: { scheduling_info: { start_time: "2026-12-31T18:00:00Z", duration_seconds: 7200, priority: 1 } },
+  },
+  {
+    operation: "scheduleBackupEvent",
+    params: { backup_duration_seconds: 7200, backup_options: { start_time: "" } },
+    path: "command/schedule_backup_event",
+    method: "POST",
+    body: { scheduling_info: { duration_seconds: 7200 } },
+  },
+  {
+    operation: "cancelBackupEvent",
+    path: "command/cancel_backup_event",
+    method: "POST",
+    body: null,
+  },
+  {
+    operation: "setConfigJson",
+    params: { power_limits: { min_site_meter_power_ac: -5, on_grid_solar_curtailment_enabled: false } },
+    path: "command/config_json",
+    method: "POST",
+    body: { min_site_meter_power_ac: -5, on_grid_solar_curtailment_enabled: false },
+  },
+  {
+    operation: "setTimeOfUseSettings",
+    params: { tariff_content_v2: "{\"code\":\"EV2A\",\"currency\":\"USD\"}" },
+    path: "time_of_use_settings",
+    method: "POST",
+    body: { tou_settings: { tariff_content_v2: { code: "EV2A", currency: "USD" } } },
+  },
 ];
 
 for (const c of CASES) {
@@ -95,7 +164,7 @@ for (const c of CASES) {
       response: { tariff_id: "t1", tariff_content: {}, tariff_content_v2: {} },
     });
     const node = new TeslemetryEnergy();
-    const context = fakeExecuteContext([{ operation: c.operation, siteId: SITE_ID, ...c.params }]);
+    const context = fakeExecuteContext([editorParameters(node, c.operation, { siteId: SITE_ID, ...c.params })]);
 
     const result = await withMockedFetch(handler, () => node.execute.call(context));
 
@@ -107,10 +176,8 @@ for (const c of CASES) {
       `expected path ending in ${c.path}, got ${new URL(request!.url).pathname}`,
     );
 
-    if (c.body !== null && c.body !== undefined) {
-      const sentBody = await request!.clone().json();
-      assert.deepEqual(sentBody, c.body);
-    }
+    const sentBody = await request!.text();
+    assert.deepEqual(sentBody ? JSON.parse(sentBody) : null, c.body ?? null);
 
     assert.equal(result[0].length, 1);
   });

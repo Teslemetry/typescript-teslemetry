@@ -7,6 +7,7 @@ import {
   assertApiFailure,
   withMockedFetch,
   captureRequest,
+  editorParameters,
   fakeExecuteContext,
 } from "./testHelpers.js";
 
@@ -16,12 +17,13 @@ type Case = {
   operation: string;
   params?: Record<string, unknown>;
   path: string;
+  method?: "GET" | "POST";
   body?: Record<string, unknown> | null;
 };
 
-// path is relative to /api/1/vehicles/{vin}/; body is asserted when the SDK call sends one.
+// path is relative to /api/1/vehicles/{vin}/; a null body means none is sent.
 const CASES: Case[] = [
-  { operation: "vehicleData", path: "vehicle_data", body: null },
+  { operation: "vehicleData", path: "vehicle_data", method: "GET", body: null },
   { operation: "wakeUp", path: "wake_up", body: null },
   { operation: "flashLights", path: "command/flash_lights", body: null },
   { operation: "honkHorn", path: "command/honk_horn", body: null },
@@ -221,28 +223,400 @@ const CASES: Case[] = [
     path: "command/adjust_volume",
     body: { volume: 3.5 },
   },
+  {
+    operation: "setGuestMode",
+    params: { on: false },
+    path: "command/guest_mode",
+    body: { enable: false },
+  },
+  {
+    operation: "setVehicleName",
+    params: { vehicle_name: "Sparky" },
+    path: "command/set_vehicle_name",
+    body: { vehicle_name: "Sparky" },
+  },
+  {
+    operation: "setSuspensionLevel",
+    params: { suspension_level: "very_high" },
+    path: "custom_command/set_suspension_level",
+    body: { level: "very_high" },
+  },
+  {
+    operation: "setTentMode",
+    params: { on: true },
+    path: "custom_command/set_tent_mode",
+    body: { on: true },
+  },
+  { operation: "dashcamSave", path: "custom_command/dashcam_save", body: null },
+  { operation: "ping", path: "custom_command/ping", body: null },
+  { operation: "cancelSohTest", path: "custom_command/cancel_soh_test", body: null },
+  {
+    operation: "upcomingCalendarEntries",
+    params: { calendar_data: "{\"events\":[]}" },
+    path: "command/upcoming_calendar_entries",
+    body: { calendar_data: { events: [] } },
+  },
+  {
+    operation: "navigationGpsRequest",
+    params: { lat: -27.47, lon: 153.03, trip_order: 3 },
+    path: "command/navigation_gps_request",
+    body: { lat: -27.47, lon: 153.03, order: 3 },
+  },
+  {
+    operation: "navigationGpsDestination",
+    params: { lat: -27.47, lon: 153.03 },
+    path: "custom_command/navigation_gps_destination",
+    body: { lat: -27.47, lon: 153.03 },
+  },
+  {
+    operation: "navigationGpsDestination",
+    params: { lat: -27.47, lon: 153.03, destination_options: { destination: "City Hall", order: "append" } },
+    path: "custom_command/navigation_gps_destination",
+    body: { lat: -27.47, lon: 153.03, destination: "City Hall", order: "append" },
+  },
+  {
+    operation: "navigationSuperchargerRequest",
+    params: { supercharger_id: 1234 },
+    path: "command/navigation_sc_request",
+    body: { id: 1234, order: 1 },
+  },
+  {
+    operation: "navigationWaypointsRequest",
+    params: { waypoints: "refId:ChIJIQBpAG2ahYAR_6128GcTUEo" },
+    path: "command/navigation_waypoints_request",
+    body: { waypoints: "refId:ChIJIQBpAG2ahYAR_6128GcTUEo" },
+  },
+  { operation: "autoSecureVehicle", path: "custom_command/auto_secure_vehicle", body: null },
+  {
+    operation: "closure",
+    params: { closures: { frontTrunk: "open", chargePort: "close" } },
+    path: "custom_command/closure",
+    body: { frontTrunk: "open", chargePort: "close" },
+  },
+  {
+    operation: "setHvacRecirculation",
+    params: { on: false },
+    path: "custom_command/hvac_recirculation",
+    body: { on: false },
+  },
+  {
+    operation: "setSeatHeaters",
+    params: { seat_heaters: { frontLeft: "medium", thirdRowRight: "off" } },
+    path: "custom_command/seat_heater",
+    body: { frontLeft: "medium", thirdRowRight: "off" },
+  },
+  {
+    operation: "getChargeOnSolar",
+    path: "custom_command/charge_on_solar",
+    method: "GET",
+    body: null,
+  },
+  {
+    operation: "getManagedChargingSites",
+    path: "custom_command/managed_charging_sites",
+    method: "GET",
+    body: null,
+  },
+  {
+    operation: "addManagedChargingSite",
+    params: { site_public_key: "MFkw", din: "1707000-11-J--TG0", latitude: -27.47, longitude: 153.03 },
+    path: "custom_command/add_managed_charging_site",
+    body: { public_key: "MFkw", din: "1707000-11-J--TG0", latitude: -27.47, longitude: 153.03 },
+  },
+  {
+    operation: "removeManagedChargingSite",
+    params: { site_public_key: "MFkw" },
+    path: "custom_command/remove_managed_charging_site",
+    body: { public_key: "MFkw" },
+  },
+  {
+    operation: "getNearbyChargingSites",
+    params: { nearby_options: { radius: 20, count: 5, include_metadata: false } },
+    path: "custom_command/get_nearby_charging_sites",
+    body: { radius: 20, count: 5, include_metadata: false },
+  },
+  { operation: "getRateTariff", path: "custom_command/get_rate_tariff", body: null },
+  {
+    operation: "startManualPreconditioning",
+    path: "custom_command/start_manual_preconditioning",
+    body: null,
+  },
+  {
+    operation: "stopManualPreconditioning",
+    path: "custom_command/stop_manual_preconditioning",
+    body: null,
+  },
+  {
+    operation: "setDistanceUnit",
+    params: { distance_unit: "miles" },
+    path: "custom_command/set_distance_unit",
+    body: { unit: "miles" },
+  },
+  {
+    operation: "setEnergyDisplayFormat",
+    params: { energy_format: "distance" },
+    path: "custom_command/set_energy_display_format",
+    body: { format: "distance" },
+  },
+  {
+    operation: "setTemperatureUnit",
+    params: { temperature_unit: "fahrenheit" },
+    path: "custom_command/set_temperature_unit",
+    body: { unit: "fahrenheit" },
+  },
+  {
+    operation: "setTimeDisplayFormat",
+    params: { time_format: "12" },
+    path: "custom_command/set_time_display_format",
+    body: { format: "12" },
+  },
+  {
+    operation: "setTirePressureUnit",
+    params: { tire_pressure_unit: "bar" },
+    path: "custom_command/set_tire_pressure_unit",
+    body: { unit: "bar" },
+  },
+  {
+    operation: "startLightShow",
+    params: { show_index: 2 },
+    path: "custom_command/start_light_show",
+    body: { show_index: 2 },
+  },
+  {
+    operation: "startLightShow",
+    params: { show_index: 2, light_show_options: { start_time: 1798099200000, volume: 7.5, dance_moves: false } },
+    path: "custom_command/start_light_show",
+    body: { show_index: 2, start_time: 1798099200000, volume: 7.5, dance_moves: false },
+  },
+  { operation: "stopLightShow", path: "custom_command/stop_light_show", body: null },
+  {
+    operation: "setLightbarBrightness",
+    params: { brightness: 40 },
+    path: "custom_command/set_lightbar_brightness",
+    body: { brightness: 40 },
+  },
+  {
+    operation: "setLightbarDitch",
+    params: { on: true },
+    path: "custom_command/set_lightbar_ditch",
+    body: { on: true },
+  },
+  {
+    operation: "setLightbarMiddle",
+    params: { on: false },
+    path: "custom_command/set_lightbar_middle",
+    body: { on: false },
+  },
+  {
+    operation: "setFrontZoneLight",
+    params: { light_level: "med" },
+    path: "custom_command/front_zone_light",
+    body: { level: "med" },
+  },
+  {
+    operation: "setRearZoneLight",
+    params: { light_level: "off" },
+    path: "custom_command/rear_zone_light",
+    body: { level: "off" },
+  },
+  {
+    operation: "setTrailerLightTest",
+    params: { on: false },
+    path: "custom_command/set_trailer_light_test",
+    body: { start: false },
+  },
+  {
+    operation: "setTruckBedLightAuto",
+    params: { on: false },
+    path: "custom_command/set_truck_bed_light_auto",
+    body: { on: false },
+  },
+  {
+    operation: "setTruckBedLightBrightness",
+    params: { brightness: 60 },
+    path: "custom_command/set_truck_bed_light_brightness",
+    body: { brightness: 60 },
+  },
+  { operation: "mediaNextFavorite", path: "command/media_next_fav", body: null },
+  { operation: "mediaNextTrack", path: "command/media_next_track", body: null },
+  { operation: "mediaPreviousFavorite", path: "command/media_prev_fav", body: null },
+  { operation: "mediaPreviousTrack", path: "command/media_prev_track", body: null },
+  { operation: "mediaTogglePlayback", path: "command/media_toggle_playback", body: null },
+  { operation: "mediaVolumeDown", path: "command/media_volume_down", body: null },
+  {
+    operation: "remoteBoombox",
+    params: { sound: 2000 },
+    path: "command/remote_boombox",
+    body: { sound: 2000 },
+  },
+  {
+    operation: "playVideo",
+    params: { video_url: "https://www.youtube.com/watch?v=BO1XXRwp3mc" },
+    path: "custom_command/play_video",
+    body: { url: "https://www.youtube.com/watch?v=BO1XXRwp3mc" },
+  },
+  {
+    operation: "setKeepAccessoryPowerMode",
+    params: { on: false },
+    path: "custom_command/set_keep_accessory_power_mode",
+    body: { on: false },
+  },
+  {
+    operation: "setLowPowerMode",
+    params: { on: false },
+    path: "custom_command/set_low_power_mode",
+    body: { on: false },
+  },
+  {
+    operation: "setOutlets",
+    params: { outlet_request: "cabin" },
+    path: "custom_command/set_outlets",
+    body: { outlet_request: "cabin" },
+  },
+  {
+    operation: "setOutletSocLimit",
+    params: { soc_limit_percent: 35 },
+    path: "custom_command/set_outlet_soc_limit",
+    body: { percent: 35 },
+  },
+  {
+    operation: "setPowerFeed",
+    params: { power_feed_request: "feed_2" },
+    path: "custom_command/set_power_feed",
+    body: { power_feed_request: "feed_2" },
+  },
+  {
+    operation: "setPowerFeedSocLimit",
+    params: { soc_limit_percent: 35 },
+    path: "custom_command/set_power_feed_soc_limit",
+    body: { percent: 35 },
+  },
+  {
+    operation: "setPowershareDischargeLimit",
+    params: { soc_limit_percent: 35 },
+    path: "custom_command/set_powershare_discharge_limit",
+    body: { percent: 35 },
+  },
+  {
+    operation: "setPowershareFeature",
+    params: { powershare_request: "off" },
+    path: "custom_command/set_powershare_feature",
+    body: { request: "off" },
+  },
+  {
+    operation: "setPowershareRequest",
+    params: { powershare_request: "off" },
+    path: "custom_command/set_powershare_request",
+    body: { request: "off" },
+  },
+  {
+    operation: "setPinToDrive",
+    params: { on: true, pin: "1234" },
+    path: "command/set_pin_to_drive",
+    body: { on: true, password: "1234" },
+  },
+  { operation: "resetPinToDrive", path: "command/reset_pin_to_drive_pin", body: null },
+  // An expression can hand over a PIN as a number; the API takes text.
+  {
+    operation: "clearPinToDrive",
+    params: { pin: 1234 },
+    path: "custom_command/clear_pin_to_drive",
+    body: { pin: "1234" },
+  },
+  { operation: "clearPinToDriveAdmin", path: "command/clear_pin_to_drive_admin", body: null },
+  {
+    operation: "setValetMode",
+    params: { on: true, pin_options: { pin: "1234" } },
+    path: "command/set_valet_mode",
+    body: { on: true, password: "1234" },
+  },
+  {
+    operation: "setValetMode",
+    params: { on: false },
+    path: "command/set_valet_mode",
+    body: { on: false },
+  },
+  { operation: "resetValetPin", path: "command/reset_valet_pin", body: null },
+  {
+    operation: "speedLimitActivate",
+    params: { pin: "1234" },
+    path: "command/speed_limit_activate",
+    body: { pin: "1234" },
+  },
+  {
+    operation: "speedLimitDeactivate",
+    params: { pin: "1234" },
+    path: "command/speed_limit_deactivate",
+    body: { pin: "1234" },
+  },
+  {
+    operation: "speedLimitClearPin",
+    params: { pin: "1234" },
+    path: "command/speed_limit_clear_pin",
+    body: { pin: "1234" },
+  },
+  {
+    operation: "speedLimitClearPinAdmin",
+    params: { pin_options: { pin: "1234" } },
+    path: "command/speed_limit_clear_pin_admin",
+    body: { pin: "1234" },
+  },
+  { operation: "speedLimitClearPinAdmin", path: "command/speed_limit_clear_pin_admin", body: {} },
+  {
+    operation: "speedLimitSetLimit",
+    params: { limit_mph: 70 },
+    path: "command/speed_limit_set_limit",
+    body: { limit_mph: 70 },
+  },
+  {
+    operation: "setParentalControls",
+    params: { on: false, pin: "1234" },
+    path: "custom_command/parental_controls",
+    body: { activate: false, pin: "1234" },
+  },
+  {
+    operation: "parentalControlsEnableSetting",
+    params: { parental_setting: "curfew", on: true },
+    path: "custom_command/parental_controls_enable_setting",
+    body: { setting: "curfew", enable: true },
+  },
+  {
+    operation: "parentalControlsSetSpeedLimit",
+    params: { limit_mph: 70 },
+    path: "custom_command/parental_controls_set_speed_limit",
+    body: { limit_mph: 70 },
+  },
+  {
+    operation: "parentalControlsClearPin",
+    params: { pin: "1234" },
+    path: "custom_command/parental_controls_clear_pin",
+    body: { pin: "1234" },
+  },
+  {
+    operation: "parentalControlsClearPinAdmin",
+    path: "custom_command/parental_controls_clear_pin_admin",
+    body: null,
+  },
 ];
 
 for (const c of CASES) {
   test(`TeslemetryVehicle.execute dispatches ${c.operation} to the correct endpoint and argument shape`, async () => {
     const { handler, getRequest } = captureRequest();
     const node = new TeslemetryVehicle();
-    const context = fakeExecuteContext([{ operation: c.operation, vin: VIN, ...c.params }]);
+    const context = fakeExecuteContext([editorParameters(node, c.operation, { vin: VIN, ...c.params })]);
 
     const result = await withMockedFetch(handler, () => node.execute.call(context));
 
     const request = getRequest();
     assert.ok(request, "expected a request to be sent");
-    assert.equal(request!.method, c.operation === "vehicleData" ? "GET" : "POST");
+    assert.equal(request!.method, c.method ?? "POST");
     assert.ok(
       new URL(request!.url).pathname.endsWith(`/api/1/vehicles/${VIN}/${c.path}`),
       `expected path ending in ${c.path}, got ${new URL(request!.url).pathname}`,
     );
 
-    if (c.body !== null && c.body !== undefined) {
-      const sentBody = await request!.clone().json();
-      assert.deepEqual(sentBody, c.body);
-    }
+    const sentBody = await request!.text();
+    assert.deepEqual(sentBody ? JSON.parse(sentBody) : null, c.body ?? null);
 
     assert.equal(result.length, 1);
     assert.equal(result[0].length, 1);
