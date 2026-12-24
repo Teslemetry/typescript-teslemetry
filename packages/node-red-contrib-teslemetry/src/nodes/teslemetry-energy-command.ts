@@ -73,7 +73,7 @@ const ISLAND_REFUSALS = [
 ];
 
 /** Throws when the cloud answered an island command with a refusal, which it
- *  sends as HTTP 200. The API gives an enum as its number, its full name or
+ *  sends as HTTP 200. The result may be the enum's number, its full name or
  *  its name without the enum's prefix. */
 function checkIslandResult(response: unknown): void {
   const result = (response as { result?: unknown } | null | undefined)?.result;

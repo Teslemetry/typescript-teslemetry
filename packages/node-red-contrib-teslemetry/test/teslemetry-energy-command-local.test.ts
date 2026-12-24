@@ -33,8 +33,16 @@ let nextConfigId = 0;
 /** Run one command on a node whose Local gateway is `host`, for site 12345. */
 async function runCommand(
   msg: Partial<Msg>,
-  options: { host?: string; paired?: boolean; gatewaySiteId?: string; route?: string },
+  options: {
+    host?: string;
+    paired?: boolean;
+    gatewaySiteId?: string;
+    route?: string;
+    /** What the cloud answers, inside `response`. */
+    cloudResponse?: object;
+  },
 ) {
+  const cloudAnswer = { response: options.cloudResponse ?? { via: "cloud" } };
   const cloudCalls: unknown[][] = [];
   const cloud = new Proxy(
     {},
@@ -43,7 +51,7 @@ async function runCommand(
         (_target, method) =>
         async (...args: unknown[]) => {
           cloudCalls.push([method, ...args]);
-          return { response: { via: "cloud" } };
+          return cloudAnswer;
         },
     },
   );
@@ -55,7 +63,7 @@ async function runCommand(
       client: {
         request: async (options: { url: string; path: unknown; body?: unknown }) => {
           cloudCalls.push([options.url, options.path, options.body]);
-          return { data: { response: { via: "cloud" } } };
+          return { data: cloudAnswer };
         },
       },
     } as any,
@@ -295,6 +303,20 @@ test("off-grid falls back to the cloud for a paired site when the gateway does n
   assert.deepEqual(run.cloudCalls, [["setIslandMode", 6, true]]);
   assert.equal(run.status.text, "cloud");
 });
+
+// Source: the owner's decision that a flow must be able to catch a refusal.
+for (const command of ["goOffGrid", "set_island_mode"]) {
+  test(`${command} raises the refusal the cloud answers after the gateway did not`, async () => {
+    const run = await runCommand(
+      { command, payload: { mode: 6 } },
+      { host: DEAD_HOST, cloudResponse: { result: 4 } },
+    );
+
+    assert.equal(run.cloudCalls.length, 1);
+    assert.deepEqual(run.errors, ["Command refused: low energy (REJECTED_LOW_ENERGY)"]);
+    assert.equal(run.payload, undefined);
+  });
+}
 
 test("off-grid is never sent to the cloud for a site that is not paired with it", async () => {
   const run = await runCommand(
