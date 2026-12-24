@@ -46,10 +46,16 @@ export class DoorService extends BaseService {
       this.createDoorService("TrunkRear", "Trunk");
     }
 
-    // Subscribe to door state updates
-    this.subscribeSignal("DoorState", null as any, (doorState: any) => {
-      this.updateDoorStates(doorState);
-    });
+    // A ContactSensor with no reading shows as closed, and a restored one shows
+    // its state from before the restart, so fault every door until it reports.
+    // Must run before subscribing: onSignal() replays a cached value at once.
+    this.setStreamFault(true);
+
+    this.cleanupFunctions.push(
+      this.vehicle.sse.onSignal("DoorState", (doorState) => {
+        this.updateDoorStates(doorState);
+      }),
+    );
 
     this.platform.log.debug(`Door service initialized for ${vehicle.name}`);
   }
@@ -95,8 +101,8 @@ export class DoorService extends BaseService {
             ? ContactSensorState.CONTACT_NOT_DETECTED // Door open
             : ContactSensorState.CONTACT_DETECTED, // Door closed
         );
-        // A real reading just arrived for this door - clear any fault a
-        // prior terminal stream failure left set (see setStreamFault()).
+        // Only a door's own reading clears its fault, whether set at startup
+        // or by a terminal stream failure (see setStreamFault()).
         this.applyStreamFault(service, false);
       }
     }
