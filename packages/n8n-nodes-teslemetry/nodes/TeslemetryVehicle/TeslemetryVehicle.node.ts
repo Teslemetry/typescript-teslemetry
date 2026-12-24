@@ -45,7 +45,8 @@ const customCommand =
 	(param: Param): VehicleRequest => ({ method: 'POST', path: `custom_command/${name}`, body: body?.(param) });
 
 /** A PIN as text: an expression can hand over a number, which the API refuses. */
-const pinParam = (param: Param, name: string): string => String(param(name) ?? '');
+const pinText = (value: unknown): string => String(value ?? '');
+const optionalPin = (param: Param): string => pinText((param('pin_options') as IDataObject).pin);
 
 // Each operation's request, relative to /api/1/vehicles/{vin}/.
 const OPERATIONS: Record<string, (param: Param) => VehicleRequest> = {
@@ -225,26 +226,26 @@ const OPERATIONS: Record<string, (param: Param) => VehicleRequest> = {
 	})),
 	setPowershareFeature: customCommand('set_powershare_feature', (param) => ({ request: param('powershare_request') })),
 	setPowershareRequest: customCommand('set_powershare_request', (param) => ({ request: param('powershare_request') })),
-	setPinToDrive: command('set_pin_to_drive', (param) => ({ on: param('on'), password: pinParam(param, 'pin') })),
+	setPinToDrive: command('set_pin_to_drive', (param) => ({ on: param('on'), password: pinText(param('pin')) })),
 	resetPinToDrive: command('reset_pin_to_drive_pin'),
-	clearPinToDrive: customCommand('clear_pin_to_drive', (param) => ({ pin: pinParam(param, 'pin') })),
+	clearPinToDrive: customCommand('clear_pin_to_drive', (param) => ({ pin: pinText(param('pin')) })),
 	clearPinToDriveAdmin: command('clear_pin_to_drive_admin'),
 	setValetMode: command('set_valet_mode', (param) => {
-		const password = pinParam(param, 'optional_pin');
+		const password = optionalPin(param);
 		return password ? { on: param('on'), password } : { on: param('on') };
 	}),
 	resetValetPin: command('reset_valet_pin'),
-	speedLimitActivate: command('speed_limit_activate', (param) => ({ pin: pinParam(param, 'pin') })),
-	speedLimitDeactivate: command('speed_limit_deactivate', (param) => ({ pin: pinParam(param, 'pin') })),
-	speedLimitClearPin: command('speed_limit_clear_pin', (param) => ({ pin: pinParam(param, 'pin') })),
+	speedLimitActivate: command('speed_limit_activate', (param) => ({ pin: pinText(param('pin')) })),
+	speedLimitDeactivate: command('speed_limit_deactivate', (param) => ({ pin: pinText(param('pin')) })),
+	speedLimitClearPin: command('speed_limit_clear_pin', (param) => ({ pin: pinText(param('pin')) })),
 	speedLimitClearPinAdmin: command('speed_limit_clear_pin_admin', (param) => {
-		const pin = pinParam(param, 'optional_pin');
+		const pin = optionalPin(param);
 		return pin ? { pin } : {};
 	}),
 	speedLimitSetLimit: command('speed_limit_set_limit', (param) => ({ limit_mph: param('limit_mph') })),
 	setParentalControls: customCommand('parental_controls', (param) => ({
 		activate: param('on'),
-		pin: pinParam(param, 'pin'),
+		pin: pinText(param('pin')),
 	})),
 	parentalControlsEnableSetting: customCommand('parental_controls_enable_setting', (param) => ({
 		setting: param('parental_setting'),
@@ -253,7 +254,7 @@ const OPERATIONS: Record<string, (param: Param) => VehicleRequest> = {
 	parentalControlsSetSpeedLimit: customCommand('parental_controls_set_speed_limit', (param) => ({
 		limit_mph: param('limit_mph'),
 	})),
-	parentalControlsClearPin: customCommand('parental_controls_clear_pin', (param) => ({ pin: pinParam(param, 'pin') })),
+	parentalControlsClearPin: customCommand('parental_controls_clear_pin', (param) => ({ pin: pinText(param('pin')) })),
 	parentalControlsClearPinAdmin: customCommand('parental_controls_clear_pin_admin'),
 };
 
@@ -455,11 +456,6 @@ export class TeslemetryVehicle implements INodeType {
 						action: 'Automatically secure the vehicle',
 					},
 					{
-						name: 'Control Closures',
-						value: 'closure',
-						action: 'Move several doors trunks or ports at once',
-					},
-					{
 						name: 'Control Sunroof',
 						value: 'sunRoofControl',
 						action: 'Vent close or stop the sunroof',
@@ -478,6 +474,12 @@ export class TeslemetryVehicle implements INodeType {
 						name: 'Lock Doors',
 						value: 'lockDoors',
 						action: 'Lock the doors',
+					},
+					{
+						name: 'Move Several',
+						value: 'closure',
+						action: 'Move several doors trunks or ports at once',
+						description: 'Doors, trunks, the charge port and the tonneau',
 					},
 					{
 						name: 'Unlock Doors',
@@ -996,14 +998,14 @@ export class TeslemetryVehicle implements INodeType {
 						description: 'Needs vehicle firmware 2024.14 or later',
 					},
 					{
-						name: 'Set Parental Control',
-						value: 'parentalControlsEnableSetting',
-						action: 'Enable or disable one parental control',
-					},
-					{
 						name: 'Set Parental Controls',
 						value: 'setParentalControls',
 						action: 'Activate or deactivate parental controls',
+					},
+					{
+						name: 'Set Parental Controls Setting',
+						value: 'parentalControlsEnableSetting',
+						action: 'Enable or disable one parental control',
 					},
 					{
 						name: 'Set Parental Controls Speed Limit',
@@ -1735,6 +1737,7 @@ export class TeslemetryVehicle implements INodeType {
 					{ name: 'Add as Last Stop', value: 3 },
 				],
 				default: 1,
+				required: true,
 				displayOptions: {
 					show: { operation: ['navigationGpsRequest', 'navigationSuperchargerRequest'] },
 				},
@@ -1816,6 +1819,7 @@ export class TeslemetryVehicle implements INodeType {
 					{ name: 'Very High', value: 'very_high' },
 				],
 				default: 'medium',
+				required: true,
 				displayOptions: {
 					show: { operation: ['setSuspensionLevel'] },
 				},
@@ -1917,6 +1921,7 @@ export class TeslemetryVehicle implements INodeType {
 					{ name: 'Miles', value: 'miles' },
 				],
 				default: 'kilometers',
+				required: true,
 				displayOptions: {
 					show: { operation: ['setDistanceUnit'] },
 				},
@@ -1930,6 +1935,7 @@ export class TeslemetryVehicle implements INodeType {
 					{ name: 'Percentage', value: 'percentage' },
 				],
 				default: 'percentage',
+				required: true,
 				displayOptions: {
 					show: { operation: ['setEnergyDisplayFormat'] },
 				},
@@ -1943,6 +1949,7 @@ export class TeslemetryVehicle implements INodeType {
 					{ name: 'Fahrenheit', value: 'fahrenheit' },
 				],
 				default: 'celsius',
+				required: true,
 				displayOptions: {
 					show: { operation: ['setTemperatureUnit'] },
 				},
@@ -1956,6 +1963,7 @@ export class TeslemetryVehicle implements INodeType {
 					{ name: '24-Hour', value: '24' },
 				],
 				default: '24',
+				required: true,
 				displayOptions: {
 					show: { operation: ['setTimeDisplayFormat'] },
 				},
@@ -1969,6 +1977,7 @@ export class TeslemetryVehicle implements INodeType {
 					{ name: 'PSI', value: 'psi' },
 				],
 				default: 'psi',
+				required: true,
 				displayOptions: {
 					show: { operation: ['setTirePressureUnit'] },
 				},
@@ -1984,6 +1993,7 @@ export class TeslemetryVehicle implements INodeType {
 					{ name: 'High', value: 'high' },
 				],
 				default: 'high',
+				required: true,
 				displayOptions: {
 					show: { operation: ['setFrontZoneLight', 'setRearZoneLight'] },
 				},
@@ -1994,6 +2004,7 @@ export class TeslemetryVehicle implements INodeType {
 				type: 'number',
 				typeOptions: { minValue: 0, numberPrecision: 0 },
 				default: 0,
+				required: true,
 				description: 'Whole number, 0 or more',
 				displayOptions: {
 					show: { operation: ['setLightbarBrightness', 'setTruckBedLightBrightness'] },
@@ -2005,6 +2016,7 @@ export class TeslemetryVehicle implements INodeType {
 				type: 'number',
 				typeOptions: { numberPrecision: 0 },
 				default: 0,
+				required: true,
 				description: 'Which light show to play, by its number',
 				displayOptions: {
 					show: { operation: ['startLightShow'] },
@@ -2048,6 +2060,7 @@ export class TeslemetryVehicle implements INodeType {
 				name: 'sound',
 				type: 'number',
 				default: 0,
+				required: true,
 				description: 'The number of the sound to play',
 				displayOptions: {
 					show: { operation: ['remoteBoombox'] },
@@ -2070,6 +2083,7 @@ export class TeslemetryVehicle implements INodeType {
 				type: 'number',
 				typeOptions: { maxValue: 100, minValue: 0, numberPrecision: 0 },
 				default: 20,
+				required: true,
 				displayOptions: {
 					show: {
 						operation: ['setOutletSocLimit', 'setPowerFeedSocLimit', 'setPowershareDischargeLimit'],
@@ -2086,6 +2100,7 @@ export class TeslemetryVehicle implements INodeType {
 					{ name: 'Off', value: 'off' },
 				],
 				default: 'cabin_and_bed',
+				required: true,
 				displayOptions: {
 					show: { operation: ['setOutlets'] },
 				},
@@ -2101,6 +2116,7 @@ export class TeslemetryVehicle implements INodeType {
 					{ name: 'Off', value: 'off' },
 				],
 				default: 'feed_1_and_feed_2',
+				required: true,
 				displayOptions: {
 					show: { operation: ['setPowerFeed'] },
 				},
@@ -2114,6 +2130,7 @@ export class TeslemetryVehicle implements INodeType {
 					{ name: 'On', value: 'on' },
 				],
 				default: 'on',
+				required: true,
 				displayOptions: {
 					show: { operation: ['setPowershareFeature', 'setPowershareRequest'] },
 				},
@@ -2129,6 +2146,7 @@ export class TeslemetryVehicle implements INodeType {
 					{ name: 'Speed Limit', value: 'speed_limit' },
 				],
 				default: 'speed_limit',
+				required: true,
 				displayOptions: {
 					show: { operation: ['parentalControlsEnableSetting'] },
 				},
@@ -2156,14 +2174,25 @@ export class TeslemetryVehicle implements INodeType {
 				},
 			},
 			{
-				displayName: 'PIN',
-				name: 'optional_pin',
-				type: 'string',
-				typeOptions: { password: true },
-				default: '',
-				description: 'Four digits, or empty to send no PIN',
+				displayName: 'Options',
+				name: 'pin_options',
+				type: 'collection',
+				default: {},
+				placeholder: 'Add option',
+				options: [
+					{
+						displayName: 'PIN',
+						name: 'pin',
+						type: 'string',
+						typeOptions: { password: true },
+						default: '',
+						description: 'Four digits',
+					},
+				],
 				displayOptions: {
-					show: { operation: ['setValetMode', 'speedLimitClearPinAdmin'] },
+					show: {
+						operation: ['setValetMode', 'speedLimitClearPinAdmin'],
+					},
 				},
 			},
 			{
@@ -2171,6 +2200,7 @@ export class TeslemetryVehicle implements INodeType {
 				name: 'limit_mph',
 				type: 'number',
 				default: 65,
+				required: true,
 				displayOptions: {
 					show: { operation: ['speedLimitSetLimit', 'parentalControlsSetSpeedLimit'] },
 				},

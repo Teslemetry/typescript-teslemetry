@@ -46,7 +46,7 @@ To make a change: branch, edit, `pnpm build`, `pnpm changeset`, commit (includin
 ## `@teslemetry/n8n-nodes-teslemetry`
 
 - The package must pass n8n's community-node verification, so it never uses `@teslemetry/api`: every request goes through `teslemetryRequest()` in `nodes/shared.ts` (n8n's `httpRequestWithAuthentication`), with no timers, `events`, global `fetch` or `console`. Meet n8n's constraints in this package, never by changing the SDK. The licence stays MIT because verification requires it.
-- `pnpm validate` (`n8n-node lint`) checks the source. `npx @n8n/scan-community-package` scans only versions already on npm.
+- `pnpm validate` (`n8n-node lint`) checks the source. After a build, `npx @n8n/scan-community-package .` in the package runs n8n's verification scan on the source and the built files; only its npm provenance check needs a published version.
 - The Trigger node's Signal event covers any `getFields()` field, and the `vehicleData`/`getLiveStatus`/`getSiteInfo` operations cover vehicle and site state - add operations only for entries in `@teslemetry/api`'s `VEHICLE_COMMANDS`/`ENERGY_COMMANDS`. `set_rate_tariff` has none, because the public spec gives it no fields to say which tariff to set.
 
 ## `homebridge-teslemetry`

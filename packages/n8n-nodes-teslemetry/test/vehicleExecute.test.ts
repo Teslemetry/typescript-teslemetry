@@ -526,7 +526,7 @@ const CASES: Case[] = [
   { operation: "clearPinToDriveAdmin", path: "command/clear_pin_to_drive_admin", body: null },
   {
     operation: "setValetMode",
-    params: { on: true, optional_pin: "1234" },
+    params: { on: true, pin_options: { pin: "1234" } },
     path: "command/set_valet_mode",
     body: { on: true, password: "1234" },
   },
@@ -557,7 +557,7 @@ const CASES: Case[] = [
   },
   {
     operation: "speedLimitClearPinAdmin",
-    params: { optional_pin: "1234" },
+    params: { pin_options: { pin: "1234" } },
     path: "command/speed_limit_clear_pin_admin",
     body: { pin: "1234" },
   },

@@ -124,14 +124,14 @@ const CASES: Case[] = [
   { operation: "scanWifi", path: "command/wifi_scan", method: "GET", body: null },
   {
     operation: "scheduleBackupEvent",
-    params: { backup_start_time: "2026-12-31T18:00:00Z", backup_duration_seconds: 7200, backup_options: { priority: 1 } },
+    params: { backup_duration_seconds: 7200, backup_options: { start_time: "2026-12-31T18:00:00Z", priority: 1 } },
     path: "command/schedule_backup_event",
     method: "POST",
     body: { scheduling_info: { start_time: "2026-12-31T18:00:00Z", duration_seconds: 7200, priority: 1 } },
   },
   {
     operation: "scheduleBackupEvent",
-    params: { backup_duration_seconds: 7200 },
+    params: { backup_duration_seconds: 7200, backup_options: { start_time: "" } },
     path: "command/schedule_backup_event",
     method: "POST",
     body: { scheduling_info: { duration_seconds: 7200 } },

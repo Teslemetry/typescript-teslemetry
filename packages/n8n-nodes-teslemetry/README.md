@@ -67,7 +67,7 @@ Perform operations on your Tesla vehicles. Operations are grouped by resource: *
 - **Navigation Request**: Send a destination to the vehicle navigation.
 - **Navigate to Coordinates, Supercharger or Waypoints**: Start navigation, or add a stop to the current trip.
 - **Ping, Save Dashcam Clip, Send Calendar Entries, Set Suspension Level, Set Tent Mode, Set Vehicle Name, Cancel State-of-Health Test**: Other general commands.
-- **Control Closures**: Move several doors, trunks, the charge port or the tonneau at once. **Auto Secure Vehicle** secures the vehicle.
+- **Move Several**: Move several doors, trunks, the charge port or the tonneau at once. **Auto Secure Vehicle** secures the vehicle.
 - **Set Multiple Seat Heaters** and **Set HVAC Recirculation**: More climate control.
 - **Battery Preconditioning**: Start or stop warming the battery for fast charging. Needs vehicle firmware 2026.44 or later.
 - **Charging Sites**: Get Nearby Charging Sites, and get, add or remove the Powerwall sites (managed charging sites) the vehicle charges on solar at.

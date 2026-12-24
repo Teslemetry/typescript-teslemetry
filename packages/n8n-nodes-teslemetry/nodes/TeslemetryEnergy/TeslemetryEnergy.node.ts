@@ -92,15 +92,15 @@ const OPERATIONS: Record<
 		body: { tou_settings: { tariff_content_v2: jsonParam(param, 'tariff_content_v2') } },
 	}),
 	scheduleBackupEvent: (param) => {
-		const startTime = param('backup_start_time');
+		const { start_time, ...options } = param('backup_options') as IDataObject;
 		return {
 			method: 'POST',
 			path: 'command/schedule_backup_event',
 			body: {
 				scheduling_info: {
-					...(startTime ? { start_time: startTime } : {}),
 					duration_seconds: param('backup_duration_seconds'),
-					...(param('backup_options') as IDataObject),
+					...options,
+					...(start_time ? { start_time } : {}),
 				},
 			},
 		};
@@ -292,19 +292,19 @@ export class TeslemetryEnergy implements INodeType {
 				},
 				options: [
 					{
-						name: 'Cancel Backup Event',
+						name: 'Cancel',
 						value: 'cancelBackupEvent',
 						action: 'Cancel the scheduled backup event',
 						description: "Lists only sites with Teslemetry's key verified on the gateway",
 					},
 					{
-						name: 'Get Backup Events',
+						name: 'Get Many',
 						value: 'getBackupEvents',
 						action: 'Get backup events',
 						description: "Lists only sites with Teslemetry's key verified on the gateway",
 					},
 					{
-						name: 'Schedule Backup Event',
+						name: 'Schedule',
 						value: 'scheduleBackupEvent',
 						action: 'Schedule a backup event',
 						description: "The Powerwall enters backup mode for the time you set. Lists only sites with Teslemetry's key verified on the gateway.",
@@ -520,22 +520,12 @@ export class TeslemetryEnergy implements INodeType {
 				},
 			},
 			{
-				displayName: 'Start Time',
-				name: 'backup_start_time',
-				type: 'string',
-				default: '',
-				placeholder: '2026-01-31T18:00:00Z',
-				description: 'When the backup event starts, as an ISO 8601 time with its time zone. An expression such as {{ $now.plus({ hours: 1 }) }} works too. Leave empty to send no start time.',
-				displayOptions: {
-					show: { operation: ['scheduleBackupEvent'] },
-				},
-			},
-			{
 				displayName: 'Duration (Seconds)',
 				name: 'backup_duration_seconds',
 				type: 'number',
 				typeOptions: { minValue: 0, numberPrecision: 0 },
 				default: 3600,
+				required: true,
 				description: 'How long the backup event lasts',
 				displayOptions: {
 					show: { operation: ['scheduleBackupEvent'] },
@@ -553,6 +543,15 @@ export class TeslemetryEnergy implements INodeType {
 						typeOptions: { minValue: 0, numberPrecision: 0 },
 						default: 0,
 						description: 'Priority level of the backup event',
+					},
+					{
+						displayName: 'Start Time',
+						name: 'start_time',
+						type: 'string',
+						default: '',
+						placeholder: '2026-01-31T18:00:00Z',
+						description:
+							'When the backup event starts, as an ISO 8601 time with its time zone. An expression such as {{ $now.plus({ hours: 1 }) }} works too.',
 					},
 				],
 				default: {  },
