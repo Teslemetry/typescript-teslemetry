@@ -31,7 +31,6 @@ type DestroyableService = BaseEnergyService | WallConnectorService;
  */
 export class EnergyAccessory {
   private readonly services: DestroyableService[] = [];
-  private pollingCleanup: Array<() => void> = [];
   private streamCleanup: Array<() => void> = [];
 
   constructor(
@@ -46,8 +45,7 @@ export class EnergyAccessory {
     // Initialize all services
     this.initializeServices();
 
-    // Start polling for data
-    this.startPolling();
+    this.fetchInitialState();
 
     // Consume the account stream this platform already opens for continuous updates
     this.setupStreamListeners();
@@ -96,22 +94,24 @@ export class EnergyAccessory {
   }
 
   /**
-   * Start polling for energy site data
+   * Fetch the site's current state once, so characteristics have a
+   * deterministic value before the first stream event lands. The stream keeps
+   * both documents current from then on.
    */
-  private startPolling(): void {
-    // Site info is slow-changing settings data; REST polling stays the primary source.
-    this.pollingCleanup.push(this.site.api.requestPolling("siteInfo"));
+  private fetchInitialState(): void {
+    this.site.api.getSiteInfo().catch((error) => {
+      this.platform.log.warn(
+        `Initial site info fetch failed for ${this.site.name}:`,
+        error,
+      );
+    });
 
-    // Live status now arrives continuously via the stream; fetch once via REST so
-    // characteristics have a deterministic value before the first stream event lands.
     this.site.api.getLiveStatus().catch((error) => {
       this.platform.log.warn(
         `Initial live status fetch failed for ${this.site.name}:`,
         error,
       );
     });
-
-    this.platform.log.debug(`Started polling for ${this.site.name}`);
   }
 
   /**
@@ -133,9 +133,8 @@ export class EnergyAccessory {
     this.site.sse.on("live_status", onLiveStatus);
     this.streamCleanup.push(() => this.site.sse.off("live_status", onLiveStatus));
 
-    // Opportunistic only: site_info is being slimmed server-side (tariff is moving to
-    // its own tariff_v2 topic), so merge rather than replace to avoid clobbering
-    // REST-sourced fields that a slimmed stream event no longer carries.
+    // The stream sends site_info whole on connect and on every change, except the
+    // tariffs. Merge rather than replace, to keep the tariffs from the REST response.
     const onSiteInfo = (event: SseSiteInfo) => {
       const siteInfo = {
         response: {
@@ -166,14 +165,10 @@ export class EnergyAccessory {
   }
 
   /**
-   * Cleanup all services and stop polling/streaming
+   * Cleanup all services and stop streaming
    */
   destroy(): void {
     this.platform.log.debug(`Destroying energy site accessory: ${this.site.name}`);
-
-    // Stop polling
-    this.pollingCleanup.forEach((stop) => stop());
-    this.pollingCleanup.length = 0;
 
     // Stop stream listeners
     this.streamCleanup.forEach((stop) => stop());

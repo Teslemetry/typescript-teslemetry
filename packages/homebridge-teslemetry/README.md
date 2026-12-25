@@ -20,7 +20,7 @@ Teslemetry platform plugin for Homebridge with real-time streaming for Tesla veh
 
 🔄 **Live Updates**
 - Vehicles: instant updates via real-time streaming (SSE), no polling
-- Energy sites: live status and power flow via real-time streaming (SSE); site info is polled periodically
+- Energy sites: live status, power flow and settings via real-time streaming (SSE), no polling
 - Built on Teslemetry's Fleet Telemetry API
 
 ## Requirements

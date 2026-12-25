@@ -17,10 +17,11 @@ export interface FakeEnergyApiCall {
 }
 
 export interface FakeEnergyApi extends EventEmitter {
-	requestPolling(endpoint: "siteInfo" | "liveStatus"): () => void;
+	getSiteInfo(): Promise<unknown>;
 	getLiveStatus(): Promise<unknown>;
-	requestedPolling: Array<"siteInfo" | "liveStatus">;
-	stoppedPolling: Array<"siteInfo" | "liveStatus">;
+	requestPolling(endpoint: "siteInfo" | "liveStatus"): () => void;
+	/** Every REST read and poll asked for, in order. */
+	reads: string[];
 	cache: { siteInfo: unknown; liveStatus: unknown };
 	calls: FakeEnergyApiCall[];
 }
@@ -34,20 +35,23 @@ export interface FakeEnergySite {
 export function createFakeEnergySite(overrides: Partial<EnergyDetails> = {}): FakeEnergySite {
 	const emitter = new EventEmitter();
 	const sse = new EventEmitter();
-	const requestedPolling: Array<"siteInfo" | "liveStatus"> = [];
-	const stoppedPolling: Array<"siteInfo" | "liveStatus"> = [];
+	const reads: string[] = [];
 	const calls: FakeEnergyApiCall[] = [];
 
 	const api = Object.assign(emitter, {
-		requestedPolling,
-		stoppedPolling,
+		reads,
 		calls,
 		cache: { siteInfo: null, liveStatus: null },
 		requestPolling(endpoint: "siteInfo" | "liveStatus") {
-			requestedPolling.push(endpoint);
-			return () => stoppedPolling.push(endpoint);
+			reads.push(`poll ${endpoint}`);
+			return () => {};
+		},
+		getSiteInfo() {
+			reads.push("siteInfo");
+			return Promise.resolve(null);
 		},
 		getLiveStatus() {
+			reads.push("liveStatus");
 			return Promise.resolve(null);
 		},
 	}) as FakeEnergyApi;
