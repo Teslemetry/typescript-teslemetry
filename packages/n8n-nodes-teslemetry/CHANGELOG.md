@@ -1,5 +1,16 @@
 # @teslemetry/n8n-nodes-teslemetry
 
+## 0.9.0
+
+### Minor Changes
+
+- d1937e2: The Vehicle node gains Display, Light, Media, Power and Security resources, plus more navigation, closure, climate and charging operations: light shows, the lightbar, powershare, Cybertruck outlets, valet mode, PIN to Drive, parental controls and others. The Energy node gains Backup Event and Gateway resources, gateway power limits, the time-of-use tariff and site programs.
+
+### Patch Changes
+
+- 261699f: The Vehicle, Energy and Trigger nodes now check VINs and site numbers. A VIN must be exactly 17 letters and digits and an energy site must be a whole number; anything else stops with an error that says so.
+- 625e281: The Trigger node starts a workflow only when a vehicle value really changes. Before, a value received again unchanged started it too, such as about every 90 seconds while a vehicle slept, so a workflow that relied on those repeats no longer gets them. The Energy node's Set Gateway Power Limits operation now fails when the gateway did not apply the limits, which looked like success before.
+
 ## 0.8.0
 
 ### Minor Changes

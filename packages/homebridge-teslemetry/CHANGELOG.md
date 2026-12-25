@@ -1,5 +1,13 @@
 # @teslemetry/homebridge-teslemetry
 
+## 1.2.16
+
+### Patch Changes
+
+- b4a8d7a: HomeKit no longer shows a door or Sentry Mode state the vehicle has not reported. Each door sensor shows a fault after Homebridge starts, until the vehicle first reports that door. Sentry Mode keeps its last known state when the vehicle reports it as unknown, instead of turning on. Door updates no longer log an error.
+- Updated dependencies [7d7d54e]
+  - @teslemetry/api@0.19.1
+
 ## 1.2.15
 
 ### Patch Changes

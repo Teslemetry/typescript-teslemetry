@@ -1,5 +1,17 @@
 # @teslemetry/node-red-contrib-teslemetry
 
+## 0.14.0
+
+### Minor Changes
+
+- d9472bb: When a Powerwall refuses to go off-grid or reconnect to the grid through the cloud, the Energy Command node now raises an error with the reason, such as low energy, which a Catch node receives. Before, the refusal was sent on as if the command had worked, so existing flows may start to show errors.
+- 584865e: A PIN or password typed into a Command node is now saved as a Node-RED credential and shown as dots, so exported flows no longer contain it. Nodes saved earlier keep working; open one, press Done and deploy to move its PIN out of the flow. A flow you import, or a node you copy, needs its PIN typed again. Flows you exported before still contain the old PIN.
+
+### Patch Changes
+
+- e3c4fc7: The node editors now show vehicle and energy site names, and signal field names, as plain text. A name holding HTML characters such as `<` or `&` appears exactly as typed and is never treated as part of the page.
+- 7d7d54e: The stream now reconnects by itself when nothing arrives for 30 seconds, for example after a router restart. Before, a connection that went silent without closing could look connected for five minutes while no updates came. Calling `disconnect()` and then `connect()` without waiting no longer hangs the process.
+
 ## 0.13.2
 
 ### Patch Changes
