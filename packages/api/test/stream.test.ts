@@ -37,7 +37,7 @@ function sseResponse(events: object[]): Response {
   });
 }
 
-/** The approved silence timeout: three of the server's 10 second keep-alives. */
+/** The silence timeout: three of the server's 10 second keep-alives. */
 const SILENCE_MS = 30_000;
 
 async function waitFor(
@@ -737,9 +737,8 @@ async function settle(): Promise<void> {
   for (let i = 0; i < 20; i++) await new Promise((resolve) => setImmediate(resolve));
 }
 
-// Approved plan for the silent stream: with no bytes for about 30 seconds,
-// reconnect through the normal backoff and keep the cursors. The server opens
-// with `retry: 1000` and writes a blank line every 10 seconds.
+// With no bytes for 30 seconds, keep-alives included, the stream reconnects
+// through the normal backoff and keeps its cursors. The server opens with `retry: 1000` and writes a blank line every 10 seconds.
 test("a connection silent for 30 seconds reconnects from its last cursor; keep-alives hold it", async () => {
   mock.timers.enable({ apis: ["setTimeout"] });
   try {
@@ -792,7 +791,7 @@ test("a connection silent for 30 seconds reconnects from its last cursor; keep-a
   }
 });
 
-// The same plan: the network can also drop between the request and its answer.
+// The network can also drop between the request and its answer.
 test("a request the server never answers is abandoned after 30 seconds", async () => {
   mock.timers.enable({ apis: ["setTimeout"] });
   try {
@@ -821,9 +820,9 @@ test("a request the server never answers is abandoned after 30 seconds", async (
   }
 });
 
-// Approved plan: disconnect() without await then connect() neither spins nor
-// touches the newer loop. Without the fix the old loop never yields, so the
-// listener throws to turn that hang into a failure.
+// disconnect() without await then connect() neither spins nor touches the newer
+// loop. A spinning loop never yields, so it would hang the run; the listener
+// throws to end it as a failure instead.
 test("connect() right after an unawaited disconnect() replaces the old connection", async () => {
   let fetches = 0;
   const teslemetry = makeTeslemetry(async () => {
