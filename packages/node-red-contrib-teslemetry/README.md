@@ -162,7 +162,7 @@ Retrieve historical data for a Tesla Energy Site.
 - **Site ID**: Select a site, or choose **From msg.siteId**.
 - **History Type**: **Energy History** (solar, battery and grid energy), **Backup History** (off-grid events) or **Telemetry (Charging)** (Wall Connector charging history), or choose **From msg.historyType**.
 - **Period**: Day, Week, Month or Year, or choose **From msg.period**. Not used for Telemetry (Charging).
-- **Start Date** / **End Date** / **Time Zone**: Leave empty to use `msg.startDate` / `msg.endDate` / `msg.timeZone`.
+- **Start Date** / **End Date** / **Time Zone**: Leave empty to use `msg.startDate` / `msg.endDate` / `msg.timeZone`. Telemetry (Charging) without a time zone uses the site's own time zone, and without dates returns the current day there.
 
 A value set in the node always wins; the matching message property is only read when the node's own value is empty or **From msg…**.
 

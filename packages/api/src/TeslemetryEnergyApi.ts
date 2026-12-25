@@ -5,6 +5,7 @@ import {
   DateInput,
   getStartOfToday,
   getEndOfToday,
+  getTodayInTimeZone,
 } from "./dateHelper.js";
 import {
   postApi1EnergySitesByIdBackup,
@@ -365,10 +366,36 @@ export class TeslemetryEnergyApi extends EventEmitter {
   }
 
   /**
+   * The site's installation time zone, from the last site info received, or
+   * read once with getSiteInfo() when none has been.
+   * @return Promise to the IANA time zone, or undefined when the site reports none or site info cannot be read
+   */
+  private async getSiteTimeZone(): Promise<string | undefined> {
+    const known =
+      this.cache.siteInfo?.response ??
+      this.root.sse.energyCache[String(this.siteId)]?.site_info;
+    if (known) return known.installation_time_zone;
+    try {
+      return (await this.getSiteInfo())?.response?.installation_time_zone;
+    } catch (error) {
+      this.root.logger.debug(
+        "Site time zone unknown, using the local time zone:",
+        error,
+      );
+      return undefined;
+    }
+  }
+
+  /**
    * Returns the charging history of a wall connector.
+   *
+   * Without a time_zone, the site's installation time zone is used, and a date left out
+   * defaults to the current day there. The first such call reads the site info when none
+   * has been received yet. When the site's time zone is not known, and whenever a
+   * time_zone is given, a date left out defaults to the current day in the local time zone.
    * @param start_date Start date for the telemetry data (string, Date, or undefined - defaults to start of today)
    * @param end_date End date for the telemetry data (string, Date, or undefined - defaults to end of today)
-   * @param time_zone IANA timezone for the data (e.g., 'America/Los_Angeles') - defaults to local timezone
+   * @param time_zone IANA timezone for the data (e.g., 'America/Los_Angeles') - defaults to the site's installation time zone, or the local time zone when that is not known
    * @return Promise to an object with response containing charging history data from wall connectors
    */
   public async getTelemetryHistory(
@@ -376,14 +403,23 @@ export class TeslemetryEnergyApi extends EventEmitter {
     end_date?: DateInput,
     time_zone?: string,
   ) {
+    const siteTimeZone =
+      time_zone === undefined ? await this.getSiteTimeZone() : undefined;
+    const siteToday = siteTimeZone
+      ? getTodayInTimeZone(siteTimeZone)
+      : undefined;
     const { data } = await getApi1EnergySitesByIdTelemetryHistory({
       query: {
         kind: "charge",
         ...processDateRange(
-          start_date ?? getStartOfToday(),
-          end_date ?? getEndOfToday(),
+          start_date ?? siteToday?.start_date ?? getStartOfToday(),
+          end_date ?? siteToday?.end_date ?? getEndOfToday(),
         ),
-        time_zone: time_zone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+        time_zone:
+          time_zone ??
+          (siteToday
+            ? siteTimeZone
+            : Intl.DateTimeFormat().resolvedOptions().timeZone),
       },
       path: { id: this.siteId },
       client: this.root.client,

@@ -1,7 +1,8 @@
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { Teslemetry } from "../src/Teslemetry.js";
 import type { Logger } from "../src/logger.js";
+import type { SseSiteInfo } from "../src/const.js";
 
 const silentLogger: Logger = {
   info: () => {},
@@ -120,6 +121,143 @@ test("getTariff extracts tariff fields from the site's site_info endpoint", asyn
     tariff_content: { code: "PGE-EV2-A" },
     tariff_content_v2: { code: "PGE-EV2-A", utility: "PG&E", currency: "USD" },
   });
+});
+
+/** Serves site_info and telemetry_history, recording what was asked. */
+function makeHistorySite(siteInfo: Record<string, unknown>) {
+  const paths: string[] = [];
+  const queries: Record<string, string>[] = [];
+  const teslemetry = makeTeslemetry(async (request) => {
+    const url = new URL(request.url);
+    const path = url.pathname.split("/").pop()!;
+    paths.push(path);
+    if (path === "telemetry_history") {
+      queries.push(Object.fromEntries(url.searchParams));
+    }
+    const response = path === "site_info" ? siteInfo : { charge_history: [] };
+    return new Response(JSON.stringify({ response }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  });
+  return { teslemetry, site: teslemetry.energySite(12345), paths, queries };
+}
+
+/** Runs the rest of the test on a host in UTC at a fixed time. */
+function useUtcHost(t: TestContext, now: string) {
+  const hostZone = process.env.TZ;
+  process.env.TZ = "UTC";
+  t.after(() => {
+    if (hostZone === undefined) delete process.env.TZ;
+    else process.env.TZ = hostZone;
+  });
+  t.mock.timers.enable({ apis: ["Date"], now: new Date(now) });
+}
+
+// The getTelemetryHistory tests hold the approved plan to use cached energy
+// values: the server's cache answers only the site's own current day and zone.
+test("getTelemetryHistory on a UTC host asks for the site's own day and zone, reading site_info once", async (t) => {
+  // 20:00 on 1 July in Los Angeles, already 2 July in UTC.
+  useUtcHost(t, "2026-07-02T03:00:00Z");
+  const { site, paths, queries } = makeHistorySite({
+    site_name: "Home",
+    installation_time_zone: "America/Los_Angeles",
+  });
+
+  await site.getTelemetryHistory();
+  await site.getTelemetryHistory();
+
+  const siteDay = {
+    kind: "charge",
+    start_date: "2026-07-01T00:00:00-07:00",
+    end_date: "2026-07-02T00:00:00-07:00",
+    time_zone: "America/Los_Angeles",
+  };
+  assert.deepEqual(queries, [siteDay, siteDay]);
+  assert.deepEqual(paths, [
+    "site_info",
+    "telemetry_history",
+    "telemetry_history",
+  ]);
+});
+
+test("getTelemetryHistory takes the zone from streamed site_info without a request", async (t) => {
+  // 07:30 on 26 December in Brisbane, still 25 December in UTC.
+  useUtcHost(t, "2026-12-25T21:30:00Z");
+  const { teslemetry, site, paths, queries } = makeHistorySite({});
+  teslemetry.sse.emit("site_info", {
+    createdAt: "2026-12-25T21:00:00.000Z",
+    site_id: "12345",
+    site_info: { installation_time_zone: "Australia/Brisbane" },
+  } as SseSiteInfo);
+
+  await site.getTelemetryHistory();
+
+  assert.deepEqual(paths, ["telemetry_history"]);
+  assert.equal(queries[0].start_date, "2026-12-26T00:00:00+10:00");
+  assert.equal(queries[0].end_date, "2026-12-27T00:00:00+10:00");
+  assert.equal(queries[0].time_zone, "Australia/Brisbane");
+});
+
+test("getTelemetryHistory gives each end of a clock-change day its own offset", async (t) => {
+  useUtcHost(t, "2026-11-01T20:00:00Z");
+  const { site, queries } = makeHistorySite({
+    installation_time_zone: "America/Los_Angeles",
+  });
+
+  await site.getTelemetryHistory();
+
+  assert.equal(queries[0].start_date, "2026-11-01T00:00:00-07:00");
+  assert.equal(queries[0].end_date, "2026-11-02T00:00:00-08:00");
+});
+
+test("getTelemetryHistory sends explicit dates and zones unchanged", async (t) => {
+  useUtcHost(t, "2026-07-02T03:00:00Z");
+  const { site, paths, queries } = makeHistorySite({
+    installation_time_zone: "America/Los_Angeles",
+  });
+  const start = "2026-06-01T00:00:00+02:00";
+  const end = "2026-06-08T00:00:00+02:00";
+
+  await site.getTelemetryHistory(start, end, "Europe/Berlin");
+  assert.deepEqual(paths, ["telemetry_history"]);
+  await site.getTelemetryHistory(undefined, undefined, "Europe/Berlin");
+  await site.getTelemetryHistory(start, end);
+
+  assert.deepEqual(queries, [
+    { kind: "charge", start_date: start, end_date: end, time_zone: "Europe/Berlin" },
+    {
+      kind: "charge",
+      start_date: "2026-07-02T00:00:00+00:00",
+      end_date: "2026-07-03T00:00:00+00:00",
+      time_zone: "Europe/Berlin",
+    },
+    {
+      kind: "charge",
+      start_date: start,
+      end_date: end,
+      time_zone: "America/Los_Angeles",
+    },
+  ]);
+});
+
+test("getTelemetryHistory uses the host's day and zone when the site's zone is not known", async (t) => {
+  useUtcHost(t, "2026-07-02T03:00:00Z");
+  const hostDay = {
+    kind: "charge",
+    start_date: "2026-07-02T00:00:00+00:00",
+    end_date: "2026-07-03T00:00:00+00:00",
+    time_zone: "UTC",
+  };
+
+  const noZone = makeHistorySite({ site_name: "Home" });
+  await noZone.site.getTelemetryHistory();
+  assert.deepEqual(noZone.queries, [hostDay]);
+
+  const failing = makeHistorySite({});
+  failing.site.getSiteInfo = () => Promise.reject(new Error("HTTP 429"));
+  await failing.site.getTelemetryHistory();
+  assert.deepEqual(failing.queries, [hostDay]);
 });
 
 test("sendCommand posts the category/command_name/params body to the site's command endpoint", async () => {

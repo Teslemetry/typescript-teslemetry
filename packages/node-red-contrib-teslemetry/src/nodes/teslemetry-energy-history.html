@@ -220,7 +220,11 @@
         <dt class="optional">
             timeZone <span class="property-type">string</span>
         </dt>
-        <dd>IANA time zone identifier (e.g., "America/Los_Angeles")</dd>
+        <dd>
+            IANA time zone identifier (e.g., "America/Los_Angeles"). Telemetry
+            (Charging) without one uses the site's own time zone, where "today"
+            is then the current day.
+        </dd>
     </dl>
 
     <h3>Outputs</h3>
