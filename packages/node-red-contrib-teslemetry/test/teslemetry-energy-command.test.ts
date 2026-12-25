@@ -246,7 +246,7 @@ test("goOffGrid and reconnectGrid send the island mode to a paired site", async 
   const site = {
     setIslandMode: async (...args: unknown[]) => {
       received.push(args);
-      return { response: {} };
+      return { response: { result: 1 } };
     },
   };
 
@@ -261,6 +261,77 @@ test("goOffGrid and reconnectGrid send the island mode to a paired site", async 
     [1, undefined],
   ]);
 });
+
+/** Run an island command whose cloud answer is `{ response: { result } }`. */
+async function runIsland(command: string, result: unknown) {
+  const { RED, registered } = createFakeRED();
+  commandNodeModule(RED);
+  const configId = `cfg-island-${nextConfigId++}`;
+  const answer = { response: { result } };
+  instances.set(configId, {
+    teslemetry: {
+      api: { getEnergySite: () => ({ setIslandMode: async () => answer }) },
+      // set_island_mode goes through the SDK's HTTP client.
+      client: { request: async () => ({ data: answer }) },
+    } as any,
+    products: Promise.resolve({
+      vehicles: {},
+      energySites: { "12345": { metadata: { paired: true } } },
+    } as any),
+  });
+  const node = createFakeNode();
+  let status: any;
+  node.status = (s?: unknown) => {
+    status = s;
+  };
+  registered["teslemetry-energy-command"].call(node, {
+    teslemetryConfig: configId,
+    siteId: "12345",
+    command: "",
+  });
+  const msg = { command, payload: { mode: 6 } } as unknown as Msg;
+  const sent: unknown[] = [];
+  const doneArgs: unknown[] = [];
+  await node.handlers.input(
+    msg,
+    (m: Msg) => sent.push(m.payload),
+    (err?: unknown) => doneArgs.push(err),
+  );
+  return { msg, sent, doneArgs, status };
+}
+
+// Source: the owner's decision that a flow must be able to catch a refusal.
+// The numbers and names are Tesla's TEGSetIslandModeResult.
+const ISLAND_REFUSALS: [number, string, string][] = [
+  [2, "REJECTED_NOT_READY_FOR_ISLANDING", "not ready"],
+  [3, "REJECTED_LOAD_DROP_EXPECTED", "load drop expected"],
+  [4, "REJECTED_LOW_ENERGY", "low energy"],
+  [5, "REJECTED_EXCESSIVE_SOLAR", "excessive solar"],
+];
+
+for (const command of ["goOffGrid", "reconnectGrid", "set_island_mode"]) {
+  for (const [code, name, reason] of ISLAND_REFUSALS) {
+    for (const result of [code, `TEG_SET_ISLAND_MODE_RESULT_${name}`, name]) {
+      test(`${command} raises a catchable error when the cloud answers ${result}`, async () => {
+        const { msg, sent, doneArgs, status } = await runIsland(command, result);
+        assert.deepEqual(doneArgs, [`Command refused: ${reason} (${name})`]);
+        assert.deepEqual(sent, []);
+        // The Catch node gets the message as it came in.
+        assert.deepEqual(msg.payload, { mode: 6 });
+        assert.equal(status.fill, "red");
+      });
+    }
+  }
+
+  for (const result of [1, "TEG_SET_ISLAND_MODE_RESULT_ACCEPTED", "ACCEPTED"]) {
+    test(`${command} sends the message on when the cloud answers ${result}`, async () => {
+      const { sent, doneArgs, status } = await runIsland(command, result);
+      assert.deepEqual(doneArgs, [undefined]);
+      assert.deepEqual(sent, [{ result }]);
+      assert.deepEqual(status, {});
+    });
+  }
+}
 
 test("dispatchBatteryPower rejects power and duration outside the api's bounds", async () => {
   const site = {

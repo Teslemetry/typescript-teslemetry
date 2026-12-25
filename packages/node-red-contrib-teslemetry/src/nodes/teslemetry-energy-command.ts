@@ -60,6 +60,29 @@ const PAIRED_COMMANDS = new Set([
   "reconnectGrid",
 ]);
 
+/** The commands that open or close the grid contactor. */
+const ISLAND_COMMANDS = new Set(["goOffGrid", "reconnectGrid", "set_island_mode"]);
+
+/** Tesla's `TEGSetIslandModeResult` values that mean the gateway refused. Kept
+ *  here because importing `tesla-fleet-api` would load it for cloud-only flows. */
+const ISLAND_REFUSALS = [
+  { code: 2, name: "REJECTED_NOT_READY_FOR_ISLANDING", reason: "not ready" },
+  { code: 3, name: "REJECTED_LOAD_DROP_EXPECTED", reason: "load drop expected" },
+  { code: 4, name: "REJECTED_LOW_ENERGY", reason: "low energy" },
+  { code: 5, name: "REJECTED_EXCESSIVE_SOLAR", reason: "excessive solar" },
+];
+
+/** Throws when the cloud answered an island command with a refusal, which it
+ *  sends as HTTP 200. The result may be the enum's number, its full name or
+ *  its name without the enum's prefix. */
+function checkIslandResult(response: unknown): void {
+  const result = (response as { result?: unknown } | null | undefined)?.result;
+  const name =
+    typeof result === "string" ? result.replace(/^TEG_SET_ISLAND_MODE_RESULT_/, "") : undefined;
+  const refusal = ISLAND_REFUSALS.find((r) => r.code === result || r.name === name);
+  if (refusal) throw new Error(`Command refused: ${refusal.reason} (${refusal.name})`);
+}
+
 export type Route = "auto" | "local" | "cloud";
 
 export const NO_GATEWAY_MESSAGE =
@@ -328,6 +351,10 @@ export default function (RED: NodeAPI) {
                 )
               : await sendCloud();
           }
+        }
+
+        if (path === "cloud" && ISLAND_COMMANDS.has(command)) {
+          checkIslandResult(result.response);
         }
 
         msg.payload = result.response;
