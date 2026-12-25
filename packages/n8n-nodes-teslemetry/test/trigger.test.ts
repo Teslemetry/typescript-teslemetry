@@ -83,6 +83,130 @@ test("TeslemetryTrigger Signal reads one field and emits its value", async () =>
   assert.deepEqual(results[1], [{ vin: VIN, topic: "signal", field: "BatteryLevel", value: 51, createdAt: "t2" }]);
 });
 
+// Source: the owner's decision that workflows start only on real changes. A
+// sleeping vehicle's state is received again about every 90 seconds.
+for (const c of [
+  {
+    params: { event: "state" },
+    body: (value: string, createdAt: string) => ({ state: leaf(value, createdAt) }),
+    values: ["asleep", "online"],
+    item: { topic: "state", state: leaf("online", "2026-12-25T00:03:00Z") },
+  },
+  {
+    params: { event: "signal", field: "DetailedChargeState" },
+    body: (value: string, createdAt: string) => ({ data: { DetailedChargeState: leaf(value, createdAt) } }),
+    values: ["DetailedChargeStateCharging", "DetailedChargeStateComplete"],
+    item: {
+      topic: "signal",
+      field: "DetailedChargeState",
+      value: "DetailedChargeStateComplete",
+      createdAt: "2026-12-25T00:03:00Z",
+    },
+  },
+  {
+    params: { event: "data" },
+    body: (value: string, createdAt: string) => ({ data: { Gear: leaf(value, createdAt) } }),
+    values: ["ShiftStateP", "ShiftStateD"],
+    item: { topic: "data", data: { Gear: leaf("ShiftStateD", "2026-12-25T00:03:00Z") } },
+  },
+]) {
+  test(`TeslemetryTrigger ${c.params.event} ignores a value received again unchanged`, async () => {
+    const [before, after] = c.values;
+    const { results } = await pollEach(
+      { resource: "vehicle", vin: VIN, ...c.params },
+      { response: c.body(before, "2026-12-25T00:00:00Z") },
+      { response: c.body(before, "2026-12-25T00:01:30Z") },
+      { response: c.body(after, "2026-12-25T00:03:00Z") },
+    );
+
+    assert.deepEqual(results, [null, null, [{ vin: VIN, ...c.item }]]);
+  });
+}
+
+// Source: the owner's decision that an update must not start every workflow.
+test("TeslemetryTrigger reads a baseline saved with createdAt without starting the workflow", async () => {
+  const staticData = {
+    subject: `vehicle:${VIN}:all:`,
+    seen: {
+      state: '{"value":"asleep","createdAt":"2026-12-25T00:00:00.000Z"}',
+      "data.BatteryLevel": '{"value":78.687,"createdAt":"2026-12-25T00:00:00.000Z","unit":"%"}',
+      "data.Locked": '{"value":true,"createdAt":"2026-12-25T00:00:00.000Z"}',
+      alerts: "null",
+    },
+  };
+  const snapshot = (soc: number, createdAt: string) => ({
+    response: {
+      state: leaf("asleep", createdAt),
+      data: { BatteryLevel: { ...leaf(soc, createdAt), unit: "%" }, Locked: leaf(true, createdAt) },
+      alerts: null,
+    },
+  });
+  const { handler } = server(snapshot(78.687, "2026-12-25T00:01:30.000Z"), snapshot(79.026, "2026-12-25T00:03:00.000Z"));
+  const { context } = fakePollContext({ resource: "vehicle", vin: VIN, event: "all" }, "trigger", staticData);
+  const node = new TeslemetryTrigger();
+
+  assert.equal(await withMockedFetch(handler, () => node.poll.call(context)), null);
+  const result = await withMockedFetch(handler, () => node.poll.call(context));
+
+  assert.deepEqual(result?.[0].map((item: { json: unknown }) => item.json), [
+    {
+      vin: VIN,
+      topic: "data",
+      data: { BatteryLevel: { value: 79.026, createdAt: "2026-12-25T00:03:00.000Z", unit: "%" } },
+    },
+  ]);
+});
+
+// Source: the owner's decision that workflows start only on real changes. Tesla
+// stamps every section of the document again on each read.
+for (const event of ["vehicle_data", "all"]) {
+  test(`TeslemetryTrigger ${event} ignores a vehicle data document whose times alone are new`, async () => {
+    const leafAt = (ms: number, level: number) =>
+      leaf(
+        {
+          state: "online",
+          charge_state: { battery_level: level, timestamp: ms },
+          drive_state: { latitude: -27.82, longitude: 153.33, gps_as_of: Math.floor(ms / 1000), timestamp: ms },
+          vehicle_state: { locked: true, timestamp: ms },
+        },
+        new Date(ms).toISOString(),
+      );
+    const start = 1798156800000;
+    const params = { resource: "vehicle", vin: VIN, event };
+    // The baseline an earlier version saved holds every time.
+    const staticData = {
+      subject: `vehicle:${VIN}:${event}:`,
+      seen: { vehicle_data: JSON.stringify(leafAt(start, 80)) },
+    };
+    const { handler } = server(
+      { response: { vehicle_data: leafAt(start + 90_000, 80) } },
+      { response: { vehicle_data: leafAt(start + 180_000, 80) } },
+      { response: { vehicle_data: leafAt(start + 270_000, 81) } },
+    );
+    const { context } = fakePollContext(params, "trigger", staticData);
+    const poll = () => withMockedFetch(handler, () => new TeslemetryTrigger().poll.call(context));
+
+    assert.equal(await poll(), null);
+    assert.equal(await poll(), null);
+    assert.deepEqual((await poll())?.[0].map((item: { json: unknown }) => item.json), [
+      { vin: VIN, topic: "vehicle_data", vehicle_data: leafAt(start + 270_000, 81) },
+    ]);
+  });
+}
+
+// Source: the review of this rule. A repeated alert is a real new event.
+test("TeslemetryTrigger alerts starts when the same alert is raised again", async () => {
+  const alerts = (startedAt: string) =>
+    leaf([{ name: "VCFRONT_a192_v12BatteryLow", startedAt, audiences: ["customer"] }], startedAt);
+  const { results } = await pollEach(
+    { resource: "vehicle", vin: VIN, event: "alerts" },
+    { response: { alerts: alerts("2026-12-24T00:00:00Z") } },
+    { response: { alerts: alerts("2026-12-25T00:00:00Z") } },
+  );
+
+  assert.deepEqual(results[1], [{ vin: VIN, topic: "alerts", alerts: alerts("2026-12-25T00:00:00Z") }]);
+});
+
 test("TeslemetryTrigger Signal requires a VIN and a field", async () => {
   const node = new TeslemetryTrigger();
   await assert.rejects(

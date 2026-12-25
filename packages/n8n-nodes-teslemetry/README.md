@@ -94,7 +94,7 @@ Interact with Tesla Energy sites (Solar/Powerwall). Operations are grouped by re
 - **Dispatch Battery Power**: Charge or discharge the Powerwall at a set power (W, positive discharges, negative charges) for a set duration (1 to 86400 seconds). The battery returns to normal by itself when the duration ends, and a new dispatch replaces the previous one.
 - **Resume Battery Operation**: End a dispatch early.
 - **Set Island Mode**: Go off-grid or reconnect to the grid. Going off-grid runs the whole home from the battery until you reconnect. The gateway can refuse, for example when the battery is low. Check `island_status` from Get Live Status afterwards.
-- **Set Gateway Power Limits**: Set the grid export limit (kW, -1000 to 0), the grid import limit (kW, 0 to 1000) and whether solar may be curtailed to hold the export limit. Settings you do not add stay as they are.
+- **Set Gateway Power Limits**: Set the grid export limit (kW, -1000 to 0), the grid import limit (kW, 0 to 1000) and whether solar may be curtailed to hold the export limit. Settings you do not add stay as they are. The node fails when the gateway does not apply all of them; run **Get Config File** to check the limits before trying again.
 - **Set Time-of-Use Tariff**: Replace the site's tariff, in the `tariff_content_v2` format Get Tariff returns.
 - **Schedule, Cancel and Get Backup Events**: Put the Powerwall in backup mode for a set time.
 - **Gateway**: Read system information, networking, cellular, configuration, the device certificate, authorized clients and the signed commands public key; scan for Wi-Fi; check the internet connection and firmware updates.
@@ -103,6 +103,8 @@ Teslemetry signs the dispatch, island mode, backup event and power limit operati
 
 ### Teslemetry Trigger
 A polling trigger: it checks Teslemetry on the node's **Poll Times** schedule (every minute by default) and starts the workflow once for each value that changed since the previous check. The first check after you activate the workflow only records the current values. A manual test run returns the current values.
+
+A vehicle value counts as changed only when the value itself differs. Teslemetry receives many values again without a change, which updates `createdAt`, and the `timestamp` and `gps_as_of` times inside Vehicle Data, but does not start the workflow. A new time inside an alert or error does start it. The item still carries the `createdAt` of the value it reports.
 
 **Vehicle events** read the vehicle's cached telemetry (`GET /api/1/vehicles/{vin}/telemetry`). This read never wakes the vehicle, never calls Tesla, and costs no credits, so a short poll interval is free. The vehicle must stream the fields you watch (add them in the Teslemetry console).
 - **Any Change**: Any change to the topics below
