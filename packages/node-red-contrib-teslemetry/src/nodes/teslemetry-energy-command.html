@@ -102,13 +102,9 @@
                                 data.forEach(function ([id, name, isPaired]) {
                                     paired[id] = isPaired;
                                     siteSelect.append(
-                                        '<option value="' +
-                                            id +
-                                            '">' +
-                                            name +
-                                            " (" +
-                                            id +
-                                            ")</option>",
+                                        $("<option>")
+                                            .val(id)
+                                            .text(name + " (" + id + ")"),
                                     );
                                 });
                             }

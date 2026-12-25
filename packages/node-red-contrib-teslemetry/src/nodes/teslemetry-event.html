@@ -37,13 +37,9 @@
                             if (data && data.length > 0) {
                                 data.forEach(function ([id,name]) {
                                     vinSelect.append(
-                                        '<option value="' +
-                                            id +
-                                            '">' +
-                                            name +
-                                            " (" +
-                                            id +
-                                            ")</option>",
+                                        $("<option>")
+                                            .val(id)
+                                            .text(name + " (" + id + ")"),
                                     );
                                 });
                             }
