@@ -738,7 +738,8 @@ async function settle(): Promise<void> {
 }
 
 // With no bytes for 30 seconds, keep-alives included, the stream reconnects
-// through the normal backoff and keeps its cursors. The server opens with `retry: 1000` and writes a blank line every 10 seconds.
+// through the normal backoff and keeps its cursors. The server opens with
+// `retry: 1000` and writes a blank line every 10 seconds.
 test("a connection silent for 30 seconds reconnects from its last cursor; keep-alives hold it", async () => {
   mock.timers.enable({ apis: ["setTimeout"] });
   try {
