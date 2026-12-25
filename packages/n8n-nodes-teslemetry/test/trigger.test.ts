@@ -157,6 +157,56 @@ test("TeslemetryTrigger reads a baseline saved with createdAt without starting t
   ]);
 });
 
+// Source: the owner's decision that workflows start only on real changes. Tesla
+// stamps every section of the document again on each read.
+for (const event of ["vehicle_data", "all"]) {
+  test(`TeslemetryTrigger ${event} ignores a vehicle data document whose times alone are new`, async () => {
+    const leafAt = (ms: number, level: number) =>
+      leaf(
+        {
+          state: "online",
+          charge_state: { battery_level: level, timestamp: ms },
+          drive_state: { latitude: -27.82, longitude: 153.33, gps_as_of: Math.floor(ms / 1000), timestamp: ms },
+          vehicle_state: { locked: true, timestamp: ms },
+        },
+        new Date(ms).toISOString(),
+      );
+    const start = 1798156800000;
+    const params = { resource: "vehicle", vin: VIN, event };
+    // The baseline an earlier version saved holds every time.
+    const staticData = {
+      subject: `vehicle:${VIN}:${event}:`,
+      seen: { vehicle_data: JSON.stringify(leafAt(start, 80)) },
+    };
+    const { handler } = server(
+      { response: { vehicle_data: leafAt(start + 90_000, 80) } },
+      { response: { vehicle_data: leafAt(start + 180_000, 80) } },
+      { response: { vehicle_data: leafAt(start + 270_000, 81) } },
+    );
+    const { context } = fakePollContext(params, "trigger", staticData);
+    const poll = () => withMockedFetch(handler, () => new TeslemetryTrigger().poll.call(context));
+
+    assert.equal(await poll(), null);
+    assert.equal(await poll(), null);
+    assert.deepEqual((await poll())?.[0].map((item: { json: unknown }) => item.json), [
+      { vin: VIN, topic: "vehicle_data", vehicle_data: leafAt(start + 270_000, 81) },
+    ]);
+  });
+}
+
+// Source: the review of this rule. A repeated alert is a real new event.
+test("TeslemetryTrigger alerts starts when the same alert is raised again", async () => {
+  const alerts = (startedAt: string) =>
+    leaf([{ name: "VCFRONT_a192_v12BatteryLow", startedAt, audiences: ["customer"] }], startedAt);
+  const { results } = await pollEach(
+    { resource: "vehicle", vin: VIN, event: "alerts" },
+    { response: { alerts: alerts("2026-12-24T00:00:00Z") } },
+    { response: { alerts: alerts("2026-12-25T00:00:00Z") } },
+  );
+
+  assert.deepEqual(results[1], [{ vin: VIN, topic: "alerts", alerts: alerts("2026-12-25T00:00:00Z") }]);
+});
+
 test("TeslemetryTrigger Signal requires a VIN and a field", async () => {
   const node = new TeslemetryTrigger();
   await assert.rejects(

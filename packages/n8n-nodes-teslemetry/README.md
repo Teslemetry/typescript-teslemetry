@@ -104,7 +104,7 @@ Teslemetry signs the dispatch, island mode, backup event and power limit operati
 ### Teslemetry Trigger
 A polling trigger: it checks Teslemetry on the node's **Poll Times** schedule (every minute by default) and starts the workflow once for each value that changed since the previous check. The first check after you activate the workflow only records the current values. A manual test run returns the current values.
 
-A vehicle value counts as changed only when the value itself differs. Teslemetry receives many values again without a change, which updates `createdAt` but does not start the workflow. The item still carries the `createdAt` of the value it reports.
+A vehicle value counts as changed only when the value itself differs. Teslemetry receives many values again without a change, which updates `createdAt`, and the `timestamp` and `gps_as_of` times inside Vehicle Data, but does not start the workflow. A new time inside an alert or error does start it. The item still carries the `createdAt` of the value it reports.
 
 **Vehicle events** read the vehicle's cached telemetry (`GET /api/1/vehicles/{vin}/telemetry`). This read never wakes the vehicle, never calls Tesla, and costs no credits, so a short poll interval is free. The vehicle must stream the fields you watch (add them in the Teslemetry console).
 - **Any Change**: Any change to the topics below

@@ -20,13 +20,27 @@ const VEHICLE_TOPICS = ['data', 'state', 'connectivity', 'alerts', 'errors', 've
 /** One value the trigger watches, under the key its last-seen copy is stored by. */
 type Reading = { key: string; topic: string; name?: string; value: unknown };
 
+const isObject = (value: unknown): value is IDataObject =>
+	typeof value === 'object' && value !== null && !Array.isArray(value);
+
 /**
  * The text two readings are compared by. The API stamps `createdAt` each time
  * it receives a value, even when the value is the same, so it is left out.
+ * Tesla also stamps each section of `vehicle_data` on every read. Times inside
+ * other topics stay: a new one in `alerts` or `errors` marks a new event.
  */
-function comparable(value: unknown): string {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return JSON.stringify(value);
-	return JSON.stringify({ ...value, createdAt: undefined });
+function comparable(topic: string, reading: unknown): string {
+	if (!isObject(reading)) return JSON.stringify(reading);
+	let { value } = reading;
+	if (topic === 'vehicle_data' && isObject(value)) {
+		value = Object.fromEntries(
+			Object.entries(value).map(([name, section]) => [
+				name,
+				isObject(section) ? { ...section, timestamp: undefined, gps_as_of: undefined } : section,
+			]),
+		);
+	}
+	return JSON.stringify({ ...reading, value, createdAt: undefined });
 }
 
 /** Splits a cached telemetry snapshot into the readings for the chosen event. */
@@ -299,11 +313,11 @@ export class TeslemetryTrigger implements INodeType {
 		const seen: Record<string, string> = firstCheck ? {} : { ...staticData.seen };
 		const changed: Reading[] = [];
 		for (const reading of readings) {
-			const current = comparable(reading.value);
+			const current = comparable(reading.topic, reading.value);
 			const last = seen[reading.key];
-			// A baseline saved by an earlier version still holds `createdAt`, so it is
+			// A baseline saved by an earlier version still holds these times, so it is
 			// put in the same form: otherwise every value would look changed once.
-			if (last === undefined || comparable(jsonParse(last)) !== current) changed.push(reading);
+			if (last === undefined || comparable(reading.topic, jsonParse(last)) !== current) changed.push(reading);
 			seen[reading.key] = current;
 		}
 		staticData.subject = subject;
