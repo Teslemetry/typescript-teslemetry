@@ -1,5 +1,11 @@
 # @teslemetry/pro
 
+## 0.3.1
+
+### Patch Changes
+
+- a618f17: The stream now reconnects by itself when nothing arrives for 30 seconds, for example after a router restart. Before, a connection that went silent without closing could look connected for five minutes while no updates came. Calling `disconnect()` and then `connect()` without waiting no longer hangs the process.
+
 ## 0.3.0
 
 ### Minor Changes
