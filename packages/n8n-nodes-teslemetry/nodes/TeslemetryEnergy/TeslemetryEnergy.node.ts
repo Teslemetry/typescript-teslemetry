@@ -3,6 +3,7 @@ import {
 	IExecuteFunctions,
 	IHttpRequestMethods,
 	ILoadOptionsFunctions,
+	INode,
 	INodeExecutionData,
 	INodePropertyOptions,
 	INodeType,
@@ -41,6 +42,19 @@ const PAIRED_OPERATIONS = [
 	'setConfigJson',
 	'setIslandMode',
 ];
+
+/**
+ * The error for power limits the gateway did not store, which the API answers
+ * with HTTP 200 and `applied: false` beside the values the gateway holds.
+ */
+function limitsNotApplied(node: INode, result: IDataObject, itemIndex: number): NodeOperationError | undefined {
+	const response = result.response as IDataObject | undefined;
+	if (response?.applied !== false) return undefined;
+	return new NodeOperationError(node, 'The gateway did not apply all of the power limits', {
+		description: `Run Get Config File to check the limits before trying again. The gateway answered: ${JSON.stringify(response)}`,
+		itemIndex,
+	});
+}
 
 type SiteInfo = { response?: { tariff_id?: unknown; tariff_content?: unknown; tariff_content_v2?: unknown } };
 
@@ -654,6 +668,10 @@ export class TeslemetryEnergy implements INodeType {
 						(name) => this.getNodeParameter(name, itemIndex) as IDataObject[string],
 					);
 					result = await teslemetryRequest(this, method, `${base}${path}`, { body, itemIndex });
+					if (operation === 'setConfigJson') {
+						const failure = limitsNotApplied(this.getNode(), result, itemIndex);
+						if (failure) throw failure;
+					}
 				}
 				returnData.push({ json: result, pairedItem: { item: itemIndex } });
 			} catch (error: unknown) {

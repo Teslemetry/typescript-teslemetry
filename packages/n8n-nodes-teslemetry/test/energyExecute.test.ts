@@ -248,6 +248,24 @@ test("TeslemetryEnergy.execute returns an error item per failed item when Contin
   assert.deepEqual(result[0][1].json, { response: {} });
 });
 
+// Source: the owner's decision that an unapplied power limit must not look like success.
+test("TeslemetryEnergy.execute setConfigJson fails when the gateway did not apply the limits", async () => {
+  const held = { min_site_meter_power_ac: -10, max_site_meter_power_ac: 14, on_grid_solar_curtailment_enabled: true };
+  const items = [{ operation: "setConfigJson", siteId: SITE_ID, power_limits: { min_site_meter_power_ac: -5 } }];
+  const run = (applied: boolean, continueOnFail = false) =>
+    withMockedFetch(captureRequest({ response: { ...held, applied } }).handler, () =>
+      new TeslemetryEnergy().execute.call(fakeExecuteContext(items, continueOnFail)),
+    );
+
+  await assert.rejects(run(false), (error: Error & { description?: string }) => {
+    assert.equal(error.message, "The gateway did not apply all of the power limits");
+    assert.match(error.description ?? "", /"min_site_meter_power_ac":-10/);
+    return true;
+  });
+  assert.deepEqual((await run(false, true))[0][0].json, { error: "The gateway did not apply all of the power limits" });
+  assert.deepEqual((await run(true))[0][0].json, { response: { ...held, applied: true } });
+});
+
 test("TeslemetryEnergy.execute throws for an unknown operation", async () => {
   const node = new TeslemetryEnergy();
   const context = fakeExecuteContext([{ operation: "notARealOperation", siteId: SITE_ID }]);

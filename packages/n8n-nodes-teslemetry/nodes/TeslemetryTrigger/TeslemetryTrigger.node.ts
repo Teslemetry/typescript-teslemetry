@@ -6,6 +6,7 @@ import {
 	INodeType,
 	INodeTypeDescription,
 	IPollFunctions,
+	jsonParse,
 	NodeConnectionTypes,
 	NodeOperationError,
 } from 'n8n-workflow';
@@ -18,6 +19,15 @@ const VEHICLE_TOPICS = ['data', 'state', 'connectivity', 'alerts', 'errors', 've
 
 /** One value the trigger watches, under the key its last-seen copy is stored by. */
 type Reading = { key: string; topic: string; name?: string; value: unknown };
+
+/**
+ * The text two readings are compared by. The API stamps `createdAt` each time
+ * it receives a value, even when the value is the same, so it is left out.
+ */
+function comparable(value: unknown): string {
+	if (!value || typeof value !== 'object' || Array.isArray(value)) return JSON.stringify(value);
+	return JSON.stringify({ ...value, createdAt: undefined });
+}
 
 /** Splits a cached telemetry snapshot into the readings for the chosen event. */
 function vehicleReadings(snapshot: IDataObject, event: string, field: string): Reading[] {
@@ -289,11 +299,12 @@ export class TeslemetryTrigger implements INodeType {
 		const seen: Record<string, string> = firstCheck ? {} : { ...staticData.seen };
 		const changed: Reading[] = [];
 		for (const reading of readings) {
-			const serialized = JSON.stringify(reading.value);
-			if (seen[reading.key] !== serialized) {
-				seen[reading.key] = serialized;
-				changed.push(reading);
-			}
+			const current = comparable(reading.value);
+			const last = seen[reading.key];
+			// A baseline saved by an earlier version still holds `createdAt`, so it is
+			// put in the same form: otherwise every value would look changed once.
+			if (last === undefined || comparable(jsonParse(last)) !== current) changed.push(reading);
+			seen[reading.key] = current;
 		}
 		staticData.subject = subject;
 		staticData.seen = seen;
