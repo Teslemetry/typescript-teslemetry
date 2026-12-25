@@ -2,19 +2,33 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Characteristic, Service } from "hap-nodejs";
 import { DoorService } from "../src/vehicle-services/door.js";
-import { createFakeAccessory, createFakePlatform } from "./fakePlatform.js";
+import { createFakeAccessory, createFakePlatform, restoreAccessory } from "./fakePlatform.js";
 import { createFakeVehicle } from "./fakeVehicle.js";
 
-function setup(canActuateTrunks = true) {
+const ALL_DOORS = [
+	"door-driver-front",
+	"door-PassengerFront",
+	"door-DriverRear",
+	"door-PassengerRear",
+	"door-TrunkFront",
+	"door-TrunkRear",
+];
+
+function setup(canActuateTrunks = true, accessory = createFakeAccessory("Test Vehicle")) {
 	const { platform, logs } = createFakePlatform();
-	const accessory = createFakeAccessory("Test Vehicle");
 	const { vehicle, sse } = createFakeVehicle({
 		metadata: { config: { can_actuate_trunks: canActuateTrunks } } as never,
 	});
 	const doorService = new DoorService(platform as never, accessory, vehicle);
 
 	const doorState = (subtype: string) => accessory.getServiceById(Service.ContactSensor, subtype)!;
-	return { accessory, logs, sse, doorState, doorService };
+	const faulted = () =>
+		ALL_DOORS.filter(
+			(subtype) =>
+				doorState(subtype).getCharacteristic(Characteristic.StatusFault).value ===
+				Characteristic.StatusFault.GENERAL_FAULT,
+		);
+	return { accessory, logs, sse, doorState, doorService, faulted };
 }
 
 test("creates a contact sensor for each of the six doors/trunks when the vehicle can actuate trunks", () => {
@@ -81,4 +95,64 @@ test("a fresh DoorState reading clears a fault left by a prior terminal stream f
 		doorState("door-PassengerFront").getCharacteristic(Characteristic.StatusFault).value,
 		Characteristic.StatusFault.GENERAL_FAULT,
 	);
+});
+
+// Intent of the tests below: HomeKit never shows a door state the vehicle has not reported.
+
+test("every door of a new accessory shows a fault until the vehicle reports it", () => {
+	const { faulted, sse } = setup();
+	assert.deepEqual(faulted(), ALL_DOORS);
+
+	sse.emitSignal("DoorState", {
+		DriverFront: false,
+		DriverRear: false,
+		PassengerFront: false,
+		PassengerRear: false,
+		TrunkFront: false,
+		TrunkRear: false,
+	});
+	assert.deepEqual(faulted(), []);
+});
+
+test("a partial door report clears the fault only for the doors it names", () => {
+	const { faulted, sse } = setup();
+	sse.emitSignal("DoorState", { PassengerFront: true, TrunkRear: false });
+	assert.deepEqual(faulted(), [
+		"door-driver-front",
+		"door-DriverRear",
+		"door-PassengerRear",
+		"door-TrunkFront",
+	]);
+});
+
+test("a restored accessory keeps each door's last state but shows a fault until this run's first report", () => {
+	const before = setup();
+	before.sse.emitSignal("DoorState", {
+		DriverFront: false,
+		DriverRear: false,
+		PassengerFront: true,
+		PassengerRear: false,
+		TrunkFront: false,
+		TrunkRear: false,
+	});
+
+	const { doorState, faulted, sse } = setup(true, restoreAccessory(before.accessory));
+	assert.deepEqual(faulted(), ALL_DOORS);
+	assert.equal(
+		doorState("door-PassengerFront").getCharacteristic(Characteristic.ContactSensorState).value,
+		Characteristic.ContactSensorState.CONTACT_NOT_DETECTED,
+	);
+
+	sse.emitSignal("DoorState", { PassengerFront: false });
+	assert.equal(faulted().includes("door-PassengerFront"), false);
+	assert.equal(
+		doorState("door-PassengerFront").getCharacteristic(Characteristic.ContactSensorState).value,
+		Characteristic.ContactSensorState.CONTACT_DETECTED,
+	);
+});
+
+test("a door report logs no error (regression: each one logged a TypeError)", () => {
+	const { logs, sse } = setup();
+	sse.emitSignal("DoorState", { DriverFront: true });
+	assert.deepEqual(logs.filter((entry) => entry.level === "error"), []);
 });

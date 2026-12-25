@@ -117,8 +117,8 @@ Each Tesla vehicle appears as multiple accessories in HomeKit, backed by real-ti
 - **Charge Switch** - Start/stop charging
 - **Charge Limit** - Set charge limit percentage
 - **Defrost** - Activate max defrost
-- **Door Sensors** - Individual door status
-- **Sentry Mode** - Enable/disable sentry mode
+- **Door Sensors** - Individual door status; each shows a fault after Homebridge starts, until the vehicle reports that door
+- **Sentry Mode** - Enable/disable sentry mode; keeps its last known state while the vehicle reports the mode as unknown, and shows off before the first report
 - **Wake** - Wake the vehicle on demand
 
 Each energy site appears as its own set of accessories:

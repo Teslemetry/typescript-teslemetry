@@ -26,14 +26,16 @@ export class SentryService extends BaseService {
       "sentry", // subType
     );
 
-    // Subscribe to sentry mode updates
-    this.subscribeSignal(
-      "SentryMode",
-      this.platform.Characteristic.On,
-      (mode: string) => {
-        // Sentry is on if mode is not "Off"
-        return mode !== "SentryModeStateOff";
-      },
+    // A HomeKit Switch has no StatusFault, so an unknown mode can only leave
+    // the switch as it was; before any reading that is HomeKit's default, off.
+    this.cleanupFunctions.push(
+      this.vehicle.sse.onSignal("SentryMode", (mode) => {
+        if (mode === null || mode === "SentryModeStateUnknown") return;
+        this.service.updateCharacteristic(
+          this.platform.Characteristic.On,
+          mode !== "SentryModeStateOff",
+        );
+      }),
     );
 
     // Handle sentry mode on/off commands

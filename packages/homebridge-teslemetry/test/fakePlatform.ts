@@ -18,6 +18,12 @@ export function createFakeAccessory(displayName = "Test Vehicle"): PlatformAcces
 	return accessory as unknown as PlatformAccessory;
 }
 
+/** The accessory as Homebridge hands it back after a restart: written to its cache as JSON and read again. */
+export function restoreAccessory(accessory: PlatformAccessory): PlatformAccessory {
+	const saved = Accessory.serialize(accessory as unknown as Accessory);
+	return Accessory.deserialize(JSON.parse(JSON.stringify(saved))) as unknown as PlatformAccessory;
+}
+
 export function createFakePlatform(
 	config: Record<string, unknown> = {},
 	options: { streamFault?: boolean; unavailable?: boolean } = {},
