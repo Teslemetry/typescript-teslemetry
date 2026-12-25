@@ -93,7 +93,7 @@ Interact with Tesla Energy sites (Solar/Powerwall). Operations are grouped by re
 - **Off-Grid Reserve**: Set vehicle charging reserve for off-grid operation.
 - **Dispatch Battery Power**: Charge or discharge the Powerwall at a set power (W, positive discharges, negative charges) for a set duration (1 to 86400 seconds). The battery returns to normal by itself when the duration ends, and a new dispatch replaces the previous one.
 - **Resume Battery Operation**: End a dispatch early.
-- **Set Island Mode**: Go off-grid or reconnect to the grid. Going off-grid runs the whole home from the battery until you reconnect. The gateway can refuse, for example when the battery is low. Check `island_status` from Get Live Status afterwards.
+- **Set Island Mode**: Go off-grid or reconnect to the grid. Going off-grid runs the whole home from the battery until you reconnect. The node fails with the reason when the gateway refuses, for example because the battery is low. Check `island_status` from Get Live Status afterwards.
 - **Set Gateway Power Limits**: Set the grid export limit (kW, -1000 to 0), the grid import limit (kW, 0 to 1000) and whether solar may be curtailed to hold the export limit. Settings you do not add stay as they are. The node fails when the gateway does not apply all of them; run **Get Config File** to check the limits before trying again.
 - **Set Time-of-Use Tariff**: Replace the site's tariff, in the `tariff_content_v2` format Get Tariff returns.
 - **Schedule, Cancel and Get Backup Events**: Put the Powerwall in backup mode for a set time.
@@ -115,7 +115,7 @@ A vehicle value counts as changed only when the value itself differs. Teslemetry
 - **Alerts**, **Errors**, **Vehicle Data**: The topic's cached value changed
 
 **Energy site events** read the site's `live_status` or `site_info`. Teslemetry serves both from its own cache, which it refreshes about every 30 seconds (live status) and every 5 minutes (site info), so polling faster than that returns the same values. Credits are charged only when Teslemetry fetches fresh data from Tesla, not for cache reads.
-- **Live Status**: Power flows, battery level and grid status
+- **Live Status**: Power flows, battery level and grid status. Any difference starts the workflow, even 1 W, except a new `timestamp` alone
 - **Site Info**: Settings such as backup reserve and operation mode
 - **Tariff Content**: The site tariff changed, or was removed (`tariff_content_v2: null`)
 
