@@ -70,6 +70,15 @@
 
     function fieldTypes(field) {
         if (field.sensitive) return [SECRET_TYPE].concat(CONTEXT_TYPES);
+        if (field.anyOf) {
+            // typedInput switches a saved value of an unlisted type to the
+            // first type here. "num" and "json" stay listed because these
+            // fields were saved as such while the API gave them one type, or
+            // the catalog gave none.
+            const values = field.anyOf.flatMap((option) => option.enum || []);
+            const list = values.length ? [{ value: "enum", label: "value", options: values }] : [];
+            return list.concat("str", "num", "json", CONTEXT_TYPES);
+        }
         if (field.enum) {
             return [{ value: "enum", label: "value", options: field.enum }].concat(CONTEXT_TYPES);
         }

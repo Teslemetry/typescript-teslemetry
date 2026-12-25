@@ -68,6 +68,12 @@ export function validateParameters(msg: any, rules: ValidationRules): void {
           `Parameter '${paramName}' must be at most ${rule.max}, got ${rule.sensitive ? REDACTED : numValue}`,
         );
       }
+
+      if (rule.allowedValues && !rule.allowedValues.includes(String(numValue))) {
+        errors.push(
+          `Parameter '${paramName}' must be one of: ${rule.allowedValues.join(", ")}, got '${displayValue}'`,
+        );
+      }
     } else if (rule.type === "string") {
       if (typeof value !== "string") {
         errors.push(

@@ -1,7 +1,16 @@
-import type { CommandSpec, Teslemetry } from "@teslemetry/api";
+import type { CommandField, CommandFieldOption, CommandSpec, Teslemetry } from "@teslemetry/api";
 import type { Node, NodeAPI, NodeCredentials } from "node-red";
 import type { Msg } from "./types";
 import { validateParameters, ValidationRules } from "./validation";
+
+/** The limits `value` is checked against. In a number-or-string field, text that reads as a number counts as one. */
+function optionFor(field: CommandField, value: unknown): CommandField | CommandFieldOption {
+  if (!field.anyOf) return field;
+  const numeric =
+    typeof value === "number" ||
+    (typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value)));
+  return field.anyOf.find(({ type }) => type === (numeric ? "number" : "string")) ?? field;
+}
 
 /** Validates `args` against a catalog command's fields and returns the request body:
  *  only the command's own fields, with numbers and strings coerced to the field's type. */
@@ -14,19 +23,20 @@ export function catalogBody(spec: CommandSpec, args: unknown): Record<string, un
   const rules: ValidationRules = {};
   for (const field of spec.fields) {
     const value = raw[field.name];
+    const option = optionFor(field, value);
     if (value !== undefined && value !== null && value !== "") {
-      if (field.type === "number" && typeof value === "string") input[field.name] = Number(value);
-      else if (field.type === "string" && typeof value === "number") input[field.name] = String(value);
+      if (option.type === "number" && typeof value === "string") input[field.name] = Number(value);
+      else if (option.type === "string" && typeof value === "number") input[field.name] = String(value);
       else input[field.name] = value;
     }
     rules[field.name] = {
       required: field.required,
-      type: field.type,
-      min: field.min,
-      max: field.max,
-      integer: field.integer,
+      type: option.type,
+      min: option.min,
+      max: option.max,
+      integer: option.integer,
       isArray: field.isArray,
-      allowedValues: field.enum,
+      allowedValues: option.enum,
       sensitive: field.sensitive,
     };
   }
