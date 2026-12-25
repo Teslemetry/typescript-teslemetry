@@ -104,7 +104,7 @@ teslemetry.sse.on("disconnect", () => console.log("Stream Disconnected"));
 await teslemetry.sse.connect();
 
 // Stop streaming
-teslemetry.sse.disconnect();
+await teslemetry.sse.disconnect();
 ```
 
 ##### Stream errors and reconnecting
@@ -115,6 +115,10 @@ doubling up to 60), re-resolving your access token callback on every attempt.
 request is sent. Each failed attempt, and each connection the server ends,
 emits a `stream_error` event with the error, the HTTP status (when one was
 received), and the number of consecutive failures.
+
+The server sends a keep-alive every 10 seconds. A connection that delivers
+nothing at all for 30 seconds is treated as lost, even when the network never
+reports it closed, and reconnects the same way.
 
 A reconnect resumes where the last connection stopped: the stream keeps the
 last `cursor` received for each region and sends them back as `na_cursor` and
