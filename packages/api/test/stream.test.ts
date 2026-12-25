@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { mock, test } from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { Teslemetry } from "../src/Teslemetry.js";
@@ -36,6 +36,9 @@ function sseResponse(events: object[]): Response {
     headers: { "Content-Type": "text/event-stream" },
   });
 }
+
+/** The approved silence timeout: three of the server's 10 second keep-alives. */
+const SILENCE_MS = 30_000;
 
 async function waitFor(
   condition: () => boolean,
@@ -424,12 +427,12 @@ test("the reconnect backoff is capped at 60 seconds", async () => {
   teslemetry.sse.on("stream_error", (event) => streamErrors.push(event));
 
   // Record each backoff wait and let it elapse at once, so the whole ramp
-  // runs in milliseconds; shorter timers (this file's own polling) pass
-  // through untouched.
+  // runs in milliseconds; shorter timers (this file's own polling) and the
+  // silence timeout pass through untouched.
   const realSetTimeout = globalThis.setTimeout;
   const waits: number[] = [];
   globalThis.setTimeout = ((fn: () => void, ms?: number) => {
-    if (ms !== undefined && ms >= 1000) {
+    if (ms !== undefined && ms >= 1000 && ms !== SILENCE_MS) {
       waits.push(ms);
       return realSetTimeout(fn, 0);
     }
@@ -507,11 +510,15 @@ test("cache.cloud alone decides the cache query, and a vin goes in the path", as
   assert.equal(url.searchParams.get("topics"), "state");
 });
 
-/** Runs `body` with every backoff wait (>= 1s) elapsing at once. */
+/** Runs `body` with every backoff wait (>= 1s) elapsing at once; the silence
+ *  timeout keeps its real length. */
 async function withInstantBackoff(body: () => Promise<void>): Promise<void> {
   const realSetTimeout = globalThis.setTimeout;
   globalThis.setTimeout = ((fn: () => void, ms?: number) =>
-    realSetTimeout(fn, ms !== undefined && ms >= 1000 ? 0 : ms)) as typeof setTimeout;
+    realSetTimeout(
+      fn,
+      ms !== undefined && ms >= 1000 && ms !== SILENCE_MS ? 0 : ms,
+    )) as typeof setTimeout;
   try {
     await body();
   } finally {
@@ -723,4 +730,125 @@ test("connect() after close() starts again with no position", async () => {
   await teslemetry.sse.close();
 
   assert.deepEqual(cursorParams(urls[1]), { na_cursor: "0", eu_cursor: "0" });
+});
+
+/** Lets every pending promise and stream callback run while timers are mocked. */
+async function settle(): Promise<void> {
+  for (let i = 0; i < 20; i++) await new Promise((resolve) => setImmediate(resolve));
+}
+
+// Approved plan for the silent stream: with no bytes for about 30 seconds,
+// reconnect through the normal backoff and keep the cursors. The server opens
+// with `retry: 1000` and writes a blank line every 10 seconds.
+test("a connection silent for 30 seconds reconnects from its last cursor; keep-alives hold it", async () => {
+  mock.timers.enable({ apis: ["setTimeout"] });
+  try {
+    const urls: URL[] = [];
+    let server!: ReadableStreamDefaultController<Uint8Array>;
+    const send = (text: string) => server.enqueue(new TextEncoder().encode(text));
+    const teslemetry = makeTeslemetry(async (request) => {
+      urls.push(new URL(request.url));
+      return new Response(
+        new ReadableStream<Uint8Array>({ start: (controller) => void (server = controller) }),
+        { status: 200, headers: { "Content-Type": "text/event-stream" } },
+      );
+    });
+    const events: string[] = [];
+    teslemetry.sse.on("connect", () => events.push("connect"));
+    teslemetry.sse.on("disconnect", () => events.push("disconnect"));
+    teslemetry.sse.on("stream_error", ({ retries }) => events.push(`stream_error ${retries}`));
+
+    await teslemetry.sse.connect();
+    await settle();
+    send("retry: 1000\n\n");
+    const event = { createdAt, vin: VIN, data: { Soc: 81 }, cursor: 120, region: "na" };
+    send(`data: ${JSON.stringify(event)}\n\n`);
+    await settle();
+    for (let keepAlive = 0; keepAlive < 6; keepAlive++) {
+      mock.timers.tick(10_000);
+      send("\n\n");
+      await settle();
+    }
+    mock.timers.tick(SILENCE_MS - 1);
+    await settle();
+    assert.deepEqual(events, ["connect"]);
+
+    mock.timers.tick(1);
+    await settle();
+    assert.deepEqual(events, ["connect", "disconnect", "stream_error 1"]);
+    assert.equal(teslemetry.sse.connected, false);
+
+    mock.timers.tick(1999);
+    await settle();
+    assert.equal(urls.length, 1);
+    mock.timers.tick(1);
+    await settle();
+    assert.equal(urls.length, 2);
+    assert.deepEqual(cursorParams(urls[1]), { na_cursor: "120", eu_cursor: "0" });
+
+    await teslemetry.sse.close();
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+// The same plan: the network can also drop between the request and its answer.
+test("a request the server never answers is abandoned after 30 seconds", async () => {
+  mock.timers.enable({ apis: ["setTimeout"] });
+  try {
+    let fetches = 0;
+    const teslemetry = makeTeslemetry((request) => {
+      fetches++;
+      return new Promise((_, reject) => {
+        request.signal.addEventListener("abort", () => reject(request.signal.reason));
+      });
+    });
+    let streamErrors = 0;
+    teslemetry.sse.on("stream_error", () => streamErrors++);
+
+    await teslemetry.sse.connect();
+    await settle();
+    mock.timers.tick(SILENCE_MS);
+    await settle();
+    assert.equal(streamErrors, 1);
+    mock.timers.tick(2000);
+    await settle();
+    assert.equal(fetches, 2);
+
+    await teslemetry.sse.close();
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+// Approved plan: disconnect() without await then connect() neither spins nor
+// touches the newer loop. Without the fix the old loop never yields, so the
+// listener throws to turn that hang into a failure.
+test("connect() right after an unawaited disconnect() replaces the old connection", async () => {
+  let fetches = 0;
+  const teslemetry = makeTeslemetry(async () => {
+    fetches++;
+    return openSseResponse({ createdAt, vin: VIN, state: "online" });
+  });
+  const events: string[] = [];
+  teslemetry.sse.on("connect", () => events.push("connect"));
+  teslemetry.sse.on("disconnect", () => {
+    events.push("disconnect");
+    if (events.length > 100) throw new Error("the old connect loop is spinning");
+  });
+
+  await teslemetry.sse.connect();
+  await waitFor(() => events.length >= 1);
+  void teslemetry.sse.disconnect();
+  await teslemetry.sse.connect();
+  await waitFor(() => fetches >= 2);
+  await new Promise((resolve) => setTimeout(resolve, 100));
+
+  assert.equal(fetches, 2);
+  assert.equal(teslemetry.sse.active, true);
+  assert.equal(teslemetry.sse.connected, true);
+  assert.deepEqual(events, ["connect", "disconnect", "connect"]);
+
+  await teslemetry.sse.disconnect();
+  assert.equal(teslemetry.sse.connected, false);
 });

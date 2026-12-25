@@ -145,6 +145,12 @@ type EnergyCache = Record<string, EnergySiteCache>;
  *  trail the server coming back by more than a minute. */
 const MAX_BACKOFF_SECONDS = 60;
 
+/** How long a connection may deliver no bytes before it is taken for dead.
+ *  The server writes a keep-alive every 10 seconds, so this is three missed
+ *  in a row. A path that drops without closing the socket (a router restart,
+ *  a lost Wi-Fi link) is not reported by the network itself. */
+const SILENCE_TIMEOUT_SECONDS = 30;
+
 /** The stream's query. `local`, `na_cursor`, `eu_cursor` and any other
  *  `<region>_cursor` are declared here until the public spec, and so the
  *  generated query type, carries them. */
@@ -217,6 +223,86 @@ class StreamPositions {
   }
 }
 
+/**
+ * Aborts one connection attempt once no bytes arrive for
+ * SILENCE_TIMEOUT_SECONDS, counted from the request.
+ *
+ * It counts bytes on the response body rather than parsed SSE chunks, so a
+ * large event that is still arriving over a slow link is not taken for silence.
+ */
+class SilenceWatchdog {
+  private controller = new AbortController();
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  /** Set once silence has ended the attempt. Aborting makes the SSE client
+   *  finish as if the server had closed the stream, so this is the only
+   *  trace of the real reason. */
+  public error: Error | undefined;
+
+  /** @param parent The connect loop's signal, which also ends the attempt.
+   *  Forwarded by hand because AbortSignal.any needs Node 20 and Homebridge
+   *  and Node-RED users may run 18. */
+  constructor(private parent: AbortSignal) {
+    if (parent.aborted) this.controller.abort();
+    else parent.addEventListener("abort", this.onParentAbort, { once: true });
+  }
+
+  public get signal(): AbortSignal {
+    return this.controller.signal;
+  }
+
+  /** Watches the request made through `fetchImpl` and its response body. */
+  public wrap(fetchImpl: typeof fetch): typeof fetch {
+    return async (...args: Parameters<typeof fetch>) => {
+      this.restart();
+      const response = await fetchImpl(...args);
+      // The SSE client reads only the status of a failed response.
+      if (!response.ok || !response.body) return response;
+      this.restart();
+      const reader = response.body.getReader();
+      // Not a TransformStream: its cancel reaches the response some steps
+      // later, after close() has already resolved.
+      const body = new ReadableStream<Uint8Array>({
+        pull: async (controller) => {
+          const { done, value } = await reader.read();
+          if (done) return controller.close();
+          this.restart();
+          controller.enqueue(value);
+        },
+        cancel: (reason) => reader.cancel(reason),
+      });
+      return new Response(body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers: response.headers,
+      });
+    };
+  }
+
+  /** Ends the attempt for good. Aborting also releases a response nobody will
+   *  read further, whose late bytes would otherwise start the timer again. */
+  public stop(): void {
+    clearTimeout(this.timer);
+    this.parent.removeEventListener("abort", this.onParentAbort);
+    this.controller.abort();
+  }
+
+  private onParentAbort = (): void => {
+    clearTimeout(this.timer);
+    this.controller.abort();
+  };
+
+  private restart(): void {
+    clearTimeout(this.timer);
+    if (this.controller.signal.aborted) return;
+    this.timer = setTimeout(() => {
+      this.error = new Error(
+        `No data from the stream for ${SILENCE_TIMEOUT_SECONDS} seconds`,
+      );
+      this.controller.abort(this.error);
+    }, SILENCE_TIMEOUT_SECONDS * 1000);
+  }
+}
+
 /** Top-level keys `_dispatch` checks ahead of `data` or `vin`: on an ingested event they would misroute it. */
 const DISPATCH_KEYS = new Set(["state", "site_id", "totals"]);
 
@@ -236,9 +322,9 @@ export class TeslemetryStream extends EventEmitter {
   public logger: Logger;
   public vehicles: Map<string, TeslemetryVehicleStream> = new Map();
   public energySites: Map<string, TeslemetryEnergySiteStream> = new Map();
-  /** Aborts the in-flight SSE fetch and, via its shared signal, the
-   *  reconnect backoff wait; created fresh per connect() so a closed stream
-   *  can be reconnected without reusing an already-aborted controller. */
+  /** Ends the current connect loop: its in-flight SSE fetch and its reconnect
+   *  backoff wait. Created fresh per connect(), so it also tells a loop that
+   *  is still unwinding from the newer one. */
   private abortController: AbortController | undefined;
   private loopPromise: Promise<void> | undefined;
 
@@ -422,13 +508,16 @@ export class TeslemetryStream extends EventEmitter {
     // Scoped to this loop: a fresh connect() gets a full snapshot, and the
     // vin and topics never change within one.
     const positions = new StreamPositions();
-    while (this.active) {
+    // Ends on this loop's own signal, never on `active`: after disconnect()
+    // then connect() without awaiting, `active` belongs to the newer loop.
+    while (!signal.aborted) {
       positions.newConnection();
       // The generated SSE client retries internally and never rethrows, so
       // limit it to a single attempt and capture its failure: every retry
       // then flows through this loop, which re-resolves auth (a refreshed
       // token is picked up on reconnect) and applies the policy below.
       let streamError: unknown;
+      const watchdog = new SilenceWatchdog(signal);
       const query: SseQuery = {
         cache: this.cloudCache,
         // Always sent: our clients set API options explicitly, and this
@@ -449,7 +538,10 @@ export class TeslemetryStream extends EventEmitter {
           // generated `url`, which is not part of their type.
           ...({ url: "/sse/{id}" } as object),
           sseMaxRetryAttempts: 1,
-          signal,
+          signal: watchdog.signal,
+          fetch: watchdog.wrap(
+            this.root.client.getConfig().fetch ?? globalThis.fetch,
+          ),
           // Fires for every SSE chunk, including blank keep-alives that
           // never reach the iterator below: any traffic proves the connection
           // is up, so a later drop restarts the backoff from scratch. It is
@@ -459,7 +551,7 @@ export class TeslemetryStream extends EventEmitter {
           // server opens every stream with a `retry:` chunk).
           onSseEvent: () => {
             retries = 0;
-            if (this.connected || !this.active) return;
+            if (this.connected || signal.aborted) return;
             this.logger.info(`Connected to stream`);
             this.connected = true;
             this.emit("connect");
@@ -471,7 +563,7 @@ export class TeslemetryStream extends EventEmitter {
 
         if (sse.stream) {
           for await (const event of sse.stream) {
-            if (!this.active) break;
+            if (signal.aborted) break;
             retries = 0;
             authFailures = 0;
             positions.record(event);
@@ -483,9 +575,14 @@ export class TeslemetryStream extends EventEmitter {
         // every open stream when it shuts down for a deploy) is a lost
         // connection like any other: report it and back off before retrying
         // rather than reconnecting in a tight loop.
-        throw streamError ?? new Error("SSE stream ended by the server");
+        throw (
+          watchdog.error ??
+          streamError ??
+          new Error("SSE stream ended by the server")
+        );
       } catch (error) {
-        if (!this.active) break;
+        watchdog.stop();
+        if (signal.aborted) break;
 
         this.connected = false;
         this.emit("disconnect");
@@ -502,6 +599,8 @@ export class TeslemetryStream extends EventEmitter {
 
         this.logger.error("SSE error:", finalError);
         this.emit("stream_error", { error: finalError, status, retries });
+        // A listener may have closed this stream, and even connected again.
+        if (signal.aborted) break;
 
         if (isAuthError) {
           authFailures++;
@@ -525,6 +624,9 @@ export class TeslemetryStream extends EventEmitter {
         await sleep(delay, signal);
       }
     }
+    // A newer loop that is already connected owns `connected`, and announcing
+    // this one's end after its "connect" would read as the newer one dropping.
+    if (this.connected && this.abortController?.signal !== signal) return;
     this.connected = false;
     this.emit("disconnect");
   }
@@ -538,6 +640,9 @@ export class TeslemetryStream extends EventEmitter {
    *  exited - safe to await before reconnecting. */
   public async close(): Promise<void> {
     this.active = false;
+    // Cleared here, not when the loop exits: a connect() made without awaiting
+    // this call would otherwise take the old connection for its own.
+    this.connected = false;
     this.logger.info(`Disconnecting from stream`);
     this.abortController?.abort();
     await this.loopPromise;
