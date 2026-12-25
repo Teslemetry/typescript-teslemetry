@@ -54,6 +54,68 @@ export function getEndOfToday(): Date {
 }
 
 /**
+ * Gets the current day in a given time zone, from its midnight to the next one
+ * @param time_zone IANA time zone
+ * @returns RFC3339 strings with the zone's own offset at each end, or undefined when this runtime does not know the zone
+ */
+export function getTodayInTimeZone(
+  time_zone: string,
+): { start_date: string; end_date: string } | undefined {
+  let format: Intl.DateTimeFormat;
+  try {
+    format = new Intl.DateTimeFormat("en-US", {
+      timeZone: time_zone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      hour: "numeric",
+      minute: "numeric",
+      second: "numeric",
+    });
+  } catch {
+    return undefined;
+  }
+
+  /** The zone's wall clock at an instant, as if that clock were UTC. */
+  const wallClock = (instant: number): number => {
+    const parts = Object.fromEntries(
+      format.formatToParts(instant).map(({ type, value }) => [type, Number(value)]),
+    );
+    return Date.UTC(
+      parts.year,
+      parts.month - 1,
+      parts.day,
+      parts.hour,
+      parts.minute,
+      parts.second,
+    );
+  };
+
+  // The server answers from its cache only when both ends are the same instants
+  // it works out, so the offset is found the way it does: at the instant that
+  // the offset of the wall clock read as UTC implies. This also settles a
+  // midnight that a clock change skips or repeats.
+  const midnight = (wall: number): string => {
+    const guess = wall - (wallClock(wall) - wall);
+    const offset = (wallClock(guess) - guess) / 60_000;
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const size = Math.abs(offset);
+    return `${new Date(wall).toISOString().slice(0, 19)}${offset < 0 ? "-" : "+"}${pad(Math.floor(size / 60))}:${pad(size % 60)}`;
+  };
+
+  // Whole seconds: the wall clock has no milliseconds to compare with.
+  const today = new Date(wallClock(Math.floor(Date.now() / 1000) * 1000));
+  const day = (offset: number) =>
+    Date.UTC(
+      today.getUTCFullYear(),
+      today.getUTCMonth(),
+      today.getUTCDate() + offset,
+    );
+  return { start_date: midnight(day(0)), end_date: midnight(day(1)) };
+}
+
+/**
  * Processes start_date and end_date inputs for API calls.
  * Handles string (taken as-is), Date (formatted), or undefined (defaults to today).
  *
