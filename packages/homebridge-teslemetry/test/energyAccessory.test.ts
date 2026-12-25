@@ -23,9 +23,51 @@ test("initializes the expected number of distinct HAP services", () => {
 	assert.equal(accessory.services.length, 8);
 });
 
-test("startPolling requests siteInfo polling and an initial liveStatus REST read, but no recurring liveStatus poll", async () => {
+// The approved plan to use cached and broadcast energy values: Homebridge asks
+// for each document once at start, then follows the stream.
+test("reads siteInfo and liveStatus once over REST and polls neither", () => {
 	const { api } = setup();
-	assert.deepEqual(api.requestedPolling, ["siteInfo"]);
+	assert.deepEqual(api.reads, ["siteInfo", "liveStatus"]);
+});
+
+test("a site_info stream event alone updates every setting HomeKit shows", () => {
+	const { accessory, sse } = setup();
+	sse.emit("site_info", {
+		site_info: {
+			version: "25.42.1 a1b2c3d4",
+			backup_reserve_percent: 35,
+			default_real_mode: "autonomous",
+			user_settings: { storm_mode_enabled: true },
+			components: {
+				battery: true,
+				solar: true,
+				disallow_charge_from_grid_with_solar_installed: true,
+			},
+		},
+	});
+	const shown = {
+		firmware: accessory
+			.getService(Service.AccessoryInformation)!
+			.getCharacteristic(Characteristic.FirmwareRevision).value,
+		reserve: accessory
+			.getService(Service.Lightbulb)!
+			.getCharacteristic(Characteristic.Brightness).value,
+		mode: accessory.getService(Service.Fan)!.getCharacteristic(Characteristic.RotationSpeed)
+			.value,
+		stormWatch: accessory
+			.getServiceById(Service.Switch, "storm-watch")!
+			.getCharacteristic(Characteristic.On).value,
+		gridCharging: accessory
+			.getServiceById(Service.Switch, "grid-charging")!
+			.getCharacteristic(Characteristic.On).value,
+	};
+	assert.deepEqual(shown, {
+		firmware: "25.42.1 a1b2c3d4",
+		reserve: 35,
+		mode: 33,
+		stormWatch: true,
+		gridCharging: false,
+	});
 });
 
 test("live_status stream events update subscribed services without a recurring REST poll", () => {
@@ -55,7 +97,7 @@ test("site_info stream events merge into the existing cache instead of replacing
 	});
 });
 
-test("destroy() stops polling and detaches all service and stream event listeners", () => {
+test("destroy() detaches all service and stream event listeners", () => {
 	const { api, sse, energyAccessory } = setup();
 	// Information, BackupReserve, StormWatch, OperationMode, and GridChargingService
 	// each subscribe to siteInfo.
@@ -65,7 +107,6 @@ test("destroy() stops polling and detaches all service and stream event listener
 
 	energyAccessory.destroy();
 
-	assert.deepEqual(api.stoppedPolling, ["siteInfo"]);
 	assert.equal(api.listenerCount("siteInfo"), 0);
 	assert.equal(api.listenerCount("liveStatus"), 0);
 	assert.equal(sse.listenerCount("live_status"), 0);

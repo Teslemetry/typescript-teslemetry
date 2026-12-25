@@ -3,7 +3,7 @@
  *
  * Abstract class for all energy site services
  * Services subscribe to the site.api "siteInfo"/"liveStatus" event bus; EnergyAccessory
- * feeds it from the account stream (liveStatus) and REST polling (siteInfo).
+ * feeds it from the account stream, after one REST read of each at start.
  */
 
 import type { PlatformAccessory, Service, Characteristic, WithUUID } from "homebridge";
