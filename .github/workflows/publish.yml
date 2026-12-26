@@ -128,13 +128,9 @@ jobs:
           done
           [ "$latest" = "$VERSION" ] || { echo "::error::npm registry serves '$latest', not $VERSION"; exit 1; }
 
-          jar=$(mktemp)
           body=$(mktemp)
-          csrf=$(curl --fail --silent --show-error --cookie-jar "$jar" https://flows.nodered.org/add/node \
-            | sed -n 's/.*name="_csrf"[^>]*value="\([^"]*\)".*/\1/p')
-          [ -n "$csrf" ] || { echo "::error::flows.nodered.org served no CSRF token"; exit 1; }
-          status=$(curl --silent --show-error --cookie "$jar" --output "$body" --write-out '%{http_code}' \
-            --data-urlencode "_csrf=$csrf" --data-urlencode "module=$MODULE" https://flows.nodered.org/add/node)
+          status=$(curl --silent --show-error --output "$body" --write-out '%{http_code}' \
+            --data-urlencode "module=$MODULE" https://flows.nodered.org/add/node)
           cat "$body"; echo
           # 200 answers with the module's URL; 400 "already at latest version"
           # means the library picked this release up before we asked.
