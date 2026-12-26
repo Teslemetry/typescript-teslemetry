@@ -41,6 +41,16 @@ export const VEHICLE_COMMANDS: Record<string, CommandSpec> = {
       },
       {
         "name": "days_of_week",
+        "anyOf": [
+          {
+            "type": "number",
+            "min": 1,
+            "max": 127
+          },
+          {
+            "type": "string"
+          }
+        ],
         "required": true,
         "description": "A comma separated list of days this schedule should be enabled. Example: \"Thursday,Saturday\". Also supports \"All\" and \"Weekdays\"."
       },
@@ -399,10 +409,28 @@ export const VEHICLE_COMMANDS: Record<string, CommandSpec> = {
       },
       {
         "name": "order",
-        "type": "number",
-        "integer": true,
+        "anyOf": [
+          {
+            "type": "number",
+            "integer": true,
+            "enum": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ]
+          },
+          {
+            "type": "string",
+            "enum": [
+              "replace",
+              "prepend",
+              "append"
+            ]
+          }
+        ],
         "required": true,
-        "description": "Trip order, as RemoteNavTripOrder"
+        "description": "Trip order, as a RemoteNavTripOrder number or a name: 1 or `replace` replaces the current trip, 2 or `prepend` adds the next stop, 3 or `append` adds the last stop."
       }
     ],
     "badge": "1 credit (+20 if asleep)"
@@ -449,10 +477,28 @@ export const VEHICLE_COMMANDS: Record<string, CommandSpec> = {
       },
       {
         "name": "order",
-        "type": "number",
-        "integer": true,
+        "anyOf": [
+          {
+            "type": "number",
+            "integer": true,
+            "enum": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ]
+          },
+          {
+            "type": "string",
+            "enum": [
+              "replace",
+              "prepend",
+              "append"
+            ]
+          }
+        ],
         "required": true,
-        "description": "Trip order, as RemoteNavTripOrder"
+        "description": "Trip order, as a RemoteNavTripOrder number or a name: 1 or `replace` replaces the current trip, 2 or `prepend` adds the next stop, 3 or `append` adds the last stop."
       }
     ],
     "badge": "1 credit (+20 if asleep)"
