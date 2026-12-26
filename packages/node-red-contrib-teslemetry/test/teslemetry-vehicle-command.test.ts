@@ -7,7 +7,6 @@ import type { Instance } from "../src/shared.js";
 import type { Msg } from "../src/types.js";
 import { Teslemetry } from "@teslemetry/api";
 import { createRequire } from "node:module";
-import { acceptOrderNames } from "./helpers/navigationOrder.js";
 
 // Node-RED's own property evaluator, reached through the node-red package.
 const nodeRedRequire = createRequire(createRequire(import.meta.url).resolve("node-red/package.json"));
@@ -1160,8 +1159,7 @@ test("manual preconditioning commands post with no body and surface a refusal re
 
 // Intent: the API takes a navigation order as a number or a name, and refuses
 // the text "1", so a 1 typed into the node or a message must go out as a number.
-test("a navigation order goes out as a number when it is one and as a name otherwise", async (t) => {
-  acceptOrderNames(t);
+test("a navigation order goes out as a number when it is one and as a name otherwise", async () => {
   const typed = [
     { type: "num", value: "1", sent: 1 },
     { type: "str", value: "1", sent: 1 },
@@ -1188,8 +1186,7 @@ test("a navigation order goes out as a number when it is one and as a name other
   }
 });
 
-test("a navigation order outside the listed numbers and names is refused without sending", async (t) => {
-  acceptOrderNames(t);
+test("a navigation order outside the listed numbers and names is refused without sending", async () => {
   for (const order of [4, "4", 1.5, "Replace", " ", true]) {
     const { requests, errors } = await runCatalogCommand("navigation_gps_request", {
       lat: -27.47,

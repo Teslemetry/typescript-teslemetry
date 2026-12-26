@@ -19,9 +19,17 @@ const DENY = new Set([
   "set_local_site_config",
 ]);
 
+// Left out on purpose: offering a command in the integrations is a product
+// decision, and these have not been approved.
+const NOT_OFFERED = new Set([
+  "set_keep_on_cabin_12v_port",
+  "set_keep_on_cabin_48v_port",
+  "remote_service",
+]);
+
 function command(path: string, method: "get" | "post", op: any, hasPost: boolean): CommandSpec | undefined {
   const route = path.split("/").pop()!;
-  if (DENY.has(route)) return;
+  if (DENY.has(route) || NOT_OFFERED.has(route)) return;
   const params: any[] = op.parameters ?? [];
   if (params.some((p) => p.in === "query" && p.required)) return;
 

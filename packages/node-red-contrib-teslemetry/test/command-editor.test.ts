@@ -5,7 +5,6 @@ import { SECRET_CREDENTIALS } from "../src/catalog.js";
 import energyCommand from "../src/nodes/teslemetry-energy-command.js";
 import vehicleCommand from "../src/nodes/teslemetry-vehicle-command.js";
 import { loadDefinition } from "./helpers/editor.js";
-import { acceptOrderNames } from "./helpers/navigationOrder.js";
 
 /** What Node-RED sends the editor instead of a saved password credential. */
 const SAVED = "__PWRD__";
@@ -149,8 +148,7 @@ test("every secret command field is a credential in both command nodes, in the e
 
 // Intent: a navigation order already typed into a node as a number survives the
 // API starting to take names, and a name can be picked.
-test("a saved navigation order number is kept once the field also takes names", (t) => {
-  acceptOrderNames(t);
+test("a saved navigation order number is kept once the field also takes names", () => {
   const args = {
     lat: { type: "num", value: "-27.47" },
     lon: { type: "num", value: "153.02" },
