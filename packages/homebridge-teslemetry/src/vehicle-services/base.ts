@@ -17,7 +17,9 @@ import type { TeslemetryPlatform } from "../platform.js";
 import type { VehicleDetails, Signals, SseData } from "@teslemetry/api";
 import { runCommand, runSetHandler } from "../command.js";
 
-/** All standard HomeKit Characteristic subclasses override the base constructor to take no arguments. */
+/** All standard HomeKit Characteristic subclasses override the base constructor
+ *  to take no arguments. `typeof Characteristic` here would not type-check
+ *  against the getCharacteristic overloads. */
 type CharacteristicConstructor = WithUUID<{ new (): Characteristic }>;
 
 /**
@@ -29,6 +31,10 @@ export abstract class BaseService {
   protected readonly service: Service;
   protected readonly cleanupFunctions: Array<() => void> = [];
 
+  /**
+   * @param subType Stable and unique among siblings that share a HomeKit service
+   * type (such as Switch). Omit it when the service has no sibling of its type.
+   */
   constructor(
     protected readonly platform: TeslemetryPlatform,
     protected readonly accessory: PlatformAccessory,

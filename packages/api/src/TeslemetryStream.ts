@@ -736,6 +736,8 @@ export class TeslemetryStream extends EventEmitter {
     }
     this.emit("all", event);
 
+    // Energy events disagree on the site identifier: totals carry `id`, the
+    // others `site_id`. Check a new event's schema before routing it.
     if ("site_id" in event) {
       const site = this.energySites.get(String(event.site_id));
       if (site) {

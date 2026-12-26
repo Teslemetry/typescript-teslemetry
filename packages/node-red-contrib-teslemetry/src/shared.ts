@@ -147,6 +147,8 @@ const AUTH_RETRY_DELAY_MS = 60_000;
  * from an ordinary reconnecting blip (stream_error, shown transiently while
  * the SDK's own backoff keeps retrying). Also resumes the stream after
  * auth_failure, since the SDK stops reconnecting on its own at that point.
+ * Every streaming node takes its status from here instead of adding its own
+ * connection listeners.
  * @returns cleanup function to call from the node's "close" handler
  */
 export function attachStreamStatus(sse: TeslemetryStream, node: Node): () => void {
