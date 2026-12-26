@@ -1,5 +1,15 @@
 # @teslemetry/homebridge-teslemetry
 
+## 1.2.17
+
+### Patch Changes
+
+- 60a704b: Energy site settings (backup reserve, operation mode, storm watch and grid charging) now follow the live stream. Homebridge asks for them once at start instead of every 30 seconds.
+- Updated dependencies [60a704b]
+- Updated dependencies [cf87013]
+- Updated dependencies [147e295]
+  - @teslemetry/api@0.20.0
+
 ## 1.2.16
 
 ### Patch Changes
