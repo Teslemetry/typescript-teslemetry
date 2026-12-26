@@ -2,7 +2,8 @@
 // live public spec so integrations can offer every command without a wrapper.
 
 import { writeFile } from "node:fs/promises";
-import type { CommandField, CommandSpec } from "../src/commands.js";
+import type { CommandSpec } from "../src/commands.js";
+import { field } from "./command-field.js";
 import { fetchPublicSpec, packageRoot } from "./spec.js";
 
 const VEHICLE_PREFIXES = ["/api/1/vehicles/{vin}/command/", "/api/1/vehicles/{vin}/custom_command/"];
@@ -17,39 +18,6 @@ const DENY = new Set([
   "remove_authorized_client",
   "set_local_site_config",
 ]);
-
-const SENSITIVE = /pin|password/i;
-
-function field(name: string, schema: any, required: boolean): CommandField {
-  const out: CommandField = { name };
-  switch (schema.type) {
-    case "integer":
-      out.type = "number";
-      out.integer = true;
-      break;
-    case "number":
-    case "string":
-    case "boolean":
-      out.type = schema.type;
-      break;
-    case "object":
-      out.type = "object";
-      break;
-    case "array":
-      out.type = "object";
-      out.isArray = true;
-      break;
-    // oneOf/anyOf unions take any JSON value.
-  }
-  if (schema.minimum !== undefined) out.min = schema.minimum;
-  if (schema.maximum !== undefined) out.max = schema.maximum;
-  if (schema.enum) out.enum = schema.enum.map(String);
-  if (required) out.required = true;
-  if (schema.default !== undefined) out.default = schema.default;
-  if (schema.description) out.description = schema.description;
-  if (SENSITIVE.test(name)) out.sensitive = true;
-  return out;
-}
 
 function command(path: string, method: "get" | "post", op: any, hasPost: boolean): CommandSpec | undefined {
   const route = path.split("/").pop()!;

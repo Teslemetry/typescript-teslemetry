@@ -1,6 +1,16 @@
+/** One type a field accepts, with that type's own limits. */
+export interface CommandFieldOption {
+  type: "number" | "string";
+  integer?: boolean;
+  min?: number;
+  max?: number;
+  /** The accepted values as text, also when `type` is "number". */
+  enum?: string[];
+}
+
 export interface CommandField {
   name: string;
-  /** Absent for a union field, which takes any JSON value. */
+  /** Absent for a field of more than one type: see `anyOf`, or without it, any JSON value. */
   type?: "number" | "string" | "boolean" | "object";
   integer?: boolean;
   /** With type "object": whether the value is an array. */
@@ -8,6 +18,8 @@ export interface CommandField {
   min?: number;
   max?: number;
   enum?: string[];
+  /** Set in place of `type` when the field takes a number or a string: the number option, then the string one. */
+  anyOf?: CommandFieldOption[];
   required?: boolean;
   default?: unknown;
   description?: string;

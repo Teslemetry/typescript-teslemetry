@@ -7,6 +7,7 @@ import type { Instance } from "../src/shared.js";
 import type { Msg } from "../src/types.js";
 import { Teslemetry } from "@teslemetry/api";
 import { createRequire } from "node:module";
+import { acceptOrderNames } from "./helpers/navigationOrder.js";
 
 // Node-RED's own property evaluator, reached through the node-red package.
 const nodeRedRequire = createRequire(createRequire(import.meta.url).resolve("node-red/package.json"));
@@ -1155,6 +1156,49 @@ test("manual preconditioning commands post with no body and surface a refusal re
   );
   assert.deepEqual(errors, ["Command refused: START_MANUAL_PRECON_low_battery"]);
   assert.equal(sent.length, 0);
+});
+
+// Intent: the API takes a navigation order as a number or a name, and refuses
+// the text "1", so a 1 typed into the node or a message must go out as a number.
+test("a navigation order goes out as a number when it is one and as a name otherwise", async (t) => {
+  acceptOrderNames(t);
+  const typed = [
+    { type: "num", value: "1", sent: 1 },
+    { type: "str", value: "1", sent: 1 },
+    { type: "enum", value: "0", sent: 0 },
+    { type: "enum", value: "append", sent: "append" },
+  ];
+  for (const { type, value, sent } of typed) {
+    const { requests, errors } = await runCatalogCommand(
+      "navigation_gps_request",
+      { lat: -27.47, lon: 153.02 },
+      { command: "navigation_gps_request", args: { order: { type, value } } },
+    );
+    assert.deepEqual(errors, []);
+    assert.deepEqual(requests[0].body, { lat: -27.47, lon: 153.02, order: sent });
+  }
+  for (const [order, sent] of [["2", 2], [3, 3], ["prepend", "prepend"]]) {
+    const { requests, errors } = await runCatalogCommand("navigation_gps_request", {
+      lat: -27.47,
+      lon: 153.02,
+      order,
+    });
+    assert.deepEqual(errors, []);
+    assert.deepEqual(requests[0].body, { lat: -27.47, lon: 153.02, order: sent });
+  }
+});
+
+test("a navigation order outside the listed numbers and names is refused without sending", async (t) => {
+  acceptOrderNames(t);
+  for (const order of [4, "4", 1.5, "Replace", " ", true]) {
+    const { requests, errors } = await runCatalogCommand("navigation_gps_request", {
+      lat: -27.47,
+      lon: 153.02,
+      order,
+    });
+    assert.equal(requests.length, 0, `sent ${JSON.stringify(order)}`);
+    assert.match(errors[0], /'order' must be/);
+  }
 });
 
 test("a catalog GET command sends no body", async () => {

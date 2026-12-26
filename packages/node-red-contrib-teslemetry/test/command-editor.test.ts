@@ -5,6 +5,7 @@ import { SECRET_CREDENTIALS } from "../src/catalog.js";
 import energyCommand from "../src/nodes/teslemetry-energy-command.js";
 import vehicleCommand from "../src/nodes/teslemetry-vehicle-command.js";
 import { loadDefinition } from "./helpers/editor.js";
+import { acceptOrderNames } from "./helpers/navigationOrder.js";
 
 /** What Node-RED sends the editor instead of a saved password credential. */
 const SAVED = "__PWRD__";
@@ -54,7 +55,7 @@ function openNode(
   };
 }
 
-// Intent of every test here: a PIN or password typed into a command node is
+// Intent of the PIN and password tests: a PIN or password typed into a command node is
 // kept as a Node-RED credential and never in the flow file.
 for (const type of ["teslemetry-vehicle-command", "teslemetry-energy-command"] as const) {
   test(`${type}: a newly typed PIN is masked and saved outside the flow`, () => {
@@ -144,4 +145,22 @@ test("every secret command field is a credential in both command nodes, in the e
     assert.deepEqual(structuredClone(definition.credentials), SECRET_CREDENTIALS);
     for (const name of secretFields) assert.equal($(`input#node-input-${name}`).length, 1);
   }
+});
+
+// Intent: a navigation order already typed into a node as a number survives the
+// API starting to take names, and a name can be picked.
+test("a saved navigation order number is kept once the field also takes names", (t) => {
+  acceptOrderNames(t);
+  const args = {
+    lat: { type: "num", value: "-27.47" },
+    lon: { type: "num", value: "153.02" },
+    order: { type: "num", value: "1" },
+  };
+  const node = openNode("teslemetry-vehicle-command", { command: "navigation_gps_request", args });
+  assert.deepEqual(node.done().args, args);
+
+  const { typed } = node.field("order");
+  typed.typedInput("type", "enum");
+  typed.typedInput("value", "append");
+  assert.deepEqual(node.done().args, { ...args, order: { type: "enum", value: "append" } });
 });
