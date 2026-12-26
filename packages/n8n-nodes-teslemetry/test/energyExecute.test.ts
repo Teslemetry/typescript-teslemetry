@@ -266,6 +266,38 @@ test("TeslemetryEnergy.execute setConfigJson fails when the gateway did not appl
   assert.deepEqual((await run(true))[0][0].json, { response: { ...held, applied: true } });
 });
 
+// Source: the owner's decision that a refused island mode shows its reason.
+for (const [answer, reason] of [
+  [2, "not ready"],
+  ["REJECTED_LOAD_DROP_EXPECTED", "load drop expected"],
+  ["TEG_SET_ISLAND_MODE_RESULT_REJECTED_LOW_ENERGY", "low energy"],
+  [5, "excessive solar"],
+] as const) {
+  test(`TeslemetryEnergy.execute setIslandMode fails when the gateway answers ${answer}`, async () => {
+    const items = [{ operation: "setIslandMode", siteId: SITE_ID, island_mode: 6 }];
+    const run = (continueOnFail: boolean) =>
+      withMockedFetch(captureRequest({ response: { result: answer } }).handler, () =>
+        new TeslemetryEnergy().execute.call(fakeExecuteContext(items, continueOnFail)),
+      );
+    const message = `The gateway refused to change the island mode: ${reason}`;
+
+    await assert.rejects(run(false), { message });
+    assert.deepEqual((await run(true))[0][0].json, { error: message });
+  });
+}
+
+// Source: the owner's decision that every answer but a refusal stays a success.
+for (const answer of [1, "TEG_SET_ISLAND_MODE_RESULT_ACCEPTED"]) {
+  test(`TeslemetryEnergy.execute setIslandMode passes on the answer ${answer}`, async () => {
+    const items = [{ operation: "setIslandMode", siteId: SITE_ID, island_mode: 1 }];
+    const result = await withMockedFetch(captureRequest({ response: { result: answer } }).handler, () =>
+      new TeslemetryEnergy().execute.call(fakeExecuteContext(items)),
+    );
+
+    assert.deepEqual(result[0][0].json, { response: { result: answer } });
+  });
+}
+
 test("TeslemetryEnergy.execute throws for an unknown operation", async () => {
   const node = new TeslemetryEnergy();
   const context = fakeExecuteContext([{ operation: "notARealOperation", siteId: SITE_ID }]);

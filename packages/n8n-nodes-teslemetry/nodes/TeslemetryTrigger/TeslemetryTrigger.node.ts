@@ -26,11 +26,13 @@ const isObject = (value: unknown): value is IDataObject =>
 /**
  * The text two readings are compared by. The API stamps `createdAt` each time
  * it receives a value, even when the value is the same, so it is left out.
- * Tesla also stamps each section of `vehicle_data` on every read. Times inside
- * other topics stay: a new one in `alerts` or `errors` marks a new event.
+ * Tesla also stamps each section of `vehicle_data`, and an energy site's
+ * `live_status`, on every read. Times inside other topics stay: a new one in
+ * `alerts` or `errors` marks a new event.
  */
 function comparable(topic: string, reading: unknown): string {
 	if (!isObject(reading)) return JSON.stringify(reading);
+	if (topic === 'live_status') return JSON.stringify({ ...reading, timestamp: undefined });
 	let { value } = reading;
 	if (topic === 'vehicle_data' && isObject(value)) {
 		value = Object.fromEntries(

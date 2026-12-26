@@ -56,6 +56,36 @@ function limitsNotApplied(node: INode, result: IDataObject, itemIndex: number): 
 	});
 }
 
+// Tesla's TEGSetIslandModeResult values that mean the gateway refused.
+const ISLAND_REFUSALS = [
+	{ code: 2, name: 'REJECTED_NOT_READY_FOR_ISLANDING', reason: 'not ready' },
+	{ code: 3, name: 'REJECTED_LOAD_DROP_EXPECTED', reason: 'load drop expected' },
+	{ code: 4, name: 'REJECTED_LOW_ENERGY', reason: 'low energy' },
+	{ code: 5, name: 'REJECTED_EXCESSIVE_SOLAR', reason: 'excessive solar' },
+];
+
+/**
+ * The error for an island mode the gateway refused, which the API answers with
+ * HTTP 200. The result may be the enum's number, its full name or its name
+ * without the enum's prefix.
+ */
+function islandModeRefused(node: INode, result: IDataObject, itemIndex: number): NodeOperationError | undefined {
+	const answer = (result.response as IDataObject | undefined)?.result;
+	const name = typeof answer === 'string' ? answer.replace(/^TEG_SET_ISLAND_MODE_RESULT_/, '') : undefined;
+	const refusal = ISLAND_REFUSALS.find((known) => known.code === answer || known.name === name);
+	if (!refusal) return undefined;
+	return new NodeOperationError(node, `The gateway refused to change the island mode: ${refusal.reason}`, {
+		description: `The gateway answered ${refusal.name}.`,
+		itemIndex,
+	});
+}
+
+// Operations whose HTTP 200 answer can still say the gateway did not do it.
+const ANSWER_CHECKS: Record<string, typeof limitsNotApplied> = {
+	setConfigJson: limitsNotApplied,
+	setIslandMode: islandModeRefused,
+};
+
 type SiteInfo = { response?: { tariff_id?: unknown; tariff_content?: unknown; tariff_content_v2?: unknown } };
 
 // Each operation's request, relative to /api/1/energy_sites/{id}/.
@@ -514,7 +544,7 @@ export class TeslemetryEnergy implements INodeType {
 				],
 				default: 1,
 				description:
-					'The gateway can refuse to go off-grid, for example when the battery is low. Check island_status from Get Live Status afterwards.',
+					'The node fails with the reason when the gateway refuses, for example because the battery is low. Check island_status from Get Live Status afterwards.',
 				displayOptions: {
 					show: {
 						operation: ['setIslandMode'],
@@ -668,10 +698,8 @@ export class TeslemetryEnergy implements INodeType {
 						(name) => this.getNodeParameter(name, itemIndex) as IDataObject[string],
 					);
 					result = await teslemetryRequest(this, method, `${base}${path}`, { body, itemIndex });
-					if (operation === 'setConfigJson') {
-						const failure = limitsNotApplied(this.getNode(), result, itemIndex);
-						if (failure) throw failure;
-					}
+					const failure = ANSWER_CHECKS[operation]?.(this.getNode(), result, itemIndex);
+					if (failure) throw failure;
 				}
 				returnData.push({ json: result, pairedItem: { item: itemIndex } });
 			} catch (error: unknown) {
