@@ -9,6 +9,8 @@
     "builtin": true
   },
   "ignorePatterns": ["packages/api/src/client/**", "packages/pro/src/client/**"],
+  // The overrides silence deliberate patterns, not bugs: the SDK's typed-emitter
+  // declaration merging and Node-RED's `const node = this;`.
   "overrides": [
     {
       "files": ["packages/api/src/**/*.ts", "packages/pro/src/**/*.ts"],

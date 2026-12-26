@@ -1,3 +1,5 @@
+/** The nodes' input validation belongs in this file, not in each node. */
+
 export interface ValidationRule {
   required?: boolean;
   type?: "number" | "string" | "boolean" | "object";

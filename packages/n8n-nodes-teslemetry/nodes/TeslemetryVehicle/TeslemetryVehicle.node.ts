@@ -182,6 +182,8 @@ const OPERATIONS: Record<string, (param: Param) => VehicleRequest> = {
 		'get_nearby_charging_sites',
 		(param) => param('nearby_options') as IDataObject,
 	),
+	// No setRateTariff: the public spec gives set_rate_tariff no fields to say
+	// which tariff to set.
 	getRateTariff: customCommand('get_rate_tariff'),
 	startManualPreconditioning: customCommand('start_manual_preconditioning'),
 	stopManualPreconditioning: customCommand('stop_manual_preconditioning'),
