@@ -194,7 +194,8 @@ for (const event of ["vehicle_data", "all"]) {
   });
 }
 
-// Source: the review of this rule. A repeated alert is a real new event.
+// Source: the owner's decision that workflows start only on real changes. An
+// alert raised again is a real new event.
 test("TeslemetryTrigger alerts starts when the same alert is raised again", async () => {
   const alerts = (startedAt: string) =>
     leaf([{ name: "VCFRONT_a192_v12BatteryLow", startedAt, audiences: ["customer"] }], startedAt);
@@ -253,6 +254,44 @@ test("TeslemetryTrigger energy Live Status emits the site's status when it chang
 
   assert.equal(requests[0].pathname, `/api/1/energy_sites/${SITE_ID}/live_status`);
   assert.deepEqual(results[1], [{ site_id: SITE_ID, solar_power: 200, timestamp: "t2" }]);
+});
+
+// Source: the owner's decision that a new time alone starts nothing, while any
+// other difference does.
+test("TeslemetryTrigger energy Live Status ignores a reading whose time alone is new", async () => {
+  const reading = (timestamp: string, load_power = 1210) => ({
+    solar_power: 0,
+    percentage_charged: 64.2,
+    battery_power: 1200,
+    load_power,
+    grid_status: "Active",
+    grid_power: 10,
+    island_status: "on_grid",
+    storm_mode_active: false,
+    timestamp,
+  });
+  // The baseline an earlier version saved holds the time.
+  const staticData = {
+    subject: `site:${SITE_ID}:live_status`,
+    seen: { live_status: JSON.stringify(reading("2026-12-25T00:00:00Z")) },
+  };
+  const { handler } = server(
+    { response: reading("2026-12-25T00:00:30Z") },
+    { response: reading("2026-12-25T00:01:00Z") },
+    { response: reading("2026-12-25T00:01:30Z", 1211) },
+  );
+  const { context } = fakePollContext(
+    { resource: "energySite", siteId: SITE_ID, event: "live_status" },
+    "trigger",
+    staticData,
+  );
+  const poll = () => withMockedFetch(handler, () => new TeslemetryTrigger().poll.call(context));
+
+  assert.equal(await poll(), null);
+  assert.equal(await poll(), null);
+  assert.deepEqual((await poll())?.[0].map((item: { json: unknown }) => item.json), [
+    { site_id: SITE_ID, ...reading("2026-12-25T00:01:30Z", 1211) },
+  ]);
 });
 
 test("TeslemetryTrigger energy Tariff Content reports a removed tariff (null) as a change", async () => {
