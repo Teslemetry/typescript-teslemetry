@@ -25,8 +25,7 @@ export function catalogBody(spec: CommandSpec, args: unknown): Record<string, un
     const value = raw[field.name];
     const option = optionFor(field, value);
     if (value !== undefined && value !== null && value !== "") {
-      if (option.type === "number" && typeof value === "string") input[field.name] = Number(value);
-      else if (option.type === "string" && typeof value === "number") input[field.name] = String(value);
+      if (option.type === "string" && typeof value === "number") input[field.name] = String(value);
       else input[field.name] = value;
     }
     rules[field.name] = {
@@ -40,8 +39,7 @@ export function catalogBody(spec: CommandSpec, args: unknown): Record<string, un
       sensitive: field.sensitive,
     };
   }
-  validateParameters(input, rules);
-  return input;
+  return validateParameters(input, rules);
 }
 
 /** Sends a catalog command through the SDK's HTTP client and returns the API's `response`. */

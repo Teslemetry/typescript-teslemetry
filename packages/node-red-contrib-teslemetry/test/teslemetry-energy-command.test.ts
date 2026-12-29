@@ -262,16 +262,16 @@ test("goOffGrid and reconnectGrid send the island mode to a paired site", async 
   ]);
 });
 
-/** Run an island command whose cloud answer is `{ response: { result } }`. */
-async function runIsland(command: string, result: unknown) {
+/** Run a command whose cloud answer is `{ response }`. */
+async function runAnswered(command: string, payload: object, response: object) {
   const { RED, registered } = createFakeRED();
   commandNodeModule(RED);
-  const configId = `cfg-island-${nextConfigId++}`;
-  const answer = { response: { result } };
+  const configId = `cfg-answered-${nextConfigId++}`;
+  const answer = { response };
   instances.set(configId, {
     teslemetry: {
       api: { getEnergySite: () => ({ setIslandMode: async () => answer }) },
-      // set_island_mode goes through the SDK's HTTP client.
+      // API route names go through the SDK's HTTP client.
       client: { request: async () => ({ data: answer }) },
     } as any,
     products: Promise.resolve({
@@ -289,7 +289,7 @@ async function runIsland(command: string, result: unknown) {
     siteId: "12345",
     command: "",
   });
-  const msg = { command, payload: { mode: 6 } } as unknown as Msg;
+  const msg = { command, payload } as unknown as Msg;
   const sent: unknown[] = [];
   const doneArgs: unknown[] = [];
   await node.handlers.input(
@@ -313,7 +313,7 @@ for (const command of ["goOffGrid", "reconnectGrid", "set_island_mode"]) {
   for (const [code, name, reason] of ISLAND_REFUSALS) {
     for (const result of [code, `TEG_SET_ISLAND_MODE_RESULT_${name}`, name]) {
       test(`${command} raises a catchable error when the cloud answers ${result}`, async () => {
-        const { msg, sent, doneArgs, status } = await runIsland(command, result);
+        const { msg, sent, doneArgs, status } = await runAnswered(command, { mode: 6 }, { result });
         assert.deepEqual(doneArgs, [`Command refused: ${reason} (${name})`]);
         assert.deepEqual(sent, []);
         // The Catch node gets the message as it came in.
@@ -325,13 +325,61 @@ for (const command of ["goOffGrid", "reconnectGrid", "set_island_mode"]) {
 
   for (const result of [1, "TEG_SET_ISLAND_MODE_RESULT_ACCEPTED", "ACCEPTED"]) {
     test(`${command} sends the message on when the cloud answers ${result}`, async () => {
-      const { sent, doneArgs, status } = await runIsland(command, result);
+      const { sent, doneArgs, status } = await runAnswered(command, { mode: 6 }, { result });
       assert.deepEqual(doneArgs, [undefined]);
       assert.deepEqual(sent, [{ result }]);
       assert.deepEqual(status, {});
     });
   }
 }
+
+// Source: the owner's request that a setting the gateway did not store must not
+// look like success. The answer is the API's documented 200 body.
+const HELD_CONFIG = {
+  min_site_meter_power_ac: -10,
+  max_site_meter_power_ac: null,
+  on_grid_solar_curtailment_enabled: false,
+};
+
+test("config_json raises a catchable error when the gateway did not apply the settings", async () => {
+  const { msg, sent, doneArgs, status } = await runAnswered(
+    "config_json",
+    { min_site_meter_power_ac: -5 },
+    { ...HELD_CONFIG, applied: false },
+  );
+  assert.equal(doneArgs.length, 1);
+  assert.match(doneArgs[0] as string, /^The gateway did not apply every setting\..*"min_site_meter_power_ac":-10/);
+  assert.deepEqual(sent, []);
+  assert.deepEqual(msg.payload, { min_site_meter_power_ac: -5 });
+  assert.equal(status.fill, "red");
+});
+
+test("config_json sends the message on when the gateway applied the settings", async () => {
+  const answer = { ...HELD_CONFIG, applied: true };
+  const { sent, doneArgs } = await runAnswered("config_json", { min_site_meter_power_ac: -10 }, answer);
+  assert.deepEqual(doneArgs, [undefined]);
+  assert.deepEqual(sent, [answer]);
+});
+
+test("setBackupReserve and setOffGridVehicleChargingReserve send a number given as text as a number", async () => {
+  const calls: unknown[][] = [];
+  const site = {
+    setBackupReserve: async (...args: unknown[]) => {
+      calls.push(args);
+      return { response: {} };
+    },
+    setOffGridVehicleChargingReserve: async (...args: unknown[]) => {
+      calls.push(args);
+      return { response: {} };
+    },
+  };
+  const errors = [
+    ...(await runCommand(site, { command: "setBackupReserve", percentage: "40" })),
+    ...(await runCommand(site, { command: "setOffGridVehicleChargingReserve", percent: "65" })),
+  ];
+  assert.deepEqual(errors, []);
+  assert.deepStrictEqual(calls, [[40], [65]]);
+});
 
 test("dispatchBatteryPower rejects power and duration outside the api's bounds", async () => {
   const site = {

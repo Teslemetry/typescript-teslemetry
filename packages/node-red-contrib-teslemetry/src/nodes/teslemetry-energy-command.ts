@@ -83,6 +83,15 @@ function checkIslandResult(response: unknown): void {
   if (refusal) throw new Error(`Command refused: ${refusal.reason} (${refusal.name})`);
 }
 
+/** Throws when the gateway did not store every setting `config_json` asked for,
+ *  which the API sends as HTTP 200 with the values the gateway holds. */
+function checkConfigApplied(response: unknown): void {
+  if ((response as { applied?: unknown } | null | undefined)?.applied !== false) return;
+  throw new Error(
+    `The gateway did not apply every setting. Run get_config_json before trying again. The gateway answered: ${JSON.stringify(response)}`,
+  );
+}
+
 export type Route = "auto" | "local" | "cloud";
 
 export const NO_GATEWAY_MESSAGE =
@@ -225,6 +234,7 @@ export default function (RED: NodeAPI) {
         };
 
         let result: { response?: any };
+        let valid: Record<string, any>;
 
         switch (command) {
           case "getLiveStatus":
@@ -237,7 +247,7 @@ export default function (RED: NodeAPI) {
             result = { response: await site.getTariff() };
             break;
           case "setBackupReserve":
-            validateParameters(msg, {
+            valid = validateParameters(msg, {
               percentage: {
                 required: true,
                 type: "number",
@@ -245,7 +255,7 @@ export default function (RED: NodeAPI) {
                 max: 100,
               },
             });
-            result = await run("backup", msg.percentage);
+            result = await run("backup", valid.percentage);
             break;
           case "setOperationModeSelfConsumption":
             result = await run("operation", "self_consumption");
@@ -272,10 +282,10 @@ export default function (RED: NodeAPI) {
             result = await run("grid_import_export", null, "never");
             break;
           case "setOffGridVehicleChargingReserve":
-            validateParameters(msg, {
+            valid = validateParameters(msg, {
               percent: { required: true, type: "number", min: 0, max: 100 },
             });
-            result = await site.setOffGridVehicleChargingReserve(msg.percent);
+            result = await site.setOffGridVehicleChargingReserve(valid.percent);
             break;
           case "setTimeOfUseSettings":
             validateParameters(msg, {
@@ -291,7 +301,7 @@ export default function (RED: NodeAPI) {
             });
             break;
           case "dispatchBatteryPower":
-            validateParameters(msg, {
+            valid = validateParameters(msg, {
               powerWatts: {
                 required: true,
                 type: "number",
@@ -308,8 +318,8 @@ export default function (RED: NodeAPI) {
             });
             result = await run(
               "dispatch_battery_power",
-              Number(msg.powerWatts),
-              Number(msg.durationSeconds),
+              valid.powerWatts,
+              valid.durationSeconds,
             );
             break;
           case "resumeBatteryOperation":
@@ -356,6 +366,7 @@ export default function (RED: NodeAPI) {
         if (path === "cloud" && ISLAND_COMMANDS.has(command)) {
           checkIslandResult(result.response);
         }
+        if (command === "config_json") checkConfigApplied(result.response);
 
         msg.payload = result.response;
         // With a gateway on this node, say which path ran the command.
