@@ -1,6 +1,6 @@
 import { Node, NodeAPI, NodeDef } from "node-red";
 import { failInput, getInstance } from "../shared";
-import { validateParameters, ValidationRules } from "../validation";
+import { validateParameters } from "../validation";
 import { Teslemetry, VEHICLE_COMMANDS } from "@teslemetry/api";
 import { CommandArg, CommandSecrets, resolveArgs, SECRET_CREDENTIALS, sendCatalogCommand } from "../catalog";
 import { Msg } from "../types";
@@ -104,6 +104,7 @@ export default function (RED: NodeAPI) {
         node.status({ fill: "blue", shape: "dot", text: "running command" });
 
         let result: { response?: any };
+        let valid: Record<string, any>;
 
         switch (command) {
           case "vehicleData":
@@ -170,7 +171,7 @@ export default function (RED: NodeAPI) {
             });
             break;
           case "setCopTemp":
-            validateParameters(msg, {
+            valid = validateParameters(msg, {
               level: {
                 required: true,
                 type: "number",
@@ -179,10 +180,10 @@ export default function (RED: NodeAPI) {
                 integer: true,
               },
             });
-            result = await vehicle.setCopTemp(msg.level as 0 | 1 | 2);
+            result = await vehicle.setCopTemp(valid.level as 0 | 1 | 2);
             break;
           case "setTemps":
-            validateParameters(msg, {
+            valid = validateParameters(msg, {
               driver_temp: {
                 required: true,
                 type: "number",
@@ -197,12 +198,12 @@ export default function (RED: NodeAPI) {
               },
             });
             result = await vehicle.setTemps(
-              msg.driver_temp,
-              msg.passenger_temp,
+              valid.driver_temp,
+              valid.passenger_temp,
             );
             break;
           case "setSeatHeater":
-            validateParameters(msg, {
+            valid = validateParameters(msg, {
               seat: {
                 required: true,
                 type: "string",
@@ -224,7 +225,7 @@ export default function (RED: NodeAPI) {
                 integer: true,
               },
             });
-            result = await vehicle.setSeatHeater(msg.seat, msg.level);
+            result = await vehicle.setSeatHeater(valid.seat, valid.level);
             break;
           case "setSteeringWheelHeaterOn":
             result = await vehicle.setSteeringWheelHeater(true);
@@ -250,7 +251,7 @@ export default function (RED: NodeAPI) {
             result = await vehicle.setAutoSeatClimate(msg.seat, msg.on);
             break;
           case "setSeatCooler":
-            validateParameters(msg, {
+            valid = validateParameters(msg, {
               seat: {
                 required: true,
                 type: "string",
@@ -264,7 +265,7 @@ export default function (RED: NodeAPI) {
                 integer: true,
               },
             });
-            result = await vehicle.setSeatCooler(msg.seat, Number(msg.level));
+            result = await vehicle.setSeatCooler(valid.seat, valid.level);
             break;
           case "setPreconditioningMaxOn":
             validateParameters(msg, {
@@ -285,7 +286,7 @@ export default function (RED: NodeAPI) {
             );
             break;
           case "setClimateKeeperMode":
-            validateParameters(msg, {
+            valid = validateParameters(msg, {
               mode: {
                 required: true,
                 type: "number",
@@ -295,7 +296,7 @@ export default function (RED: NodeAPI) {
               },
             });
             result = await vehicle.setClimateKeeperMode(
-              Number(msg.mode) as 0 | 1 | 2 | 3,
+              valid.mode as 0 | 1 | 2 | 3,
             );
             break;
           case "setBioweaponDefenseModeOn":
@@ -329,23 +330,20 @@ export default function (RED: NodeAPI) {
             result = await vehicle.closeChargePort();
             break;
           case "setChargeLimit":
-            const chargeLimitRules: ValidationRules = {
+            valid = validateParameters(msg, {
               percent: { required: true, type: "number", min: 0, max: 100 },
-            };
-            validateParameters(msg, chargeLimitRules);
-            result = await vehicle.setChargeLimit(msg.percent);
+            });
+            result = await vehicle.setChargeLimit(valid.percent);
             break;
           case "setChargingAmps":
-            validateParameters(msg, {
+            valid = validateParameters(msg, {
               amps: {
                 required: true,
                 type: "number",
-                min: 5,
-                max: 48,
                 integer: true,
               },
             });
-            result = await vehicle.setChargingAmps(msg.amps);
+            result = await vehicle.setChargingAmps(valid.amps);
             break;
           case "setScheduledCharging":
             validateParameters(msg, {
@@ -382,7 +380,7 @@ export default function (RED: NodeAPI) {
             });
             break;
           case "addChargeSchedule":
-            validateParameters(msg, {
+            valid = validateParameters(msg, {
               id: { type: "number" },
               name: { type: "string" },
               daysOfWeek: { required: true, type: "string" },
@@ -395,35 +393,35 @@ export default function (RED: NodeAPI) {
               lon: { required: true, type: "number", min: -180, max: 180 },
               oneTime: { type: "boolean" },
             });
-            validateDaysOfWeek(msg.daysOfWeek);
+            validateDaysOfWeek(valid.daysOfWeek);
             result = await vehicle.addChargeSchedule({
-              id: msg.id,
-              name: msg.name,
-              days_of_week: msg.daysOfWeek,
-              enabled: msg.enabled,
-              start_enabled: msg.startEnabled,
-              end_enabled: msg.endEnabled,
+              id: valid.id,
+              name: valid.name,
+              days_of_week: valid.daysOfWeek,
+              enabled: valid.enabled,
+              start_enabled: valid.startEnabled,
+              end_enabled: valid.endEnabled,
               start_time:
-                msg.startTime !== undefined
-                  ? timeToMinutesOfDay(msg.startTime)
+                valid.startTime !== undefined
+                  ? timeToMinutesOfDay(valid.startTime)
                   : undefined,
               end_time:
-                msg.endTime !== undefined
-                  ? timeToMinutesOfDay(msg.endTime)
+                valid.endTime !== undefined
+                  ? timeToMinutesOfDay(valid.endTime)
                   : undefined,
-              lat: msg.lat,
-              lon: msg.lon,
-              one_time: msg.oneTime,
+              lat: valid.lat,
+              lon: valid.lon,
+              one_time: valid.oneTime,
             });
             break;
           case "removeChargeSchedule":
-            validateParameters(msg, {
+            valid = validateParameters(msg, {
               id: { required: true, type: "number", integer: true },
             });
-            result = await vehicle.removeChargeSchedule(msg.id);
+            result = await vehicle.removeChargeSchedule(valid.id);
             break;
           case "addPreconditionSchedule":
-            validateParameters(msg, {
+            valid = validateParameters(msg, {
               id: { type: "number" },
               name: { type: "string" },
               daysOfWeek: { required: true, type: "string" },
@@ -433,23 +431,23 @@ export default function (RED: NodeAPI) {
               preconditionTime: { required: true, type: "string" },
               oneTime: { type: "boolean" },
             });
-            validateDaysOfWeek(msg.daysOfWeek);
+            validateDaysOfWeek(valid.daysOfWeek);
             result = await vehicle.addPreconditionSchedule({
-              id: msg.id,
-              name: msg.name,
-              days_of_week: msg.daysOfWeek,
-              enabled: msg.enabled,
-              lat: msg.lat,
-              lon: msg.lon,
-              precondition_time: timeToMinutesOfDay(msg.preconditionTime),
-              one_time: msg.oneTime,
+              id: valid.id,
+              name: valid.name,
+              days_of_week: valid.daysOfWeek,
+              enabled: valid.enabled,
+              lat: valid.lat,
+              lon: valid.lon,
+              precondition_time: timeToMinutesOfDay(valid.preconditionTime),
+              one_time: valid.oneTime,
             });
             break;
           case "removePreconditionSchedule":
-            validateParameters(msg, {
+            valid = validateParameters(msg, {
               id: { required: true, type: "number", integer: true },
             });
-            result = await vehicle.removePreconditionSchedule(msg.id);
+            result = await vehicle.removePreconditionSchedule(valid.id);
             break;
           case "setSentryModeOn":
             result = await vehicle.setSentryMode(true);
@@ -461,17 +459,17 @@ export default function (RED: NodeAPI) {
             result = await vehicle.remoteStart();
             break;
           case "triggerHomelink":
-            validateParameters(msg, {
+            valid = validateParameters(msg, {
               lat: { required: true, type: "number", min: -90, max: 90 },
               lon: { required: true, type: "number", min: -180, max: 180 },
             });
-            result = await vehicle.triggerHomelink(msg.lat, msg.lon);
+            result = await vehicle.triggerHomelink(valid.lat, valid.lon);
             break;
           case "scheduleSoftwareUpdate":
-            validateParameters(msg, {
+            valid = validateParameters(msg, {
               offsetSec: { required: true, type: "number", min: 0 },
             });
-            result = await vehicle.scheduleSoftwareUpdate(msg.offsetSec);
+            result = await vehicle.scheduleSoftwareUpdate(valid.offsetSec);
             break;
           case "cancelSoftwareUpdate":
             result = await vehicle.cancelSoftwareUpdate();
@@ -486,21 +484,21 @@ export default function (RED: NodeAPI) {
             });
             break;
           case "navigationGpsRequest":
-            validateParameters(msg, {
+            valid = validateParameters(msg, {
               lat: { required: true, type: "number", min: -90, max: 90 },
               lon: { required: true, type: "number", min: -180, max: 180 },
               order: { required: true, type: "number", integer: true, min: 1 },
             });
             result = await vehicle.navigationGpsRequest({
-              lat: Number(msg.lat),
-              lon: Number(msg.lon),
+              lat: valid.lat,
+              lon: valid.lon,
               // The regenerated spec narrows `order` to 0-3; the server still
               // validates the value, so the node's own range check stays as is.
-              order: Number(msg.order) as 0 | 1 | 2 | 3,
+              order: valid.order as 0 | 1 | 2 | 3,
             });
             break;
           case "navigationSuperchargerRequest":
-            validateParameters(msg, {
+            valid = validateParameters(msg, {
               id: { required: true, type: "number", integer: true, min: 1 },
               order: {
                 required: true,
@@ -511,8 +509,8 @@ export default function (RED: NodeAPI) {
               },
             });
             result = await vehicle.navigationSuperchargerRequest({
-              id: Number(msg.id),
-              order: Number(msg.order) as 0 | 1 | 2 | 3,
+              id: valid.id,
+              order: valid.order as 0 | 1 | 2 | 3,
             });
             break;
           case "navigationWaypointsRequest":
@@ -524,10 +522,10 @@ export default function (RED: NodeAPI) {
             });
             break;
           case "adjustVolume":
-            validateParameters(msg, {
+            valid = validateParameters(msg, {
               volume: { required: true, type: "number", min: 0 },
             });
-            result = await vehicle.adjustVolume(msg.volume);
+            result = await vehicle.adjustVolume(valid.volume);
             break;
           case "setGuestModeOn":
             result = await vehicle.setGuestMode(true);
@@ -596,10 +594,10 @@ export default function (RED: NodeAPI) {
             result = await vehicle.speedLimitClearPinAdmin();
             break;
           case "speedLimitSetLimit":
-            validateParameters(msg, {
+            valid = validateParameters(msg, {
               limitMph: { required: true, type: "number", min: 50, max: 90 },
             });
-            result = await vehicle.speedLimitSetLimit(msg.limitMph);
+            result = await vehicle.speedLimitSetLimit(valid.limitMph);
             break;
           case "mediaTogglePlayback":
             result = await vehicle.mediaTogglePlayback();

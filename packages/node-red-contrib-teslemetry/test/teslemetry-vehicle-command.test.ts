@@ -182,6 +182,90 @@ test("setClimateKeeperMode coerces a numeric-string msg.mode to a number before 
   assert.strictEqual(typeof receivedMode, "number");
 });
 
+// Source: the owner's request that a number given as text is sent as a number in
+// every command that checks it as one, and that charging amps have no 5 to 48 limit.
+const LOCATION = { lat: "-27.47", lon: "153.02" };
+const SCHEDULE = { id: "7", daysOfWeek: "All", enabled: true, ...LOCATION };
+const TEXT_NUMBERS: [msg: Record<string, unknown>, sent: unknown[]][] = [
+  [{ command: "setCopTemp", level: "2" }, [2]],
+  [{ command: "setTemps", driver_temp: "21.5", passenger_temp: "20" }, [21.5, 20]],
+  [{ command: "setSeatHeater", seat: "front_left", level: "3" }, ["front_left", 3]],
+  [{ command: "setChargeLimit", percent: "80" }, [80]],
+  [{ command: "setChargingAmps", amps: "16" }, [16]],
+  [{ command: "removeChargeSchedule", id: "7" }, [7]],
+  [{ command: "removePreconditionSchedule", id: "7" }, [7]],
+  [{ command: "triggerHomelink", ...LOCATION }, [-27.47, 153.02]],
+  [{ command: "scheduleSoftwareUpdate", offsetSec: "60" }, [60]],
+  [{ command: "adjustVolume", volume: "2.5" }, [2.5]],
+  [{ command: "speedLimitSetLimit", limitMph: "65" }, [65]],
+  [
+    { command: "addChargeSchedule", ...SCHEDULE, startEnabled: false, endEnabled: false },
+    [
+      {
+        id: 7,
+        name: undefined,
+        days_of_week: "All",
+        enabled: true,
+        start_enabled: false,
+        end_enabled: false,
+        start_time: undefined,
+        end_time: undefined,
+        lat: -27.47,
+        lon: 153.02,
+        one_time: undefined,
+      },
+    ],
+  ],
+  [
+    { command: "addPreconditionSchedule", ...SCHEDULE, preconditionTime: "07:30" },
+    [
+      {
+        id: 7,
+        name: undefined,
+        days_of_week: "All",
+        enabled: true,
+        lat: -27.47,
+        lon: 153.02,
+        precondition_time: 450,
+        one_time: undefined,
+      },
+    ],
+  ],
+];
+
+for (const [msg, expected] of TEXT_NUMBERS) {
+  test(`${msg.command} sends a number given as text as a number`, async () => {
+    const calls: unknown[][] = [];
+    const errors = await runCommandExpectError(
+      {
+        [msg.command as string]: async (...args) => {
+          calls.push(args);
+          return { response: { result: true } };
+        },
+      },
+      msg as Partial<Msg>,
+    );
+    assert.deepEqual(errors, []);
+    assert.deepStrictEqual(calls, [expected]);
+  });
+}
+
+test("setChargingAmps sends amps below 5 and above 48", async () => {
+  const amps: unknown[] = [];
+  const vehicle = {
+    setChargingAmps: async (value: unknown) => {
+      amps.push(value);
+      return { response: { result: true } };
+    },
+  };
+  const errors = [
+    ...(await runCommandExpectError(vehicle, { command: "setChargingAmps", amps: 3 })),
+    ...(await runCommandExpectError(vehicle, { command: "setChargingAmps", amps: 56 })),
+  ];
+  assert.deepEqual(errors, []);
+  assert.deepEqual(amps, [3, 56]);
+});
+
 test("setSeatCooler rejects an out-of-range level", async () => {
   const vehicle = {
     setSeatCooler: async () => {
@@ -1209,6 +1293,13 @@ test("a catalog command rejects an out-of-range field without sending", async ()
   const { requests, errors } = await runCatalogCommand("set_charge_limit", { percent: 20 });
   assert.equal(requests.length, 0);
   assert.match(errors[0], /'percent' must be at least 50/);
+});
+
+// Number() reads blank text as 0, which would stop charging.
+test("a catalog command refuses blank text where it needs a number", async () => {
+  const { requests, errors } = await runCatalogCommand("set_charging_amps", { charging_amps: " " });
+  assert.deepEqual(requests, []);
+  assert.deepEqual(errors, ["Parameter 'charging_amps' must be a valid number, got ' '"]);
 });
 
 test("a catalog command never echoes a PIN in its error", async () => {

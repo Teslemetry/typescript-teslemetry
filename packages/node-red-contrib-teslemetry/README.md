@@ -113,6 +113,8 @@ A VIN or command selected in the node always wins; `msg.vin` and `msg.command` a
 
 `msg.command` also takes any vehicle command from the [Teslemetry API](https://teslemetry.com/docs) by its route name, such as `set_charge_limit`, `closure` or `charge_on_solar`. These read their arguments from `msg.payload` using the API's field names (a field set in the node wins over `msg.payload`), for example `msg.payload = { "percent": 80 }`, and check them against the API's ranges and allowed values before sending. A command that reads state, such as `managed_charging_sites`, takes no arguments, and `get_charge_on_solar` reads what `charge_on_solar` sets.
 
+A number can also be given as text, such as `"16"`: the node sends it as a number. Blank text, a word or `true` is refused before sending.
+
 **Inputs:**
 - `msg.vin` (string): VIN of the vehicle (when VIN is **From msg.vin**).
 - `msg.command` (string): Command to execute, e.g. `lockDoors` (when Command is **From msg.command**).
@@ -121,7 +123,7 @@ A VIN or command selected in the node always wins; `msg.vin` and `msg.command` a
 - `msg.seat` (string): Seat position for `setSeatHeater` (e.g., `front_left`).
 - `msg.level` (number): Heat level (0-3) for `setSeatHeater`.
 - `msg.percent` (number): Charge limit percentage for `setChargeLimit`.
-- `msg.amps` (number): Charging amps for `setChargingAmps`.
+- `msg.amps` (number): Charging amps for `setChargingAmps`, a whole number. The node sets no limits of its own.
 - `msg.lat` (number): Latitude for `triggerHomelink`.
 - `msg.lon` (number): Longitude for `triggerHomelink`.
 - `msg.value` (string): Address or text for `navigationRequest`.
@@ -145,6 +147,8 @@ A site or command selected in the node always wins; `msg.siteId` and `msg.comman
 
 `msg.command` also takes any energy site command from the [Teslemetry API](https://teslemetry.com/docs) by its route name, such as `backup`, `storm_mode` or `schedule_backup_event`. These read their arguments from `msg.payload` using the API's field names (a field set in the node wins over `msg.payload`), for example `msg.payload = { "backup_reserve_percent": 40 }`. With a Local gateway, `backup`, `operation`, `grid_import_export`, `dispatch_battery_power`, `resume_battery_operation` and `set_island_mode` go to the gateway first, as the earlier names do.
 
+A number can also be given as text, such as `"40"`: the node sends it as a number. Blank text, a word or `true` is refused before sending.
+
 **Inputs:**
 - `msg.siteId` (number): Energy Site ID (when Site ID is **From msg.siteId**).
 - `msg.command` (string): Command to execute, e.g. `setStormModeOn` (when Command is **From msg.command**).
@@ -154,6 +158,8 @@ A site or command selected in the node always wins; `msg.siteId` and `msg.comman
 - `msg.powerWatts` (number) and `msg.durationSeconds` (number): For `dispatchBatteryPower`, the battery power in watts from -100000 to 100000 (positive discharges, negative charges) and how long to hold it, 1 to 86400 whole seconds.
 
 When the Powerwall refuses to go off-grid or reconnect (`goOffGrid`, `reconnectGrid` or `set_island_mode`), the node raises an error naming the reason (e.g. `Command refused: low energy (REJECTED_LOW_ENERGY)`) that a **catch** node receives with the original message, shows it in a red status, and sends nothing on its output.
+
+When the gateway does not store every setting sent with `config_json` (`applied: false`), the node raises an error in the same way, with the values the gateway holds. Run `get_config_json` to check them before trying again.
 
 ### teslemetry-energy-history
 Retrieve historical data for a Tesla Energy Site.

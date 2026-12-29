@@ -19,8 +19,15 @@ export interface ValidationRules {
 
 const REDACTED = "[redacted]";
 
-export function validateParameters(msg: any, rules: ValidationRules): void {
+/**
+ * Checks `msg` against `rules` and throws one error naming every problem.
+ * @returns A copy of `msg` whose "number" parameters are numbers, with blank
+ * ones left out. Send these values: `msg` itself keeps the text it came with,
+ * because a Catch node receives it as it was sent in.
+ */
+export function validateParameters(msg: any, rules: ValidationRules): Record<string, any> {
   const errors: string[] = [];
+  const valid: Record<string, any> = { ...msg };
 
   for (const [paramName, rule] of Object.entries(rules)) {
     const value = msg[paramName];
@@ -37,18 +44,23 @@ export function validateParameters(msg: any, rules: ValidationRules): void {
 
     // Skip validation if parameter is not provided and not required
     if (value === undefined || value === null || value === "") {
+      if (rule.type === "number") delete valid[paramName];
       continue;
     }
 
     // Type validation
     if (rule.type === "number") {
-      const numValue = Number(value);
-      if (isNaN(numValue)) {
+      // Number() reads blank text, false and [] as 0, which would be sent as a real setting.
+      const numeric =
+        typeof value === "number" || (typeof value === "string" && value.trim() !== "");
+      const numValue = numeric ? Number(value) : NaN;
+      if (!Number.isFinite(numValue)) {
         errors.push(
           `Parameter '${paramName}' must be a valid number, got '${displayValue}'`,
         );
         continue;
       }
+      valid[paramName] = numValue;
 
       // Integer validation
       if (rule.integer && !Number.isInteger(numValue)) {
@@ -109,6 +121,7 @@ export function validateParameters(msg: any, rules: ValidationRules): void {
   if (errors.length > 0) {
     throw new Error(errors.join("; "));
   }
+  return valid;
 }
 
 const MIN_POLL_SECONDS = 2;

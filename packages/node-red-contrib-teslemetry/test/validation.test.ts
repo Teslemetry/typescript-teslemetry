@@ -104,3 +104,24 @@ test("missing required sensitive parameter does not leak into the error message"
     },
   );
 });
+
+// Source: the owner's request that a number given as text is sent as a number.
+// Number() reads these as 0, 1 or a value JSON cannot carry, none of which was asked for.
+for (const value of [" ", false, true, [], "Infinity"]) {
+  test(`a number parameter refuses ${JSON.stringify(value)}`, () => {
+    assert.throws(
+      () => validateParameters({ percent: value }, { percent: { required: true, type: "number" } }),
+      /'percent' must be a valid number/,
+    );
+  });
+}
+
+test("a number given as text comes back as a number and the message keeps its text", () => {
+  const msg = { percent: "80", id: "", topic: "t" };
+  const valid = validateParameters(msg, {
+    percent: { required: true, type: "number" },
+    id: { type: "number" },
+  });
+  assert.deepStrictEqual(valid, { percent: 80, topic: "t" });
+  assert.deepStrictEqual(msg, { percent: "80", id: "", topic: "t" });
+});
