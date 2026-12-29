@@ -179,6 +179,33 @@ test("setTimeOfUseSettings forwards a valid tariff document unchanged (other tha
   });
 });
 
+// Source: review of the text-number fix. Number("") is 0, a charge nobody
+// entered, and this tariff replaces the site's whole schedule.
+test("setTimeOfUseSettings leaves out a blank optional number", async () => {
+  let receivedBody: any;
+  const site = {
+    setTimeOfUseSettings: async (body: any) => {
+      receivedBody = body;
+      return { response: {} };
+    },
+  };
+
+  const errors = await runCommand(site, {
+    command: "setTimeOfUseSettings",
+    tariffContentV2: {
+      ...VALID_TARIFF,
+      monthly_minimum_bill: "",
+      max_applicable_demand: null,
+      monthly_charges: "12.5",
+    } as any,
+  });
+
+  assert.deepEqual(errors, []);
+  assert.deepStrictEqual(receivedBody, {
+    tou_settings: { tariff_content_v2: { ...VALID_TARIFF, monthly_charges: 12.5 } },
+  });
+});
+
 test("setTimeOfUseSettings rejects a missing tariffContentV2", async () => {
   const site = {
     setTimeOfUseSettings: async () => ({ response: {} }),

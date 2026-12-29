@@ -31,25 +31,6 @@ const TARIFF_CONTENT_V2_RULES: ValidationRules = {
   sell_tariff: { type: "object" },
 };
 
-const TARIFF_CONTENT_V2_NUMERIC_FIELDS = [
-  "version",
-  "monthly_minimum_bill",
-  "min_applicable_demand",
-  "max_applicable_demand",
-  "monthly_charges",
-] as const;
-
-/** Coerces the numeric-string values a Change/Function node may produce into real numbers before the SDK call. */
-function normalizeTariffContentV2(tariff: Record<string, any>) {
-  const normalized = { ...tariff };
-  for (const field of TARIFF_CONTENT_V2_NUMERIC_FIELDS) {
-    if (normalized[field] !== undefined) {
-      normalized[field] = Number(normalized[field]);
-    }
-  }
-  return normalized;
-}
-
 /** These commands must be signed. The cloud signs them with Teslemetry's
  *  key, so it refuses them until that key is verified on the gateway (metadata
  *  `paired`); a local gateway signs them with Node-RED's own key. */
@@ -291,13 +272,9 @@ export default function (RED: NodeAPI) {
             validateParameters(msg, {
               tariffContentV2: { required: true, type: "object" },
             });
-            validateParameters(msg.tariffContentV2, TARIFF_CONTENT_V2_RULES);
+            valid = validateParameters(msg.tariffContentV2, TARIFF_CONTENT_V2_RULES);
             result = await site.setTimeOfUseSettings({
-              tou_settings: {
-                tariff_content_v2: normalizeTariffContentV2(
-                  msg.tariffContentV2,
-                ),
-              },
+              tou_settings: { tariff_content_v2: valid },
             });
             break;
           case "dispatchBatteryPower":
