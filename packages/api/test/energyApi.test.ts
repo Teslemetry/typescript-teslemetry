@@ -260,6 +260,106 @@ test("getTelemetryHistory uses the host's day and zone when the site's zone is n
   assert.deepEqual(failing.queries, [hostDay]);
 });
 
+/** Answers calendar_history with `body`, recording the kinds asked for. */
+function makeCalendarSite(body: unknown) {
+  const kinds: (string | null)[] = [];
+  const teslemetry = makeTeslemetry(async (request) => {
+    const url = new URL(request.url);
+    assert.equal(url.pathname, "/api/1/energy_sites/12345/calendar_history");
+    kinds.push(url.searchParams.get("kind"));
+    return Response.json(body);
+  });
+  return { site: teslemetry.energySite(12345), kinds };
+}
+
+// The getCalendarHistory tests hold the approved design for four more history
+// kinds: each has its own response type, and the energy type stays as it was.
+// Reading a kind's own fields without a cast makes `tsc` fail if its type widens.
+test("getCalendarHistory keeps the energy shape for energy", async () => {
+  const { site, kinds } = makeCalendarSite({
+    response: {
+      serial_number: "SN",
+      period: "day",
+      time_series: [
+        { timestamp: "2026-12-29T00:00:00+10:00", solar_energy_exported: 5120.5 },
+      ],
+    },
+  });
+  const history = await site.getCalendarHistory("energy", "day");
+  assert.deepEqual(kinds, ["energy"]);
+  assert.equal(history?.response.serial_number, "SN");
+  assert.equal(history?.response.time_series?.[0].solar_energy_exported, 5120.5);
+});
+
+test("getCalendarHistory returns the self_consumption shares", async () => {
+  const { site, kinds } = makeCalendarSite({
+    response: {
+      period: "day",
+      timezone: "Australia/Brisbane",
+      time_series: [
+        { timestamp: "2026-12-29T00:00:00+10:00", solar: 55, battery: 21 },
+      ],
+    },
+  });
+  const history = await site.getCalendarHistory("self_consumption", "day");
+  const entry = history?.response.time_series[0];
+  assert.deepEqual(kinds, ["self_consumption"]);
+  assert.equal(history?.response.timezone, "Australia/Brisbane");
+  assert.equal(entry?.solar, 55);
+  assert.equal(entry?.battery, 21);
+});
+
+test("getCalendarHistory returns the power readings", async () => {
+  const { site, kinds } = makeCalendarSite({
+    response: {
+      serial_number: "SN",
+      installation_time_zone: "Australia/Brisbane",
+      time_series: [
+        {
+          timestamp: "2026-12-29T00:00:00+10:00",
+          solar_power: 1200,
+          battery_power: -700,
+          grid_power: 512.25,
+          grid_services_power: 0,
+          generator_power: 0,
+        },
+      ],
+    },
+  });
+  const history = await site.getCalendarHistory("power", "day");
+  const entry = history?.response.time_series[0];
+  assert.deepEqual(kinds, ["power"]);
+  assert.equal(entry?.solar_power, 1200);
+  assert.equal(entry?.battery_power, -700);
+  assert.equal(entry?.grid_power, 512.25);
+});
+
+test("getCalendarHistory returns the soe readings", async () => {
+  const { site, kinds } = makeCalendarSite({
+    response: {
+      serial_number: "SN",
+      installation_time_zone: "Australia/Brisbane",
+      time_series: [{ timestamp: "2026-12-29T00:00:00+10:00", soe: 48.5 }],
+    },
+  });
+  const history = await site.getCalendarHistory("soe", "day");
+  assert.deepEqual(kinds, ["soe"]);
+  assert.equal(history?.response.time_series[0].soe, 48.5);
+});
+
+test("getCalendarHistory returns the savings list and its count", async () => {
+  const { site, kinds } = makeCalendarSite({
+    response: [
+      { timestamp: "2026-12-29T00:00:00+10:00", value: 12.19, cost: 0 },
+    ],
+    count: 1,
+  });
+  const history = await site.getCalendarHistory("savings", "day");
+  assert.deepEqual(kinds, ["savings"]);
+  assert.equal(history?.response[0].value, 12.19);
+  assert.equal(history?.count, 1);
+});
+
 test("sendCommand posts the category/command_name/params body to the site's command endpoint", async () => {
   const siteId = 12345;
   let receivedUrl: string | undefined;

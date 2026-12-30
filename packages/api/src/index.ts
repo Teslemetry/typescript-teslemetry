@@ -12,6 +12,14 @@ export { TeslemetryEnergySiteStream } from "./TeslemetryEnergySiteStream.js";
 export { TeslemetryApi } from "./TeslemetryApi.js";
 export { TeslemetryVehicleApi } from "./TeslemetryVehicleApi.js";
 export { TeslemetryEnergyApi } from "./TeslemetryEnergyApi.js";
+export type {
+  BackupHistoryResponse,
+  EnergyHistoryResponse,
+  SelfConsumptionHistoryResponse,
+  PowerHistoryResponse,
+  SoeHistoryResponse,
+  SavingsHistoryResponse,
+} from "./TeslemetryEnergyApi.js";
 export * from "./const.js";
 export * from "./sseTopics.js";
 export { VEHICLE_COMMANDS, ENERGY_COMMANDS } from "./commands.js";

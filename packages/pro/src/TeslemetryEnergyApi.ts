@@ -53,11 +53,46 @@ export type BackupHistoryResponse = {
     { events?: any }
   >;
 };
+// Several kinds have a time_series, so each is told apart by a field of its entries.
 export type EnergyHistoryResponse = {
   response: Extract<
     GetApi1EnergySitesByIdCalendarHistoryResponse["response"],
-    { time_series?: any }
+    { time_series?: { solar_energy_exported: number }[] }
   >;
+};
+export type SelfConsumptionHistoryResponse = {
+  response: Extract<
+    GetApi1EnergySitesByIdCalendarHistoryResponse["response"],
+    { time_series?: { solar: number }[] }
+  >;
+};
+export type PowerHistoryResponse = {
+  response: Extract<
+    GetApi1EnergySitesByIdCalendarHistoryResponse["response"],
+    { time_series?: { solar_power: number }[] }
+  >;
+};
+export type SoeHistoryResponse = {
+  response: Extract<
+    GetApi1EnergySitesByIdCalendarHistoryResponse["response"],
+    { time_series?: { soe: number }[] }
+  >;
+};
+export type SavingsHistoryResponse = {
+  response: Extract<
+    GetApi1EnergySitesByIdCalendarHistoryResponse["response"],
+    unknown[]
+  >;
+  count?: GetApi1EnergySitesByIdCalendarHistoryResponse["count"];
+};
+
+type CalendarHistoryResponses = {
+  backup: BackupHistoryResponse;
+  energy: EnergyHistoryResponse;
+  self_consumption: SelfConsumptionHistoryResponse;
+  power: PowerHistoryResponse;
+  soe: SoeHistoryResponse;
+  savings: SavingsHistoryResponse;
 };
 
 // The site info response bundles tariff data alongside unrelated settings/asset fields.
@@ -202,21 +237,95 @@ export class TeslemetryEnergyApi extends EventEmitter {
   ): Promise<EnergyHistoryResponse | undefined>;
 
   /**
-   * Returns the backup (off-grid) event history of the site or the energy measurements of the site, aggregated to the requested period.
+   * Returns the shares of home usage supplied by solar and by the battery, in whole percent.
+   * Tesla does not document this kind: it may change without notice or be missing for a site.
+   * @param kind Type of history to retrieve - "self_consumption"
+   * @param period Aggregation period
+   * @param start_date Start date for the data range (string, Date, or undefined - defaults to start of today)
+   * @param end_date End date for the data range (string, Date, or undefined - defaults to end of today)
+   * @param time_zone IANA Time zone for the data range
+   * @return Promise to an object with response containing the shares
+   */
+  public async getCalendarHistory(
+    kind: "self_consumption",
+    period: "day" | "week" | "month" | "year",
+    start_date?: DateInput,
+    end_date?: DateInput,
+    time_zone?: string,
+  ): Promise<SelfConsumptionHistoryResponse | undefined>;
+
+  /**
+   * Returns the site's solar, battery, grid, grid services and generator power readings, in watts.
+   * Tesla does not document this kind: it may change without notice or be missing for a site.
+   * @param kind Type of history to retrieve - "power"
+   * @param period Aggregation period
+   * @param start_date Start date for the data range (string, Date, or undefined - defaults to start of today)
+   * @param end_date End date for the data range (string, Date, or undefined - defaults to end of today)
+   * @param time_zone IANA Time zone for the data range
+   * @return Promise to an object with response containing the power readings
+   */
+  public async getCalendarHistory(
+    kind: "power",
+    period: "day" | "week" | "month" | "year",
+    start_date?: DateInput,
+    end_date?: DateInput,
+    time_zone?: string,
+  ): Promise<PowerHistoryResponse | undefined>;
+
+  /**
+   * Returns the battery's state of energy readings, in percent.
+   * Tesla does not document this kind: it may change without notice or be missing for a site.
+   * @param kind Type of history to retrieve - "soe"
+   * @param period Aggregation period
+   * @param start_date Start date for the data range (string, Date, or undefined - defaults to start of today)
+   * @param end_date End date for the data range (string, Date, or undefined - defaults to end of today)
+   * @param time_zone IANA Time zone for the data range
+   * @return Promise to an object with response containing the state of energy readings
+   */
+  public async getCalendarHistory(
+    kind: "soe",
+    period: "day" | "week" | "month" | "year",
+    start_date?: DateInput,
+    end_date?: DateInput,
+    time_zone?: string,
+  ): Promise<SoeHistoryResponse | undefined>;
+
+  /**
+   * Returns Tesla's estimate of the money saved, from the customer's rate plan. The response is a list, and the meaning of its `cost` is unknown.
+   * Tesla does not document this kind: it may change without notice or be missing for a site.
+   * @param kind Type of history to retrieve - "savings"
+   * @param period Aggregation period
+   * @param start_date Start date for the data range (string, Date, or undefined - defaults to start of today)
+   * @param end_date End date for the data range (string, Date, or undefined - defaults to end of today)
+   * @param time_zone IANA Time zone for the data range
+   * @return Promise to an object with response containing the list of savings and its count
+   */
+  public async getCalendarHistory(
+    kind: "savings",
+    period: "day" | "week" | "month" | "year",
+    start_date?: DateInput,
+    end_date?: DateInput,
+    time_zone?: string,
+  ): Promise<SavingsHistoryResponse | undefined>;
+
+  /**
+   * Returns one kind of history of the site for the requested period.
    * @param kind Type of history to retrieve
    * @param period Aggregation period
    * @param start_date Start date for the data range (string, Date, or undefined - defaults to start of today)
    * @param end_date End date for the data range (string, Date, or undefined - defaults to end of today)
    * @param time_zone IANA Time zone for the data range
-   * @return Promise to an object with response containing backup event history or energy measurements aggregated by period
+   * @return Promise to an object with response containing the requested kind of history
    */
   public async getCalendarHistory(
-    kind: "backup" | "energy",
+    kind: keyof CalendarHistoryResponses,
     period: "day" | "week" | "month" | "year",
     start_date?: DateInput,
     end_date?: DateInput,
     time_zone?: string,
-  ): Promise<BackupHistoryResponse | EnergyHistoryResponse | undefined> {
+  ): Promise<
+    CalendarHistoryResponses[keyof CalendarHistoryResponses] | undefined
+  > {
     const { data } = await getApi1EnergySitesByIdCalendarHistory({
       query: {
         kind,
@@ -227,7 +336,9 @@ export class TeslemetryEnergyApi extends EventEmitter {
       path: { id: this.siteId },
       client: this.root.client,
     });
-    return data as BackupHistoryResponse | EnergyHistoryResponse | undefined;
+    return data as
+      | CalendarHistoryResponses[keyof CalendarHistoryResponses]
+      | undefined;
   }
 
   /**
