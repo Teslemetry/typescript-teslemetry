@@ -15,8 +15,9 @@ export type Instance = {
 
 export const instances = new Map<string, Instance>();
 
-/** Every Teslemetry request carries the access token as `?token=...`, so no
- *  URL may reach a log with its query string intact. */
+/** The access token travels only in the Authorization header. Strip query
+ *  strings anyway, so a URL that ever carries `?token=` cannot put it in a
+ *  log. */
 function stripUrlQueries(text: string): string {
   return text
     .replace(/(\bhttps?:\/\/[^\s?#"'<>]+)\?[^\s"'<>]*/gi, "$1")
