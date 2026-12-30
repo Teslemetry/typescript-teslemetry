@@ -235,8 +235,8 @@ class SilenceWatchdog {
   public error: Error | undefined;
 
   /** @param parent The connect loop's signal, which also ends the attempt.
-   *  Forwarded by hand because AbortSignal.any arrived in Node 18.17, and the
-   *  packages built on this one support Node from 18.0. */
+   *  Forwarded by hand because AbortSignal.any arrived in Node 18.17, and
+   *  this package declares no minimum Node version. */
   constructor(private parent: AbortSignal) {
     if (parent.aborted) this.controller.abort();
     else parent.addEventListener("abort", this.onParentAbort, { once: true });
