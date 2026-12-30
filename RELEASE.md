@@ -20,10 +20,8 @@ On npm, each package's trusted publisher names this repository, `publish.yml` an
 
 ### Recovery from an interrupted publish
 
-`changeset publish` (`ci:publish`) is safe to re-run: it walks each workspace package, compares its `package.json` version against what's already on npm, and only publishes versions that aren't there yet. If the `release` job fails or is cancelled partway through a multi-package publish (e.g. network blip after package A publishes but before package B does), simply re-running the workflow (re-push, or `gh workflow run publish.yml`) picks up where it left off - already-published versions are skipped, not re-published or errored on.
+`changeset publish` (`ci:publish`) is safe to re-run: it walks each workspace package, compares its `package.json` version against what's already on npm, and only publishes versions that aren't there yet. If the `release` job fails or is cancelled partway through a multi-package publish (e.g. network blip after package A publishes but before package B does), re-running the failed run (`gh run rerun <run-id> --failed`) picks up where it left off - already-published versions are skipped, not re-published or errored on.
 
 If the failure happened before `changeset publish` ran (build/install/typecheck failure), nothing was published; fix the underlying issue and re-run - `validate` re-runs from scratch since there is no partial-success state to preserve.
 
 If the failure happened *during* `changesets/action`'s version-PR step (rare - it only opens/updates a PR, no publish), the version-PR branch changesets maintains is idempotent to regenerate; delete the stray branch/PR if it's in a bad state and let the next `main` push recreate it.
-
-There is no manual-tag release path anymore (the old `git tag`-based flow this doc previously described does not match `publish.yml`); do not hand-push tags to trigger a release.
