@@ -1,7 +1,7 @@
 /** Exact SSE wire event names accepted by the `topics` query parameter on
  *  `GET /sse/:id?`. Mirrors the API's closed allowlist - keep in sync with
- *  the server's `SSE_TOPICS` (api repo `src/lib/sseTopics.ts`) whenever a
- *  new wire event is added. */
+ *  `BusinessTopics` in the backend repository's `internal/stream/topics.go`
+ *  whenever a new wire event is added. */
 export const SSE_TOPICS = [
   "state",
   "data",
