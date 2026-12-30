@@ -33,7 +33,7 @@ To make a change: branch, edit, `pnpm build`, `pnpm changeset`, commit (includin
 
 ## `@teslemetry/node-red-contrib-teslemetry`
 
-- New backend telemetry fields need no code here (the signal node's dropdown comes from `getFields()`). Only new SDK **commands** or missing **streams** are real gaps. Do not reimplement threshold or transition logic that core `switch`/`change`/`function` nodes can compose.
+- New backend telemetry fields need no code here (the signal node's dropdown comes from `getFields()`). New commands need no code either: both command nodes run every entry of `VEHICLE_COMMANDS`/`ENERGY_COMMANDS`, which `pnpm --filter @teslemetry/api client` regenerates. Keep a command not approved for the integrations in the generator's `NOT_OFFERED`. Only missing **streams** are real gaps. Do not reimplement threshold or transition logic that core `switch`/`change`/`function` nodes can compose.
 
 ## `@teslemetry/n8n-nodes-teslemetry`
 

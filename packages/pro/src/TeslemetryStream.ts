@@ -170,12 +170,8 @@ const MAX_BACKOFF_SECONDS = 60;
  *  a lost Wi-Fi link) is not reported by the network itself. */
 const SILENCE_TIMEOUT_SECONDS = 30;
 
-/** The stream's query. `local`, `na_cursor`, `eu_cursor` and any other
- *  `<region>_cursor` are declared here until the public spec, and so the
- *  generated query type, carries them. */
-type SseQuery = NonNullable<GetSseById_Data["query"]> & {
-  local?: boolean;
-} & { [regionCursor: `${string}_cursor`]: string };
+/** The stream's query. The spec names `na_cursor` and `eu_cursor`; a region added later uses the same `<region>_cursor` form. */
+type SseQuery = NonNullable<GetSseById_Data["query"]> & { [regionCursor: `${string}_cursor`]: string };
 
 /** The regions a first connection names with no position yet. Sending any
  *  `<region>_cursor` is what makes the server stamp every event's cursor with

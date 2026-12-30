@@ -9,8 +9,7 @@ import type { TeslemetryVehicleApi } from "./TeslemetryVehicleApi.js";
 import type { TeslemetryVehicleStream } from "./TeslemetryVehicleStream.js";
 import type { TeslemetryEnergySiteStream } from "./TeslemetryEnergySiteStream.js";
 
-/** A region in lower case: `na` or `eu` today, but other values may come.
- *  Declared here until the public spec, and so the generated types, carry it. */
+/** A region in lower case: `na` or `eu` today, but other values may come. */
 export type SseRegion = "na" | "eu" | (string & {});
 /** The per-event region a server sent before `vehicle_metadata` replaced it.
  *  Read only for a vehicle with no metadata on the connection. */
@@ -19,17 +18,8 @@ type SseRegionMember = { region?: SseRegion };
 /** Facts about one vehicle that hold for the rest of the connection, or until
  *  the next `vehicle_metadata` for that vehicle replaces them. The server sends
  *  it before the vehicle's first event and again before a cursor of another
- *  region. Declared here until the public spec, and so the generated types,
- *  carry it. */
-export type SseVehicleMetadata = {
-  vehicle_metadata: {
-    /** The region whose cache this vehicle's `cursor` values count. */
-    region?: SseRegion;
-    [key: string]: unknown;
-  };
-  vin: string;
-  createdAt: string;
-};
+ *  region. */
+export type SseVehicleMetadata = Extract<GetSseById_Response, { vehicle_metadata: unknown }>;
 
 // Helper to extract members from the union
 type ExtractSse<T> = Extract<GetSseById_Response, T> & SseRegionMember;

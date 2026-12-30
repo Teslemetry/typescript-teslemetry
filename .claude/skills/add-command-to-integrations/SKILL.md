@@ -1,24 +1,21 @@
 ---
 name: add-command-to-integrations
-description: Use when a new @teslemetry/api vehicle or energy command method must reach the integrations - wire it into the Node-RED command nodes, the n8n operations and, if a HomeKit control fits, homebridge.
+description: Use when a new Teslemetry vehicle or energy command must reach the integrations - offer it in Node-RED through the command catalog, add the n8n operation and, if a HomeKit control fits, wire homebridge.
 ---
 
 # Add an SDK command to the integrations
 
 Only **commands** (writes) need this. A new telemetry field needs no code: the Node-RED signal node and the n8n Trigger's Signal event read `getFields()`. Reads are already covered by `vehicleData()`/`getLiveStatus()`/`getSiteInfo()`.
 
-1. **SDK method first.** The method must exist on `TeslemetryVehicleApi`/`TeslemetryEnergyApi`. If it does not, use the `regenerate-api-client` skill.
+1. **SDK method.** homebridge calls a method on `TeslemetryVehicleApi`/`TeslemetryEnergyApi`; if it is missing, use the `regenerate-api-client` skill. Node-RED needs only the command catalog, and n8n only the endpoint.
 
-2. **Node-RED** (`packages/node-red-contrib-teslemetry`):
-   - Add a `case "<method>":` to the `switch (command)` in `src/nodes/teslemetry-vehicle-command.ts` (energy: `teslemetry-energy-command.ts`).
-   - Arguments come from the top level of `msg` (`msg.percent`), not `msg.payload`. Validate them with `validateParameters(msg, {...})` from `src/validation.ts` before the call. Convert user-friendly forms there (see `timeToMinutesOfDay()`).
-   - Do not handle `result: false`: `checkCommandResult()` already throws on a refusal that is not benign.
-   - Add an `<option value="<method>">Label (msg.arg)</option>` to the Command list in the matching `.html`. Name the `msg` properties in the label. Document new inputs in the `data-help-name` section.
-   - Add the command to the command list in `README.md`.
-   - Add a case to `test/teslemetry-vehicle-command.test.ts` (or `teslemetry-energy-command.test.ts`).
+2. **Node-RED**: both command nodes list and run every entry of `VEHICLE_COMMANDS`/`ENERGY_COMMANDS`, with a field for each argument, read from `msg.payload` by default.
+   - `pnpm --filter @teslemetry/api client` adds every new command in the public spec. Read the diff of `commands.gen.ts` and put each command not approved for the integrations in `NOT_OFFERED` in `generate-command-catalog.ts`.
+   - Add a test and a `@teslemetry/node-red-contrib-teslemetry` changeset.
+   - Add no `case` and no `<option>`: those hold earlier names and the reads outside the catalog. Write code only for a command the local gateway also takes (`src/localCommands.ts`), or one whose refusal comes back as a success (see `checkIslandResult()`).
 
 3. **n8n** (`packages/n8n-nodes-teslemetry`):
-   - The package does not use `@teslemetry/api` (n8n's verification forbids it); it calls the endpoint itself through `teslemetryRequest()` in `nodes/shared.ts`. Copy the path and body from the SDK method.
+   - The package does not use `@teslemetry/api` (n8n's verification forbids it); it calls the endpoint itself through `teslemetryRequest()` in `nodes/shared.ts`. Take the path and body from the command's entry in `packages/api/src/commands.gen.ts`.
    - In `nodes/TeslemetryVehicle/TeslemetryVehicle.node.ts` (energy: `nodes/TeslemetryEnergy/TeslemetryEnergy.node.ts`), add an `options` entry (`name`, `value`, `action`) to the operation list of the matching resource, keeping it alphabetical.
    - Add one property per argument, shown only for that operation with `displayOptions: { show: { operation: ['<method>'] } }`.
    - Add an `OPERATIONS` entry that builds the request (`command('<endpoint>', (param) => ({ ... }))` for `command/<endpoint>`). Read arguments with `param('<name>')`.
