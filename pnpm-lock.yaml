@@ -35,8 +35,8 @@ importers:
         specifier: ^17.2.3
         version: 17.2.3
       tesla-fleet-api:
-        specifier: ^0.4.0
-        version: 0.4.0
+        specifier: ^0.13.0
+        version: 0.13.0
       tsdown:
         specifier: ^0.22.4
         version: 0.22.4(tsx@4.20.6)(typescript@6.0.3)(unrun@0.2.11(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1))
@@ -126,8 +126,8 @@ importers:
         specifier: ^17.2.3
         version: 17.4.2
       tesla-fleet-api:
-        specifier: ^0.4.0
-        version: 0.4.0
+        specifier: ^0.13.0
+        version: 0.13.0
       tsdown:
         specifier: ^0.22.4
         version: 0.22.4(tsx@4.20.6)(typescript@6.0.3)(unrun@0.2.11(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1))
@@ -3042,12 +3042,12 @@ packages:
     resolution: {integrity: sha512-+PmQX0PiAYPMeVYe237LJAYvOMYW1j2rH5YROyS3b4CTVJum34HfRvKvAzozHAQG0TnHNdUfY9nCeUyRAs//cw==}
     engines: {node: '>=14.16'}
 
-  '@teslemetry/tesla-protocol@6.0.0':
-    resolution: {integrity: sha512-WZWiyveXWjSYnOn3w6G/Ts6zKmNes7xekSz9LCyPRapWl764YY5Mb7MmEWCS8S3Pw2XgiHHekReqeYixkGCXDA==}
-    engines: {node: '>=20'}
-
   '@teslemetry/tesla-protocol@6.1.0':
     resolution: {integrity: sha512-m/vDAzy0MWBJQ5RrdZRYXq3QCLloYiy1L9PDw6DKtCiBzyOIl2i+kh9iWcgu1jvletlppRy+k85zL9PI3uQ1JA==}
+    engines: {node: '>=20'}
+
+  '@teslemetry/tesla-protocol@6.3.2':
+    resolution: {integrity: sha512-6yd6gj1tJA7+2f1/eO3G996DO8i5mz3U+u4j5PwZbkPAO8k+kr2B6hHyUim85QjD+C2oHlFW9pTALMS9ah3AuQ==}
     engines: {node: '>=20'}
 
   '@thednp/dommatrix@3.1.2':
@@ -7929,9 +7929,14 @@ packages:
     resolution: {integrity: sha512-wK0Ri4fOGjv/XPy8SBHZChl8CM7uMc5VML7SqiQ0zG7+J5Vr+RMQDoHa2CNT6KHUnTGIXH34UDMkPzAUyapBZg==}
     engines: {node: '>=8'}
 
-  tesla-fleet-api@0.4.0:
-    resolution: {integrity: sha512-X6vS3Wi35MdzhibVdUhIs0s3pQfmRCjEjgC1FnqZHOAFpNxC7yrTDesFFdNe5BuR6cE7AkKNsCo4r25diO85Cw==}
+  tesla-fleet-api@0.13.0:
+    resolution: {integrity: sha512-egZsF2VpVZBomD/MyKSSNwHl9FNfTFkyibO52FCa1IfjmoF+4Wd2P97KiQ7FgWd4CZiLcICw9mR6kperejGvSA==}
     engines: {node: '>=22'}
+    peerDependencies:
+      '@stoprocent/noble': ^2.8.0
+    peerDependenciesMeta:
+      '@stoprocent/noble':
+        optional: true
 
   tesla-fleet-api@0.9.0:
     resolution: {integrity: sha512-RGMk8Zpnb9xzrGn0NDpVOkI6EaakMsG7BpkEJdwFG1BTDJgUBfNedTCKsucHsB14ryXBoaCnUMJ3k/WR133J0g==}
@@ -12840,11 +12845,11 @@ snapshots:
     dependencies:
       defer-to-connect: 2.0.1
 
-  '@teslemetry/tesla-protocol@6.0.0':
+  '@teslemetry/tesla-protocol@6.1.0':
     dependencies:
       '@bufbuild/protobuf': 2.13.0
 
-  '@teslemetry/tesla-protocol@6.1.0':
+  '@teslemetry/tesla-protocol@6.3.2':
     dependencies:
       '@bufbuild/protobuf': 2.13.0
 
@@ -18526,9 +18531,9 @@ snapshots:
 
   term-size@2.2.1: {}
 
-  tesla-fleet-api@0.4.0:
+  tesla-fleet-api@0.13.0:
     dependencies:
-      '@teslemetry/tesla-protocol': 6.0.0
+      '@teslemetry/tesla-protocol': 6.3.2
 
   tesla-fleet-api@0.9.0:
     dependencies:
