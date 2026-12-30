@@ -605,8 +605,13 @@ export const VEHICLE_COMMANDS: Record<string, CommandSpec> = {
         "name": "heater",
         "type": "number",
         "min": 0,
-        "max": 8,
-        "required": true
+        "max": 8
+      },
+      {
+        "name": "seat_position",
+        "type": "number",
+        "min": 0,
+        "max": 8
       },
       {
         "name": "level",
@@ -1554,7 +1559,10 @@ export const VEHICLE_COMMANDS: Record<string, CommandSpec> = {
           "speed_limit",
           "acceleration",
           "safety_features",
-          "curfew"
+          "curfew",
+          "browser_blocked",
+          "theater_blocked",
+          "arcade_blocked"
         ],
         "required": true
       },
@@ -1809,7 +1817,10 @@ export const VEHICLE_COMMANDS: Record<string, CommandSpec> = {
         "required": true
       }
     ],
-    "badge": "1 credit (+20 if asleep)"
+    "badge": "1 credit (+20 if asleep)",
+    "models": [
+      "Cybertruck"
+    ]
   },
   "set_lightbar_ditch": {
     "name": "set_lightbar_ditch",
@@ -1824,7 +1835,10 @@ export const VEHICLE_COMMANDS: Record<string, CommandSpec> = {
         "required": true
       }
     ],
-    "badge": "1 credit (+20 if asleep)"
+    "badge": "1 credit (+20 if asleep)",
+    "models": [
+      "Cybertruck"
+    ]
   },
   "set_lightbar_middle": {
     "name": "set_lightbar_middle",
@@ -1839,7 +1853,10 @@ export const VEHICLE_COMMANDS: Record<string, CommandSpec> = {
         "required": true
       }
     ],
-    "badge": "1 credit (+20 if asleep)"
+    "badge": "1 credit (+20 if asleep)",
+    "models": [
+      "Cybertruck"
+    ]
   },
   "set_low_power_mode": {
     "name": "set_low_power_mode",
@@ -2118,7 +2135,10 @@ export const VEHICLE_COMMANDS: Record<string, CommandSpec> = {
         "required": true
       }
     ],
-    "badge": "1 credit (+20 if asleep)"
+    "badge": "1 credit (+20 if asleep)",
+    "models": [
+      "Cybertruck"
+    ]
   },
   "set_truck_bed_light_auto": {
     "name": "set_truck_bed_light_auto",
@@ -2133,7 +2153,10 @@ export const VEHICLE_COMMANDS: Record<string, CommandSpec> = {
         "required": true
       }
     ],
-    "badge": "1 credit (+20 if asleep)"
+    "badge": "1 credit (+20 if asleep)",
+    "models": [
+      "Cybertruck"
+    ]
   },
   "set_truck_bed_light_brightness": {
     "name": "set_truck_bed_light_brightness",
@@ -2150,7 +2173,10 @@ export const VEHICLE_COMMANDS: Record<string, CommandSpec> = {
         "required": true
       }
     ],
-    "badge": "1 credit (+20 if asleep)"
+    "badge": "1 credit (+20 if asleep)",
+    "models": [
+      "Cybertruck"
+    ]
   },
   "start_light_show": {
     "name": "start_light_show",

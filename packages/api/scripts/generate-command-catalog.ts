@@ -2,6 +2,7 @@
 // live public spec so integrations can offer every command without a wrapper.
 
 import { writeFile } from "node:fs/promises";
+import { Models } from "tesla-fleet-api/const";
 import type { CommandSpec } from "../src/commands.js";
 import { field } from "./command-field.js";
 import { fetchPublicSpec, packageRoot } from "./spec.js";
@@ -20,22 +21,38 @@ const DENY = new Set([
 ]);
 
 // Left out on purpose: offering a command in the integrations is a product
-// decision, and these have not been approved.
+// decision, and these have not been approved. Listed by the path after the
+// vehicle or site, because `command/` and `custom_command/` can each have a
+// route of the same name with only one of them approved.
 const NOT_OFFERED = new Set([
-  "set_keep_on_cabin_12v_port",
-  "set_keep_on_cabin_48v_port",
-  "remote_service",
+  "custom_command/set_keep_on_cabin_12v_port",
+  "custom_command/set_keep_on_cabin_48v_port",
+  "command/close_tonneau",
+  "command/open_tonneau",
+  "command/stop_tonneau",
+  "command/keep_accessory_power_mode",
+  "command/set_low_power_mode",
+  "command/media_volume_up",
+  "command/parental_controls_activate",
+  "command/parental_controls_clear_pin_admin",
+  "command/parental_controls_deactivate",
+  "command/parental_controls_enable_setting",
+  "command/parental_controls_set_speed_limit",
+  "command/remote_service",
+  "backup_time_remaining",
+  "charger_live_status",
+  "site_status",
+  "tariff_rate",
 ]);
 
 function command(path: string, method: "get" | "post", op: any, hasPost: boolean): CommandSpec | undefined {
   const route = path.split("/").pop()!;
-  if (DENY.has(route) || NOT_OFFERED.has(route)) return;
+  if (DENY.has(route) || NOT_OFFERED.has(path.split("}/")[1])) return;
   const params: any[] = op.parameters ?? [];
   if (params.some((p) => p.in === "query" && p.required)) return;
 
   const body = op.requestBody?.content?.["application/json"]?.schema;
   const required = new Set<string>(body?.required ?? []);
-  const description: string = op.description ?? "";
   const spec: CommandSpec = {
     name: method === "get" && hasPost ? `get_${route}` : route,
     label: op.summary ?? route,
@@ -48,9 +65,9 @@ function command(path: string, method: "get" | "post", op: any, hasPost: boolean
   };
   const badge = op["x-badges"]?.[0]?.name;
   if (badge) spec.badge = badge;
-  // Until the spec marks these as data, they are only stated in the description.
-  if (description.includes("energy_site_not_paired")) spec.paired = true;
-  if (/\bCybertruck\b/.test(description)) spec.models = ["Cybertruck"];
+  // On vehicle routes the mark means the vehicle needs a virtual key, which `paired` does not describe.
+  if (path.startsWith(ENERGY_PREFIX) && op["x-requires-paired"]) spec.paired = true;
+  if (op["x-models"]) spec.models = op["x-models"].map((code: string) => Models[code]);
   return spec;
 }
 

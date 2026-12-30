@@ -42,7 +42,7 @@ export type Def4 = number | string;
 /**
  * sseCursor
  *
- * The stream position the client has received everything up to. It never goes backwards on a connection: store the last value received and send it as the `cursor` query parameter when reconnecting with the same vehicles and topics to receive only the changes since. The same cursor as GET /api/1/vehicles/{vin}/telemetry. Omitted when the stream has no new position to give; keep the last value received.
+ * The stream position the client has received everything up to, in the cache of the region named by the latest `vehicle_metadata` event of this vehicle on this connection. It never goes backwards on a connection. On a connection whose request sent neither `na_cursor` nor `eu_cursor`, only events counting the cache of the region serving the stream carry it: store the last value received and send it as the `cursor` query parameter when reconnecting with the same vehicles and topics to receive only the changes since. The same cursor as GET /api/1/vehicles/{vin}/telemetry. On a connection whose request sent `na_cursor` or `eu_cursor`, an event counting either region's cache carries that region's position: file the last value received under the region of its vehicle's latest `vehicle_metadata` and send each back as `<region>_cursor` (`na_cursor`, `eu_cursor`). Omitted when the stream has no new position to give for that region; keep the last value received.
  */
 export type Def5 = number;
 
@@ -124,7 +124,7 @@ export type Def6 = {
    */
   storm_mode_active?: boolean;
   /**
-   * ISO 8601 timestamp when this data was captured.
+   * ISO 8601 timestamp of when Tesla answered the request, not of when the readings were measured. Readings can repeat for several minutes, each time with a new timestamp.
    */
   timestamp?: string;
   /**
@@ -469,6 +469,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Total AC charger input power in kW. (Requires 2024.26)
@@ -477,6 +482,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Accessory rail state. (Requires 2026.32)
@@ -484,6 +494,11 @@ export type Def9 = {
   AccessoryRail?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If the left front seat has auto seat climate enabled. (Requires 2024.26)
@@ -491,6 +506,11 @@ export type Def9 = {
   AutoSeatClimateLeft?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If the right front seat has auto seat climate enabled. (Requires 2024.26)
@@ -498,6 +518,11 @@ export type Def9 = {
   AutoSeatClimateRight?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Indicates whether the blind spot camera is enabled. (Requires 2024.26)
@@ -505,6 +530,11 @@ export type Def9 = {
   AutomaticBlindSpotCamera?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Indicates whether automatic emergency braking is disabled. (Requires 2024.26)
@@ -512,6 +542,11 @@ export type Def9 = {
   AutomaticEmergencyBrakingOff?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * BMS operating state. (Requires 2024.26)
@@ -519,6 +554,11 @@ export type Def9 = {
   BMSState?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If the battery is actively heating itself. This may be done in cold weather or when preconditioning for supercharging. (Requires 2024.26)
@@ -526,6 +566,11 @@ export type Def9 = {
   BatteryHeaterOn?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The state of charge of the vehicle, as a percent of total battery capacity. (Requires 2024.26)
@@ -534,6 +579,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If the blindspot collision warning chime is enabled. (Requires 2024.26)
@@ -541,6 +591,11 @@ export type Def9 = {
   BlindSpotCollisionWarningChime?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Indicates BMS is fully charged. (Requires 2024.26)
@@ -548,6 +603,11 @@ export type Def9 = {
   BmsFullchargecomplete?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Status of the brake pedal. (Requires 2024.26)
@@ -555,6 +615,11 @@ export type Def9 = {
   BrakePedal?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Brake master cylinder pressure as sensed by the ESP, reported as a percentage (%) of full scale. (Requires 2024.26)
@@ -563,6 +628,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The state of charge of the battery brick with the lowest charge, as a percent of total capacity. Unconfirmed: type and description are assumed pending Tesla documentation or on-wire observation. (Requires 2026.32)
@@ -571,6 +641,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Brick voltage maximum. (Requires 2024.26)
@@ -579,6 +654,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Brick voltage minimum. (Requires 2024.26)
@@ -587,6 +667,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Semi-truck cabin accessory 12V port keep-on setting, not live port energization. (Requires 2026.32)
@@ -594,6 +679,11 @@ export type Def9 = {
   Cabin12vPortKeepOn?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Semi-truck cabin accessory 48V port keep-on setting, not live port energization. (Requires 2026.32)
@@ -601,6 +691,11 @@ export type Def9 = {
   Cabin48vPortKeepOn?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The mode of cabin overheat protection. (Requires 2024.44.25)
@@ -608,6 +703,11 @@ export type Def9 = {
   CabinOverheatProtectionMode?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The temperature limit of cabin overheat protection, represented as low, medium, or high. (Requires 2024.44.25)
@@ -615,6 +715,11 @@ export type Def9 = {
   CabinOverheatProtectionTemperatureLimit?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The model of the vehicle. (Requires 2024.26)
@@ -622,6 +727,11 @@ export type Def9 = {
   CarType?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The state of the center display. (Requires 2024.44.25)
@@ -629,6 +739,11 @@ export type Def9 = {
   CenterDisplay?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * AC charger's sensed input line current. (Requires 2024.26)
@@ -637,6 +752,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The requested amps to charge the vehicle. (Requires 2024.26)
@@ -645,6 +765,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The maximum available amps available to charge. (Requires 2024.26)
@@ -653,6 +778,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If charging is enabled. (Requires 2024.26)
@@ -660,6 +790,11 @@ export type Def9 = {
   ChargeEnableRequest?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The state of charge at which charging will terminate, as a percentage of battery capacity. While Charge On Solar is enabled, this reports the Charge On Solar upper charge limit instead, so it can differ from vehicle_data charge_state.charge_limit_soc. (Requires 2024.26)
@@ -668,6 +803,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The type of charge port installed. (Requires 2024.26)
@@ -675,6 +815,11 @@ export type Def9 = {
   ChargePort?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Indicates whether the charge port is in cold weather mode. (Requires 2024.26)
@@ -682,6 +827,11 @@ export type Def9 = {
   ChargePortColdWeatherMode?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Indicates whether the charge port door is open based only on the door potentiometer. (Requires 2024.44.25)
@@ -689,6 +839,11 @@ export type Def9 = {
   ChargePortDoorOpen?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Sensed state of the charge port latch. Early Model 3 vehicles will not latch in cold weather (below 5 degrees Celsius). (Requires 2024.26)
@@ -696,6 +851,11 @@ export type Def9 = {
   ChargePortLatch?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The number of miles being added per hour of charging, given the current charge rate. (Requires 2025.2.6)
@@ -704,6 +864,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The non-detailed charge state of the vehicle. See DetailedChargeState for detailed charge state data. (Requires 2024.26)
@@ -711,6 +876,11 @@ export type Def9 = {
   ChargeState?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The number of phases available from the connected charger. (Requires 2024.26)
@@ -719,6 +889,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * RMS value of AC charger's sensed input voltage. This field changes frequently, even when not charging. It is recommended to set minimum_delta, which is available on firmware version 2024.44.32 and later. Beginning with firmware version 2025.2.6, minimum_delta is set to 0.3 by default. (Requires 2024.44.32)
@@ -727,13 +902,23 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
-   * The type of charging cable connected to the vehicle. If no charging cable is present, Invalid will be returned. (Requires 2024.44.25)
+   * The type of charging cable connected to the vehicle. If no charging cable is present, the value is null. (Requires 2024.44.25)
    */
   ChargingCableType?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The climate keeper mode. (Requires 2024.44.25)
@@ -741,6 +926,11 @@ export type Def9 = {
   ClimateKeeperMode?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The seat cooling level requested by the front left seat. (Requires 2024.44.32)
@@ -749,6 +939,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The seat cooling level requested by the front right seat. (Requires 2024.44.32)
@@ -757,6 +952,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The following distance selected in vehicle controls. (Requires 2024.26)
@@ -764,6 +964,11 @@ export type Def9 = {
   CruiseFollowDistance?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Cruise control set point in miles per hour. (Requires 2024.26)
@@ -772,6 +977,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The maximum speed the vehicle is allowed to travel, in miles per hour. (Requires 2024.26)
@@ -780,6 +990,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The amount of energy in kWh added during a charging session. This is measured at the battery. It can be relied upon for both AC and DC charging. (Requires 2024.26)
@@ -788,6 +1003,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The kilowatts added during a DC charging session. (Requires 2024.26)
@@ -796,6 +1016,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The state of the PCS's DCDC enable line. (Requires 2024.26)
@@ -803,6 +1028,11 @@ export type Def9 = {
   DCDCEnable?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If the vehicle is defrosting due to preconditioning. (Requires 2024.44.25)
@@ -810,6 +1040,11 @@ export type Def9 = {
   DefrostForPreconditioning?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The state of the vehicle defrost. (Requires 2024.44.25)
@@ -817,6 +1052,11 @@ export type Def9 = {
   DefrostMode?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The coordinates of the current navigation route's destination. If no navigation destination is set, Invalid will be returned. (Requires 2024.26)
@@ -824,6 +1064,11 @@ export type Def9 = {
   DestinationLocation?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The name of the active navigation destination. If no destination is present, Invalid will be reported. (Requires 2024.26)
@@ -831,6 +1076,11 @@ export type Def9 = {
   DestinationName?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The detailed charge state, rather than ChargeState which provides little detail. This field is added in firmware version 2024.38. (Requires 2024.38)
@@ -838,6 +1088,11 @@ export type Def9 = {
   DetailedChargeState?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Front drive inverter motor speed normalized at axle level, in radians per second. (Requires 2024.26)
@@ -846,6 +1101,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Rear drive inverter motor speed normalized at axle level, in radians per second. (Requires 2024.26)
@@ -854,6 +1114,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Rear Left drive inverter motor speed normalized at axle level, in radians per second. (Requires 2024.26)
@@ -862,6 +1127,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Rear Right drive inverter motor speed normalized at axle level, in radians per second. (Requires 2024.26)
@@ -870,6 +1140,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Front drive inverter heatsink temperature in degrees Celsius. (Requires 2024.26)
@@ -878,6 +1153,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Rear drive inverter heatsink temperature in degrees Celsius. (Requires 2024.26)
@@ -886,6 +1166,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Rear left drive inverter heatsink temperature in degrees Celsius. (Requires 2024.26)
@@ -894,6 +1179,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Rear right drive inverter heatsink temperature, in Celsius. (Requires 2024.26)
@@ -902,6 +1192,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Front drive inverter measured outlet temperature, in Celsius. (Requires 2024.26)
@@ -910,6 +1205,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Rear drive inverter measured outlet temperature, in Celsius. (Requires 2024.26)
@@ -918,6 +1218,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Rear left drive inverter measured outlet temperature, in Celsius. (Requires 2024.26)
@@ -926,6 +1231,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Rear right drive inverter measured outlet temperature, in Celsius. (Requires 2024.26)
@@ -934,6 +1244,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Front drive inverter motor current, in amps. (Requires 2024.26)
@@ -942,6 +1257,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Rear drive inverter motor current, in amps. (Requires 2024.26)
@@ -950,6 +1270,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Rear Left drive inverter motor current, in amps. (Requires 2024.26)
@@ -958,6 +1283,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Rear Right drive inverter motor current, in amps. (Requires 2024.26)
@@ -966,6 +1296,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Torque command to secondary drive unit, in Nm. (Requires 2024.26)
@@ -974,6 +1309,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Front drive inverter state. (Requires 2024.26)
@@ -981,6 +1321,11 @@ export type Def9 = {
   DiStateF?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Rear drive inverter state. (Requires 2024.26)
@@ -988,6 +1333,11 @@ export type Def9 = {
   DiStateR?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Rear Left drive inverter state. (Requires 2024.26)
@@ -995,6 +1345,11 @@ export type Def9 = {
   DiStateREL?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Rear Right drive inverter state. (Requires 2024.26)
@@ -1002,6 +1357,11 @@ export type Def9 = {
   DiStateRER?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Front Drive Unit stator temperature, in Celsius. (Requires 2024.26)
@@ -1010,6 +1370,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Rear Drive Unit stator temperature in degrees Celsius. (Requires 2024.26)
@@ -1018,6 +1383,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Rear Left Drive Unit stator temperature in degrees Celsius. (Requires 2024.26)
@@ -1026,6 +1396,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Rear Right Drive Unit stator temperature in degrees Celsius. (Requires 2024.26)
@@ -1034,6 +1409,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Actual torque the front drive unit is controlling to referred to the axle/wheel, in newton-metres. (Requires 2024.26)
@@ -1042,6 +1422,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Actual torque the rear drive unit is controlling to referred to the axle/wheel, in newton-metres. (Requires 2024.26)
@@ -1050,6 +1435,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Actual torque the rear left drive unit is controlling to referred to the axle/wheel, in newton-metres. (Requires 2024.26)
@@ -1058,6 +1448,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Actual torque the rear right drive unit is controlling to referred to the axle/wheel, in newton-metres. (Requires 2024.26)
@@ -1066,6 +1461,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Torque commanded to the drive unit, referred to the axle/wheel, in newton-metres. (Requires 2024.26)
@@ -1074,6 +1474,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Front drive inverter measured battery voltage in volts. (Requires 2024.26)
@@ -1082,6 +1487,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Rear drive inverter measured battery voltage in volts. (Requires 2024.26)
@@ -1090,6 +1500,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Rear left drive inverter measured battery voltage in volts. (Requires 2024.26)
@@ -1098,6 +1513,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Rear right drive inverter measured battery voltage, in volts. (Requires 2024.26)
@@ -1106,6 +1526,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The doors which are currently open. This field has passenger front and driver rear doors swapped in firmware versions prior to 2024.44.32. (Requires 2024.26)
@@ -1113,6 +1538,11 @@ export type Def9 = {
   DoorState?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * On/Off state of drive power state. (Requires 2024.26)
@@ -1120,6 +1550,11 @@ export type Def9 = {
   DriveRail?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Indication that the driver has unbuckled their seat belt. (Requires 2024.26)
@@ -1127,6 +1562,11 @@ export type Def9 = {
   DriverSeatBelt?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Driver presence, determined by combination of sources depending on platform. (Requires 2024.26)
@@ -1134,6 +1574,11 @@ export type Def9 = {
   DriverSeatOccupied?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The efficiency package of the vehicle. This is returned as a string since possible values vary by vehicle model and platform. (Requires 2024.44.25)
@@ -1141,6 +1586,11 @@ export type Def9 = {
   EfficiencyPackage?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If emergence lane keep assist is enabled. (Requires 2024.26)
@@ -1148,6 +1598,11 @@ export type Def9 = {
   EmergencyLaneDepartureAvoidance?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The nominal energy remaining in the battery pack, measured in kWh. (Requires 2024.26)
@@ -1156,6 +1611,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The estimated range of the vehicle given its current state of charge, in miles. Takes driving conditions into account. (Requires 2024.26)
@@ -1164,6 +1624,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The number of hours until reaching the desired state of charge. Desired state of charge is defined by ChargeLimitSoc. (Requires 2024.44.25)
@@ -1172,6 +1637,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If this vehicle is classified as a Europe vehicle. (Requires 2024.44.25)
@@ -1179,6 +1649,11 @@ export type Def9 = {
   EuropeVehicle?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The expected energy percentage upon arriving at destination. If no navigation destination is set, Invalid will be returned. (Requires 2024.44.25)
@@ -1187,6 +1662,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The exterior color of the vehicle. (Requires 2024.26)
@@ -1194,6 +1674,11 @@ export type Def9 = {
   ExteriorColor?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Is a fast charger is present. (Requires 2024.26)
@@ -1201,6 +1686,11 @@ export type Def9 = {
   FastChargerPresent?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The type of fast charger connected to the vehicle. (Requires 2024.44.25)
@@ -1208,6 +1698,11 @@ export type Def9 = {
   FastChargerType?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The state of the front driver window. (Requires 2024.26)
@@ -1215,6 +1710,11 @@ export type Def9 = {
   FdWindow?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The forward collision sensitivity selected in vehicle settings. (Requires 2024.26)
@@ -1222,6 +1722,11 @@ export type Def9 = {
   ForwardCollisionWarning?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The state of the front passenger window. (Requires 2024.26)
@@ -1229,6 +1734,11 @@ export type Def9 = {
   FpWindow?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Detects the current operating gear reported by the drive inverter. (Requires 2024.26)
@@ -1236,6 +1746,11 @@ export type Def9 = {
   Gear?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The estimated accuracy of the vehicle's GPS-reported location, in meters. Unconfirmed: type and description are assumed pending Tesla documentation or on-wire observation. (Requires 2026.32)
@@ -1244,6 +1759,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The orientation of the vehicle in degrees. 0 represents North, 90 represents East, etc. (Requires 2024.26)
@@ -1252,6 +1772,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If GPS lock is acquired. (Requires 2024.26)
@@ -1259,6 +1784,11 @@ export type Def9 = {
   GpsState?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The estimated grade (slope) of the road the vehicle is on, as a percent. Positive values indicate an uphill grade, negative values indicate a downhill grade. Unconfirmed: type and description are assumed pending Tesla documentation or on-wire observation. (Requires 2026.32)
@@ -1267,6 +1797,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If guest mode is enabled. (Requires 2024.26)
@@ -1274,6 +1809,11 @@ export type Def9 = {
   GuestModeEnabled?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The state of guest mode. (Requires 2024.26)
@@ -1281,6 +1821,11 @@ export type Def9 = {
   GuestModeMobileAccessState?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The number of nearby homelink devices. (Requires 2024.44.25)
@@ -1289,6 +1834,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If a homelink device is nearby. (Requires 2024.44.25)
@@ -1296,6 +1846,11 @@ export type Def9 = {
   HomelinkNearby?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If climate is operating with A/C, otherwise its fans only. (Requires 2024.44.25)
@@ -1303,6 +1858,11 @@ export type Def9 = {
   HvacACEnabled?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The state of HVAC auto mode. (Requires 2024.44.25)
@@ -1310,6 +1870,11 @@ export type Def9 = {
   HvacAutoMode?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The HVAC fan speed. (Requires 2024.44.25)
@@ -1318,6 +1883,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Cabin airflow blower set speed segment. (Requires 2024.44.25)
@@ -1326,6 +1896,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The requested temperature for the left front side of the vehicle. Reported in celsius. This differs slightly from the equivalent vehicle_data fields as it is based on the side of the vehicle instead of passenger/driver. (Requires 2024.44.25)
@@ -1334,6 +1909,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The state of the HVAC (Climate) system. (Requires 2024.44.25)
@@ -1341,6 +1921,11 @@ export type Def9 = {
   HvacPower?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The requested temperature for the right front side of the vehicle. Reported in celsius. This differs slightly from the equivalent vehicle_data fields as it is based on the side of the vehicle instead of passenger/driver. (Requires 2024.44.25)
@@ -1349,6 +1934,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If the steering wheel heat is set to auto. (Requires 2024.44.25)
@@ -1356,6 +1946,11 @@ export type Def9 = {
   HvacSteeringWheelHeatAuto?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The level of steering wheel heat. (Requires 2024.44.25)
@@ -1364,6 +1959,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The state of the high voltage interlock. (Requires 2024.26)
@@ -1371,6 +1971,11 @@ export type Def9 = {
   Hvil?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The current range of the vehicle, assuming ideal conditions (speed, weather, etc), in miles. (Requires 2024.26)
@@ -1379,6 +1984,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Estimated temperature of the cabin (in Celsius). This field frequently changes in small increments and setting a minimum delta is recommended. This field frequently changes in small increments and setting a minimum delta is recommended. (Requires 2024.26)
@@ -1387,6 +1997,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Resistance between HV bus and chassis, in kilohms. (Requires 2024.26)
@@ -1395,6 +2010,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The lane assist level selected in vehicle settings. (Requires 2024.26)
@@ -1402,6 +2022,11 @@ export type Def9 = {
   LaneDepartureAvoidance?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The lateral acceleration of the vehicle measured in Gs. (Requires 2024.26)
@@ -1410,6 +2035,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Total energy charged into the battery pack in kWh, over the vehicle's lifetime. Unconfirmed: type and description are assumed pending Tesla documentation or on-wire observation. (Requires 2026.32)
@@ -1418,6 +2048,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Total energy gained from regeneration in kWh. (Requires 2024.26)
@@ -1426,6 +2061,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Total energy-lost kWh count during discharging. (Requires 2024.26)
@@ -1434,6 +2074,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If the vehicle's hazard lights are activated. (Requires 2025.2.6)
@@ -1441,6 +2086,11 @@ export type Def9 = {
   LightsHazardsActive?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If the vehicle's high beams are activated. (Requires 2025.2.6)
@@ -1448,6 +2098,11 @@ export type Def9 = {
   LightsHighBeams?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The state of turn signals. Left, right, both, none. (Requires 2025.2.6)
@@ -1455,6 +2110,11 @@ export type Def9 = {
   LightsTurnSignal?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If the vehicle is located at a favorite location of the active driver profile. (Requires 2024.44.32)
@@ -1462,6 +2122,11 @@ export type Def9 = {
   LocatedAtFavorite?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If the vehicle is located at the active driver profile's saved home location. (Requires 2024.44.32)
@@ -1469,6 +2134,11 @@ export type Def9 = {
   LocatedAtHome?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If the vehicle is located at the active driver profile's saved work location. (Requires 2024.44.32)
@@ -1476,6 +2146,11 @@ export type Def9 = {
   LocatedAtWork?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The latitude and longitude of the vehicle. Beginning with firmware version 2025.2.6, specifying minimum delta for location values is possible. Changes in distance are measured in meters. (Requires 2024.26)
@@ -1483,6 +2158,15 @@ export type Def9 = {
   Location?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * The smallest change that is sent.
+     */
+    minimum_delta?: unknown;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If the vehicle is locked. (Requires 2024.26)
@@ -1490,6 +2174,11 @@ export type Def9 = {
   Locked?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The longitudinal acceleration of the vehicle measured in Gs. (Requires 2024.26)
@@ -1498,6 +2187,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The maximum speed needed to reach the navigation destination on time, in miles per hour. If no navigation destination is set, Invalid will be returned. Unconfirmed: type and description are assumed pending Tesla documentation or on-wire observation. (Requires 2026.32)
@@ -1506,6 +2200,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The volume of in-cabin audio measured from 0-10.333. (Requires 2025.2.6)
@@ -1514,6 +2213,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The size of volume increments or decrements. (Requires 2025.2.6)
@@ -1522,6 +2226,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The maximum volume available to be selected. (Requires 2025.2.6)
@@ -1530,6 +2239,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The album of the current track. (Requires 2025.2.6)
@@ -1537,6 +2251,11 @@ export type Def9 = {
   MediaNowPlayingAlbum?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The artist of the current track. (Requires 2025.2.6)
@@ -1544,6 +2263,11 @@ export type Def9 = {
   MediaNowPlayingArtist?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The length of the current track measured in milliseconds. For radio stations which do not have a duration, 18000000 is reported. (Requires 2025.2.6)
@@ -1552,6 +2276,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The playback position in the current track, measured in milliseconds. The value returned while listening to a radio station may be nonsensical. (Requires 2025.2.6)
@@ -1560,6 +2289,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The station playing media. (Requires 2025.2.6)
@@ -1567,6 +2301,11 @@ export type Def9 = {
   MediaNowPlayingStation?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The title of the current track. (Requires 2025.2.6)
@@ -1574,6 +2313,11 @@ export type Def9 = {
   MediaNowPlayingTitle?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The source actively being used for playing media. (Requires 2025.2.6)
@@ -1581,6 +2325,11 @@ export type Def9 = {
   MediaPlaybackSource?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The state of media playback. (Requires 2025.2.6)
@@ -1588,6 +2337,11 @@ export type Def9 = {
   MediaPlaybackStatus?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The total number of miles driven since the Self-Driving statistics were reset. A reset may occur for certain software updates, car computer replacement, factory reset, or other triggers. (Requires 2025.44.25.5)
@@ -1596,6 +2350,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The miles until arriving at the navigation destination. If no navigation destination is set, Invalid will be returned. (Requires 2024.26)
@@ -1604,6 +2363,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The minutes until arriving at the navigation destination. If no navigation destination is set, Invalid will be returned. (Requires 2024.26)
@@ -1612,6 +2376,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The maximum thermistor temperature in degrees Celsius. (Requires 2024.26)
@@ -1620,6 +2389,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The minimum thermistor temperature in degrees Celsius. (Requires 2024.26)
@@ -1628,6 +2402,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The nominal full capacity of the battery pack, measured in kWh. Unconfirmed: type and description are assumed pending Tesla documentation or on-wire observation. (Requires 2026.32)
@@ -1636,6 +2415,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If the battery does not have enough power available to heat itself. (Requires 2024.26)
@@ -1643,6 +2427,11 @@ export type Def9 = {
   NotEnoughPowerToHeat?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Brick number with maximum voltage (1 indexed). (Requires 2024.26)
@@ -1651,6 +2440,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Brick number with minimum voltage (1 indexed). (Requires 2024.26)
@@ -1659,6 +2453,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The max thermistor temperature module ID. (Requires 2024.26)
@@ -1667,6 +2466,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The min thermistor temperature module ID. (Requires 2024.26)
@@ -1675,6 +2479,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The number of miles the vehicle has driven. (Requires 2024.26)
@@ -1683,6 +2492,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Report whether the offroad light bar is detected. (Requires 2024.44.25)
@@ -1690,6 +2504,11 @@ export type Def9 = {
   OffroadLightbarPresent?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The coordinates of the current navigation route's origin. (Requires 2024.26)
@@ -1697,6 +2516,11 @@ export type Def9 = {
   OriginLocation?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Filtered ambient temperature based on vehicle speed, in degrees Celsius. (Requires 2024.26)
@@ -1705,6 +2529,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Current measured at the HV contactors of the HV battery, in amperes. (Requires 2024.26)
@@ -1713,6 +2542,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Voltage measured on the battery side of the HV contactors, in volts. (Requires 2024.26)
@@ -1721,6 +2555,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The number of phone keys and key fobs paired to the vehicle. (Requires 2024.26)
@@ -1729,6 +2568,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * This field improperly reports if the 2nd row center seat belt is buckled. (Requires 2024.26)
@@ -1736,6 +2580,11 @@ export type Def9 = {
   PassengerSeatBelt?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The position of the accelerator pedal, as a percentage. (Requires 2024.26)
@@ -1744,6 +2593,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If pin to drive mode is enabled. Pin to drive requires entering a pin before shifting the vehicle out of park. (Requires 2024.26)
@@ -1751,6 +2605,11 @@ export type Def9 = {
   PinToDriveEnabled?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The number of hours remaining through Powershare. (Requires 2024.44.25)
@@ -1759,6 +2618,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Displays the current AC real power output, in kilowatts (kW), from Power Conversion System 2 (PCS2) in Vehicle-to-Everything (V2X) mode. A positive value indicates battery discharge (power flowing out of the battery). (Requires 2024.44.25)
@@ -1767,6 +2631,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The state of Powershare. (Requires 2024.44.25)
@@ -1774,6 +2643,11 @@ export type Def9 = {
   PowershareStatus?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The reason Powershare has stopped. (Requires 2024.44.25)
@@ -1781,6 +2655,11 @@ export type Def9 = {
   PowershareStopReason?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The type of Powershare currently active. (Requires 2024.44.25)
@@ -1788,6 +2667,11 @@ export type Def9 = {
   PowershareType?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If the vehicle is preconditioning. (Requires 2024.26)
@@ -1795,6 +2679,11 @@ export type Def9 = {
   PreconditioningEnabled?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The officially rated range of the vehicle given its current state of charge, in miles. (Requires 2024.26)
@@ -1803,6 +2692,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The state of the rear driver window. (Requires 2024.26)
@@ -1810,6 +2704,11 @@ export type Def9 = {
   RdWindow?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If rear defrost is enabled. (Requires 2025.2.6)
@@ -1817,6 +2716,11 @@ export type Def9 = {
   RearDefrostEnabled?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If HVAC is enabled on the rear display. (Requires 2024.44.25)
@@ -1824,6 +2728,11 @@ export type Def9 = {
   RearDisplayHvacEnabled?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The rear seat heater package installed on the vehicle. (Requires 2024.44.25)
@@ -1831,6 +2740,11 @@ export type Def9 = {
   RearSeatHeaters?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If remote start is currently active on the vehicle. Unconfirmed: type and description are assumed pending Tesla documentation or on-wire observation. (Requires 2026.32)
@@ -1838,6 +2752,11 @@ export type Def9 = {
   RemoteStartActive?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If the vehicle is being driven without a physical key. (Requires 2024.44.25)
@@ -1845,6 +2764,11 @@ export type Def9 = {
   RemoteStartEnabled?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If the vehicle is a right hand drive vehicle. (Requires 2024.44.25)
@@ -1852,6 +2776,11 @@ export type Def9 = {
   RightHandDrive?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The color of the roof. (Requires 2024.26)
@@ -1859,6 +2788,11 @@ export type Def9 = {
   RoofColor?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * A base64 encoded polyline of the active navigation route. To extract coordinates, decode the base64 and use Google's polyline decoding algorithm. Precision 6 is used. (Requires 2024.26)
@@ -1866,6 +2800,11 @@ export type Def9 = {
   RouteLine?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The number of minutes delay on the active navigation route. (Requires 2024.26)
@@ -1874,6 +2813,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The state of the rear passenger window. (Requires 2024.26)
@@ -1881,6 +2825,11 @@ export type Def9 = {
   RpWindow?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The mode for scheduled charging. (Requires 2024.26)
@@ -1888,6 +2837,11 @@ export type Def9 = {
   ScheduledChargingMode?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If a charge session is scheduled. (Requires 2024.26)
@@ -1895,6 +2849,11 @@ export type Def9 = {
   ScheduledChargingPending?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The time charging is scheduled to begin. Timestamp fields report incorrectly. Treating the reported value as Pacific Time will yield the date and time in the vehicle's timezone. (Requires 2024.26)
@@ -1902,6 +2861,11 @@ export type Def9 = {
   ScheduledChargingStartTime?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The scheduled departure time for the vehicle, which currently has a timezone issue. (Requires 2024.26)
@@ -1909,6 +2873,11 @@ export type Def9 = {
   ScheduledDepartureTime?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The level of the front left seat heater. Values range from 0 (off) to 3 (high). (Requires 2024.26)
@@ -1917,6 +2886,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The level of the rear center seat heater. Values range from 0 (off) to 3 (high). (Requires 2024.26)
@@ -1925,6 +2899,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The level of the rear left seat heater. Values range from 0 (off) to 3 (high). (Requires 2024.26)
@@ -1933,6 +2912,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The level of the rear right seat heater. Values range from 0 (off) to 3 (high). (Requires 2024.26)
@@ -1941,6 +2925,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The level of the right seat heater. Values range from 0 (off) to 3 (high). (Requires 2024.26)
@@ -1949,6 +2938,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If front seat ventilation is enabled. (Requires 2025.2.6)
@@ -1956,6 +2950,11 @@ export type Def9 = {
   SeatVentEnabled?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The total number of miles driven using Full Self-Driving since the Self-Driving statistics were reset. A reset may occur for certain software updates, car computer replacement, factory reset, or other triggers. (Requires 2025.44.25.5)
@@ -1964,6 +2963,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The customer-facing Full Self-Driving version shown in the vehicle UI and mobile app, for example v14.3.13. Only sent when the vehicle has Full Self-Driving control. (Requires 2026.44.3)
@@ -1971,6 +2975,11 @@ export type Def9 = {
   SelfDrivingSoftwareVersion?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The Semi's cruise control speed limit set point in miles per hour. Unconfirmed: type and description are assumed pending Tesla documentation or on-wire observation. (Requires 2026.32)
@@ -1979,6 +2988,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If the Semi fifth wheel is latched to a trailer kingpin. Semi-truck only. (Requires 2026.44.3)
@@ -1986,6 +3000,11 @@ export type Def9 = {
   SemiTrailerLatched?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Learned vehicle mass in kg. Semi-truck only. (Requires 2026.32)
@@ -1994,6 +3013,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Status of the Semi passenger seat position. (Requires 2024.26)
@@ -2001,6 +3025,11 @@ export type Def9 = {
   SemitruckPassengerSeatFoldPosition?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The last measured tire pressure of the Semi's middle axle left tire(s) in bar. L0 and L1 report measurements from one tire each from the dually. (Requires 2024.26)
@@ -2009,6 +3038,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The last measured tire pressure of the Semi's middle axle left tire(s) in bar. L0 and L1 report measurements from one tire each from the dually. (Requires 2024.26)
@@ -2017,6 +3051,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The last measured tire pressure of the Semi's middle axle right tire(s) in bar. R0 and R1 report measurements from one tire each from the dually. (Requires 2024.26)
@@ -2025,6 +3064,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The last measured tire pressure of the Semi's middle axle right tire(s) in bar. R0 and R1 report measurements from one tire each from the dually. (Requires 2024.26)
@@ -2033,6 +3077,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The last measured tire pressure of the Semi's rear axle left tire(s) in bar. L0 and L1 report measurements from one tire each from the dually. (Requires 2024.26)
@@ -2041,6 +3090,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The last measured tire pressure of the Semi's rear axle left tire(s) in bar. L0 and L1 report measurements from one tire each from the dually. (Requires 2024.26)
@@ -2049,6 +3103,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The last measured tire pressure of the Semi's rear axle right tire(s) in bar. R0 and R1 report measurements from one tire each from the dually. (Requires 2024.26)
@@ -2057,6 +3116,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The last measured tire pressure of the Semi's rear axle right tire(s) in bar. R0 and R1 report measurements from one tire each from the dually. (Requires 2024.26)
@@ -2065,6 +3129,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The state of the Semi's tractor park brake. (Requires 2024.26)
@@ -2072,6 +3141,11 @@ export type Def9 = {
   SemitruckTractorParkBrakeStatus?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The state of the Semi's trailer park brake. (Requires 2024.26)
@@ -2079,6 +3153,11 @@ export type Def9 = {
   SemitruckTrailerParkBrakeStatus?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The current state of sentry mode. (Requires 2024.26)
@@ -2086,6 +3165,11 @@ export type Def9 = {
   SentryMode?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If service mode is enabled. (Requires 2024.26)
@@ -2093,6 +3177,11 @@ export type Def9 = {
   ServiceMode?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If 24 hour time is preferred for displaying time. (Requires 2024.44.32)
@@ -2100,6 +3189,11 @@ export type Def9 = {
   Setting24HourTime?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The preferred unit for displaying charge range. (Requires 2024.44.32)
@@ -2107,6 +3201,11 @@ export type Def9 = {
   SettingChargeUnit?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The units the vehicle uses when displaying distance. (Requires 2024.44.32)
@@ -2114,6 +3213,11 @@ export type Def9 = {
   SettingDistanceUnit?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The preferred unit for displaying temperature data. (Requires 2024.44.32)
@@ -2121,6 +3225,11 @@ export type Def9 = {
   SettingTemperatureUnit?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The preferred unit for displaying pressure data. (Requires 2024.44.32)
@@ -2128,6 +3237,11 @@ export type Def9 = {
   SettingTirePressureUnit?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The usable state of charge of the vehicle, as a percent of total battery capacity. (Requires 2024.26)
@@ -2136,6 +3250,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If a software update is available for the vehicle. Unconfirmed: type and description are assumed pending Tesla documentation or on-wire observation. (Requires 2026.32)
@@ -2143,6 +3262,11 @@ export type Def9 = {
   SoftwareUpdateAvailable?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The percent of the software update that has been downloaded. Note: during the download of one software update, this value will go from 0-100% multiple times. (Requires 2024.44.25)
@@ -2151,6 +3275,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The number of minutes a software update is estimated to take. (Requires 2024.44.25)
@@ -2159,6 +3288,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If a software update is currently being downloaded or installed. Unconfirmed: type and description are assumed pending Tesla documentation or on-wire observation. (Requires 2026.32)
@@ -2166,6 +3300,11 @@ export type Def9 = {
   SoftwareUpdateInProgress?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The percent a software update has finished installing. Vehicles will not remain connected to Fleet Telemetry for the entire duration of a software update. (Requires 2024.44.25)
@@ -2174,6 +3313,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The time a software update is scheduled to begin installing. Timestamp fields report incorrectly. Treating the reported value as Pacific Time will yield the date and time in the vehicle's timezone. (Requires 2024.44.25)
@@ -2182,6 +3326,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The version of an available software update. (Requires 2024.44.25)
@@ -2189,6 +3338,11 @@ export type Def9 = {
   SoftwareUpdateVersion?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If speed limit mode is enabled. (Requires 2024.26)
@@ -2196,6 +3350,11 @@ export type Def9 = {
   SpeedLimitMode?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The speed assist level selected in vehicle settings. (Requires 2024.26)
@@ -2203,6 +3362,11 @@ export type Def9 = {
   SpeedLimitWarning?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The installation state of a sunroof. (Requires 2025.2.6)
@@ -2210,6 +3374,11 @@ export type Def9 = {
   SunroofInstalled?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If the current supercharging session is part of a trip plan. (Requires 2024.26)
@@ -2217,6 +3386,11 @@ export type Def9 = {
   SuperchargerSessionTripPlanner?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The number of hours until charging is complete. If the charge session is part of a trip, this is the time until ready to continue. Otherwise, this is time until the user set limit (specified by ChargeLimitSoc). (Requires 2024.26)
@@ -2225,6 +3399,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The percent the Cybertruck's tonneau cover is open. (Requires 2024.44.25)
@@ -2233,6 +3412,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The state of the Cybertruck's tonneau. (Requires 2024.44.25)
@@ -2240,6 +3424,11 @@ export type Def9 = {
   TonneauPosition?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * State of the Cybertruck's tonneau in relationship to tent mode. (Requires 2024.44.25)
@@ -2247,6 +3436,11 @@ export type Def9 = {
   TonneauTentMode?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Indicates a tire's pressure needs to be inspected and is severely out of nominal range. (Requires 2024.44.25)
@@ -2254,6 +3448,11 @@ export type Def9 = {
   TpmsHardWarnings?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The time the front left tire's pressure was last measured. Timestamp fields report incorrectly. Treating the reported value as Pacific Time will yield the date and time in the vehicle's timezone. (Requires 2024.26)
@@ -2261,6 +3460,11 @@ export type Def9 = {
   TpmsLastSeenPressureTimeFl?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The time the front right tire's pressure was last measured. Timestamp fields report incorrectly. Treating the reported value as Pacific Time will yield the date and time in the vehicle's timezone. (Requires 2024.26)
@@ -2268,6 +3472,11 @@ export type Def9 = {
   TpmsLastSeenPressureTimeFr?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The time the rear left tire's pressure was last measured. Timestamp fields report incorrectly. Treating the reported value as Pacific Time will yield the date and time in the vehicle's timezone. (Requires 2024.26)
@@ -2275,6 +3484,11 @@ export type Def9 = {
   TpmsLastSeenPressureTimeRl?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The time the rear right tire's pressure was last measured. Timestamp fields report incorrectly. Treating the reported value as Pacific Time will yield the date and time in the vehicle's timezone. (Requires 2024.26)
@@ -2282,6 +3496,11 @@ export type Def9 = {
   TpmsLastSeenPressureTimeRr?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The last measured tire pressure of the front left tire in atmospheres. (Requires 2024.26)
@@ -2290,6 +3509,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The last measured tire pressure of the front right tire in atmospheres. (Requires 2024.26)
@@ -2298,6 +3522,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The last measured tire pressure of the rear left tire in atmospheres. (Requires 2024.26)
@@ -2306,6 +3535,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The last measured tire pressure of the rear right tire in atmospheres. (Requires 2024.26)
@@ -2314,6 +3548,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * Indicates a tire's pressure needs to be inspected and is slightly out of nominal range. (Requires 2024.44.25)
@@ -2321,6 +3560,11 @@ export type Def9 = {
   TpmsSoftWarnings?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The trim of the vehicle. (Requires 2024.26)
@@ -2328,6 +3572,11 @@ export type Def9 = {
   Trim?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If valet mode is enabled. (Requires 2024.44.25)
@@ -2335,6 +3584,11 @@ export type Def9 = {
   ValetModeEnabled?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The nickname of the vehicle. (Requires 2024.26)
@@ -2342,6 +3596,11 @@ export type Def9 = {
   VehicleName?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The speed of the vehicle is miles per hour. (Requires 2024.26)
@@ -2350,6 +3609,11 @@ export type Def9 = {
     interval_seconds: number;
     resend_interval_seconds?: number;
     minimum_delta?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The current firmware version of the vehicle. In firmware versions earlier than 2024.44, this field returned the version of an available software update. This data is available through SoftwareUpdateVersion. (Requires 2024.26)
@@ -2357,6 +3621,11 @@ export type Def9 = {
   Version?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * The type of wheel installed on the vehicle. (Requires 2024.44.25)
@@ -2364,6 +3633,11 @@ export type Def9 = {
   WheelType?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
   /**
    * If the wiper heater are turned on. (Requires 2024.44.25)
@@ -2371,6 +3645,11 @@ export type Def9 = {
   WiperHeatEnabled?: {
     interval_seconds: number;
     resend_interval_seconds?: number;
+    /**
+     * Names of the fields sent with this one each time it streams.
+     */
+    include_fields?: unknown;
+    [key: string]: unknown;
   };
 };
 
@@ -2647,7 +3926,7 @@ export type Def10 = {
     minimum_delta?: number;
   } | null;
   /**
-   * The type of charging cable connected to the vehicle. If no charging cable is present, Invalid will be returned. (Requires 2024.44.25)
+   * The type of charging cable connected to the vehicle. If no charging cable is present, the value is null. (Requires 2024.44.25)
    */
   ChargingCableType?: {
     interval_seconds: number;
@@ -5447,13 +6726,25 @@ export type GetSseById_Data = {
   query?: {
     cache?: boolean;
     /**
-     * Comma-separated exact SSE wire event names to receive (state, data, alerts, errors, connectivity, vehicle_data, config, live_status, site_info, tariff_content_v2, energy_totals, wall_connector_totals, credits). Omitted: legacy-all mode - every topic applicable to every accessible product, unchanged forever. Present: an exact allowlist, validated against the recognized topic set before the stream opens (duplicates are normalized; an unrecognized name or an empty value 400s).
+     * Comma-separated exact SSE wire event names to receive (state, data, alerts, errors, connectivity, vehicle_data, config, live_status, site_info, tariff_content_v2, energy_totals, wall_connector_totals, credits). Omitted: legacy-all mode - every topic applicable to every accessible product, unchanged forever. Present: an exact allowlist, validated against the recognized topic set before the stream opens (duplicates are normalized; an unrecognized name or an empty value 400s). A stream carrying any of data, alerts, errors or connectivity, including legacy-all mode, also sends a `vehicle_metadata` event before a vehicle's first event on the connection, and again before an event whose `cursor` counts another region's cache than the last one named. It cannot be named here.
      */
     topics?: string;
     /**
-     * The last `cursor` received in vehicle events on an earlier connection, or the `cursor` returned by GET /api/1/vehicles/{vin}/telemetry. The connect-time vehicle snapshot then holds only the changes from that position on, instead of the full cache. Send it only when reconnecting with the same vehicles and topics as that connection; otherwise omit it to receive the full snapshot. A value that is not a positive integer, or is beyond the latest position, is ignored and the full snapshot is sent.
+     * The `cursor` of the last vehicle event received on an earlier connection, or the `cursor` returned by GET /api/1/vehicles/{vin}/telemetry. Resume from it after any disconnect so nothing is lost: the connect-time vehicle snapshot then resends the latest value of every field changed since that cursor, instead of the full cache. Send it only when reconnecting with the same vehicles and topics as that connection; otherwise omit it to receive the full snapshot. A value that is not a positive integer, or is beyond the latest position, is ignored and the full snapshot is sent. It is a position in the cache of the region serving the stream, and resumes only that region's products: the products read from the other region are sent whole. When the `<region>_cursor` of the serving region is sent too, that one is used instead.
      */
     cursor?: string;
+    /**
+     * The last `cursor` received for a vehicle whose latest `vehicle_metadata` event named `na`, on an earlier connection with the same vehicles and topics: the products read from that region's cache resume from it instead of being sent whole. Sending `na_cursor` or `eu_cursor`, with any value, makes every event counting either region's cache carry that region's position as `cursor`; send `0` for a region with no position yet. A value that is not a positive integer of at most 15 digits, or is beyond that region's latest position, is ignored and that region's products are sent whole. A product whose region can change between connections, such as a vehicle customers list in both regions, is always sent whole from the other region.
+     */
+    na_cursor?: string;
+    /**
+     * The last `cursor` received for a vehicle whose latest `vehicle_metadata` event named `eu`, on an earlier connection with the same vehicles and topics: the products read from that region's cache resume from it instead of being sent whole. Sending `na_cursor` or `eu_cursor`, with any value, makes every event counting either region's cache carry that region's position as `cursor`; send `0` for a region with no position yet. A value that is not a positive integer of at most 15 digits, or is beyond that region's latest position, is ignored and that region's products are sent whole. A product whose region can change between connections, such as a vehicle customers list in both regions, is always sent whole from the other region.
+     */
+    eu_cursor?: string;
+    /**
+     * On a stream naming no product, true serves the stream in the region the request reaches, with a token of either region, and carries only what that region holds: each product's telemetry written in that region's cache, and the state, vehicle data, credits and other events Teslemetry writes for an account only when that region is its home. Open one local stream to each region and keep the newest value of each field by `createdAt` to receive everything once. `cursor` is ignored; send that region's `<region>_cursor`, and every event's `cursor` is that region's position. Ignored on a stream naming a product.
+     */
+    local?: boolean;
   };
   url: '/sse/{id}?';
 };
@@ -5740,7 +7031,7 @@ export type GetSseById_Responses = {
       SoftwareUpdateInstallationPercentComplete?: number | null;
       SoftwareUpdateScheduledStartTime?: number | null;
       SoftwareUpdateVersion?: string | null;
-      SpeedLimitMode?: 'SpeedAssistLevelUnknown' | 'SpeedAssistLevelNone' | 'SpeedAssistLevelDisplay' | 'SpeedAssistLevelChime' | null;
+      SpeedLimitMode?: boolean | null;
       SpeedLimitWarning?: 'SpeedAssistLevelUnknown' | 'SpeedAssistLevelNone' | 'SpeedAssistLevelDisplay' | 'SpeedAssistLevelChime' | null;
       SunroofInstalled?: 'SunroofInstalledStateUnknown' | 'SunroofInstalledStateNotInstalled' | 'SunroofInstalledStateGen1Installed' | 'SunroofInstalledStateGen2Installed' | null;
       SuperchargerSessionTripPlanner?: boolean | null;
@@ -6181,6 +7472,19 @@ export type GetSseById_Responses = {
     tariff_content_v2: {
       [key: string]: unknown;
     } | null;
+  } | {
+    /**
+     * What the stream knows about the vehicle. Ignore members you do not recognise: more may be added.
+     */
+    vehicle_metadata: {
+      /**
+       * The region whose cache this vehicle's `cursor` values on this connection count, in lower case: `na` or `eu`. When its events carry no cursor, the region its telemetry is read from; on a `local=true` stream, always the region serving it. Accept values other than these two.
+       */
+      region: string;
+      [key: string]: unknown;
+    };
+    vin: Def3;
+    createdAt: Def1;
   };
 };
 
@@ -6733,7 +8037,7 @@ export type GetApiConfigByVinResponses = {
     exp?: null | number;
     prefer_typed?: boolean;
     /**
-     * Estimated share of this vehicle's plan streaming allowance this configuration uses, as a percent: 100 is the plan's whole allowance. For a business, which is not on the customer's plan, it is the share of the base plan's allowance. It counts only your own fields, not those another customer or a business streams from the same vehicle. Fields that send only on change use none; fields that send often at short intervals use the most.
+     * Estimated share of this vehicle's plan streaming allowance this configuration uses, as a percent: 100 is the plan's whole allowance. For a business, which is not on the customer's plan, it is the share of the base plan's allowance. It counts only your own fields, not those another customer or a business streams from the same vehicle. Fields that send only on change use none; fields that send often at short intervals use the most. A field with N names in its include_fields uses 1+N times as much, since they are sent with it every time. A field you pick to record from this vehicle (`fields` in `/api/config/{vin}/record`) uses twice as much; `trips` and `charging_sessions` add nothing.
      */
     readonly streaming_allowance_percent?: number;
   };
@@ -6784,7 +8088,7 @@ export type PatchApiConfigByVinResponses = {
      */
     ignoredFields?: Array<string>;
     /**
-     * Estimated share of this vehicle's plan streaming allowance this configuration uses, as a percent: 100 is the plan's whole allowance. For a business, which is not on the customer's plan, it is the share of the base plan's allowance. It counts only your own fields, not those another customer or a business streams from the same vehicle. Fields that send only on change use none; fields that send often at short intervals use the most. Absent when Tesla refused or skipped the write.
+     * Estimated share of this vehicle's plan streaming allowance this configuration uses, as a percent: 100 is the plan's whole allowance. For a business, which is not on the customer's plan, it is the share of the base plan's allowance. It counts only your own fields, not those another customer or a business streams from the same vehicle. Fields that send only on change use none; fields that send often at short intervals use the most. A field with N names in its include_fields uses 1+N times as much, since they are sent with it every time. A field you pick to record from this vehicle (`fields` in `/api/config/{vin}/record`) uses twice as much; `trips` and `charging_sessions` add nothing. Absent when Tesla refused or skipped the write.
      */
     readonly streaming_allowance_percent?: number;
   };
@@ -6835,7 +8139,7 @@ export type PostApiConfigByVinResponses = {
      */
     ignoredFields?: Array<string>;
     /**
-     * Estimated share of this vehicle's plan streaming allowance this configuration uses, as a percent: 100 is the plan's whole allowance. For a business, which is not on the customer's plan, it is the share of the base plan's allowance. It counts only your own fields, not those another customer or a business streams from the same vehicle. Fields that send only on change use none; fields that send often at short intervals use the most. Absent when Tesla refused or skipped the write.
+     * Estimated share of this vehicle's plan streaming allowance this configuration uses, as a percent: 100 is the plan's whole allowance. For a business, which is not on the customer's plan, it is the share of the base plan's allowance. It counts only your own fields, not those another customer or a business streams from the same vehicle. Fields that send only on change use none; fields that send often at short intervals use the most. A field with N names in its include_fields uses 1+N times as much, since they are sent with it every time. A field you pick to record from this vehicle (`fields` in `/api/config/{vin}/record`) uses twice as much; `trips` and `charging_sessions` add nothing. Absent when Tesla refused or skipped the write.
      */
     readonly streaming_allowance_percent?: number;
   };
@@ -6882,9 +8186,13 @@ export type DeleteApiConfigByVinRecordResponses = {
         } | null;
       };
       /**
-       * Record each trip's start and end: `Gear`, `Odometer` and `Location` when `Gear` leaves `ShiftStateP` (to `ShiftStateR`, `ShiftStateN` or `ShiftStateD`) and when it returns to `ShiftStateP`. A change between R, N and D records nothing, and no other field starts a record. `Odometer` and `Location` that arrive in the 5 minutes after a trip ends are recorded too, since they often arrive after the P. Each field is recorded only while you stream it; `Gear` is required. Off when absent.
+       * Record each trip's start and end: `Gear`, `Odometer`, `Location` and `SelfDrivingMilesSinceReset` when `Gear` leaves `ShiftStateP` (to `ShiftStateR`, `ShiftStateN` or `ShiftStateD`) and when it returns to `ShiftStateP`. A change between R, N and D records nothing, and no other field starts a record. `Odometer`, `Location` and `SelfDrivingMilesSinceReset` that arrive in the 5 minutes after a trip ends are recorded too, since they often arrive after the P. Each field is recorded only while you stream it; `Gear` is required. Off when absent.
        */
       trips: boolean;
+      /**
+       * Store each continuous charge of the vehicle, read with `GET /api/1/vehicles/{vin}/telemetry/charging_sessions`: a charge starts when `DetailedChargeState` becomes `DetailedChargeStateStarting` or `DetailedChargeStateCharging`, and ends when it leaves them. Made from `DetailedChargeState`, `ACChargingEnergyIn`, `DCChargingEnergyIn`, `BatteryLevel`, `Location`, `LocatedAtHome`, `FastChargerPresent`, `FastChargerType` and `Odometer`, which are also recorded when a charge starts and ends. Each is used only while you stream it; `DetailedChargeState` is required. A coarse `minimum_delta` on the two energy fields makes the energies as coarse. Turning it off closes a charge under way without an end. Off when absent.
+       */
+      charging_sessions: boolean;
       /**
        * Recorded fields you do not stream from this vehicle. Nothing is recorded for one while you do not stream it, even when another owner of the vehicle does; recording starts at the field's next check, within one `interval_seconds`, after you start streaming it.
        */
@@ -6935,9 +8243,13 @@ export type GetApiConfigByVinRecordResponses = {
         } | null;
       };
       /**
-       * Record each trip's start and end: `Gear`, `Odometer` and `Location` when `Gear` leaves `ShiftStateP` (to `ShiftStateR`, `ShiftStateN` or `ShiftStateD`) and when it returns to `ShiftStateP`. A change between R, N and D records nothing, and no other field starts a record. `Odometer` and `Location` that arrive in the 5 minutes after a trip ends are recorded too, since they often arrive after the P. Each field is recorded only while you stream it; `Gear` is required. Off when absent.
+       * Record each trip's start and end: `Gear`, `Odometer`, `Location` and `SelfDrivingMilesSinceReset` when `Gear` leaves `ShiftStateP` (to `ShiftStateR`, `ShiftStateN` or `ShiftStateD`) and when it returns to `ShiftStateP`. A change between R, N and D records nothing, and no other field starts a record. `Odometer`, `Location` and `SelfDrivingMilesSinceReset` that arrive in the 5 minutes after a trip ends are recorded too, since they often arrive after the P. Each field is recorded only while you stream it; `Gear` is required. Off when absent.
        */
       trips: boolean;
+      /**
+       * Store each continuous charge of the vehicle, read with `GET /api/1/vehicles/{vin}/telemetry/charging_sessions`: a charge starts when `DetailedChargeState` becomes `DetailedChargeStateStarting` or `DetailedChargeStateCharging`, and ends when it leaves them. Made from `DetailedChargeState`, `ACChargingEnergyIn`, `DCChargingEnergyIn`, `BatteryLevel`, `Location`, `LocatedAtHome`, `FastChargerPresent`, `FastChargerType` and `Odometer`, which are also recorded when a charge starts and ends. Each is used only while you stream it; `DetailedChargeState` is required. A coarse `minimum_delta` on the two energy fields makes the energies as coarse. Turning it off closes a charge under way without an end. Off when absent.
+       */
+      charging_sessions: boolean;
       /**
        * Recorded fields you do not stream from this vehicle. Nothing is recorded for one while you do not stream it, even when another owner of the vehicle does; recording starts at the field's next check, within one `interval_seconds`, after you start streaming it.
        */
@@ -6960,9 +8272,13 @@ export type PatchApiConfigByVinRecordData = {
       } | null;
     };
     /**
-     * Record each trip's start and end: `Gear`, `Odometer` and `Location` when `Gear` leaves `ShiftStateP` (to `ShiftStateR`, `ShiftStateN` or `ShiftStateD`) and when it returns to `ShiftStateP`. A change between R, N and D records nothing, and no other field starts a record. `Odometer` and `Location` that arrive in the 5 minutes after a trip ends are recorded too, since they often arrive after the P. Each field is recorded only while you stream it; `Gear` is required. Off when absent.
+     * Record each trip's start and end: `Gear`, `Odometer`, `Location` and `SelfDrivingMilesSinceReset` when `Gear` leaves `ShiftStateP` (to `ShiftStateR`, `ShiftStateN` or `ShiftStateD`) and when it returns to `ShiftStateP`. A change between R, N and D records nothing, and no other field starts a record. `Odometer`, `Location` and `SelfDrivingMilesSinceReset` that arrive in the 5 minutes after a trip ends are recorded too, since they often arrive after the P. Each field is recorded only while you stream it; `Gear` is required. Off when absent.
      */
     trips?: boolean;
+    /**
+     * Store each continuous charge of the vehicle, read with `GET /api/1/vehicles/{vin}/telemetry/charging_sessions`: a charge starts when `DetailedChargeState` becomes `DetailedChargeStateStarting` or `DetailedChargeStateCharging`, and ends when it leaves them. Made from `DetailedChargeState`, `ACChargingEnergyIn`, `DCChargingEnergyIn`, `BatteryLevel`, `Location`, `LocatedAtHome`, `FastChargerPresent`, `FastChargerType` and `Odometer`, which are also recorded when a charge starts and ends. Each is used only while you stream it; `DetailedChargeState` is required. A coarse `minimum_delta` on the two energy fields makes the energies as coarse. Turning it off closes a charge under way without an end. Off when absent.
+     */
+    charging_sessions?: boolean;
   };
   path: {
     /**
@@ -6979,6 +8295,10 @@ export type PatchApiConfigByVinRecordErrors = {
    * Error response
    */
   400: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
 };
 
 export type PatchApiConfigByVinRecordError = PatchApiConfigByVinRecordErrors[keyof PatchApiConfigByVinRecordErrors];
@@ -7001,9 +8321,13 @@ export type PatchApiConfigByVinRecordResponses = {
         } | null;
       };
       /**
-       * Record each trip's start and end: `Gear`, `Odometer` and `Location` when `Gear` leaves `ShiftStateP` (to `ShiftStateR`, `ShiftStateN` or `ShiftStateD`) and when it returns to `ShiftStateP`. A change between R, N and D records nothing, and no other field starts a record. `Odometer` and `Location` that arrive in the 5 minutes after a trip ends are recorded too, since they often arrive after the P. Each field is recorded only while you stream it; `Gear` is required. Off when absent.
+       * Record each trip's start and end: `Gear`, `Odometer`, `Location` and `SelfDrivingMilesSinceReset` when `Gear` leaves `ShiftStateP` (to `ShiftStateR`, `ShiftStateN` or `ShiftStateD`) and when it returns to `ShiftStateP`. A change between R, N and D records nothing, and no other field starts a record. `Odometer`, `Location` and `SelfDrivingMilesSinceReset` that arrive in the 5 minutes after a trip ends are recorded too, since they often arrive after the P. Each field is recorded only while you stream it; `Gear` is required. Off when absent.
        */
       trips: boolean;
+      /**
+       * Store each continuous charge of the vehicle, read with `GET /api/1/vehicles/{vin}/telemetry/charging_sessions`: a charge starts when `DetailedChargeState` becomes `DetailedChargeStateStarting` or `DetailedChargeStateCharging`, and ends when it leaves them. Made from `DetailedChargeState`, `ACChargingEnergyIn`, `DCChargingEnergyIn`, `BatteryLevel`, `Location`, `LocatedAtHome`, `FastChargerPresent`, `FastChargerType` and `Odometer`, which are also recorded when a charge starts and ends. Each is used only while you stream it; `DetailedChargeState` is required. A coarse `minimum_delta` on the two energy fields makes the energies as coarse. Turning it off closes a charge under way without an end. Off when absent.
+       */
+      charging_sessions: boolean;
       /**
        * Recorded fields you do not stream from this vehicle. Nothing is recorded for one while you do not stream it, even when another owner of the vehicle does; recording starts at the field's next check, within one `interval_seconds`, after you start streaming it.
        */
@@ -7506,6 +8830,10 @@ export type GetApi1VehiclesByVinTelemetryHistoryData = {
      * IANA time zone of the CSV's local time column, e.g. "America/Phoenix".
      */
     time_zone?: string;
+    /**
+     * The unit the CSV shows distances and speeds in: `mi` (miles, mph) or `km` (kilometres, km/h), with `unit` naming the unit shown; by default each value is in the unit it is stored in. Values already in that unit are unchanged, and temperatures and pressures stay as stored. Ignored by `format=json`, whose values stay in the unit each field carries.
+     */
+    distance_unit?: 'mi' | 'km';
   };
   url: '/api/1/vehicles/{vin}/telemetry/history';
 };
@@ -7605,6 +8933,10 @@ export type GetApi1VehiclesByVinTelemetryTripsData = {
      * IANA time zone of the CSV's local time columns, e.g. "Australia/Brisbane".
      */
     time_zone?: string;
+    /**
+     * The unit the CSV shows distances and speeds in: `mi` (miles, mph) or `km` (kilometres, km/h), with `unit` naming the unit shown; by default each value is in the unit it is stored in. Values already in that unit are unchanged, and temperatures and pressures stay as stored. Ignored by `format=json`, whose values stay in the unit each field carries.
+     */
+    distance_unit?: 'mi' | 'km';
   };
   url: '/api/1/vehicles/{vin}/telemetry/trips';
 };
@@ -7644,6 +8976,12 @@ export type GetApi1VehiclesByVinTelemetryTripsResponses = {
         Location?: {
           [key: string]: unknown;
         };
+        /**
+         * { value, createdAt, unit? }, as in GET /api/1/vehicles/{vin}/telemetry; absent when none was recorded.
+         */
+        SelfDrivingMilesSinceReset?: {
+          [key: string]: unknown;
+        };
       };
       end?: {
         /**
@@ -7662,11 +9000,25 @@ export type GetApi1VehiclesByVinTelemetryTripsResponses = {
         Location?: {
           [key: string]: unknown;
         };
+        /**
+         * { value, createdAt, unit? }, as in GET /api/1/vehicles/{vin}/telemetry; absent when none was recorded.
+         */
+        SelfDrivingMilesSinceReset?: {
+          [key: string]: unknown;
+        };
       } | null;
       /**
        * End `Odometer` less start `Odometer`, in `unit`; null when either is unknown.
        */
       distance?: number | null;
+      /**
+       * End `SelfDrivingMilesSinceReset` less start `SelfDrivingMilesSinceReset`, the distance driven on Full Self-Driving, in `unit`; null when either is unknown, or when the end is below the start: the counter was reset to 0 during the row. A vehicle sends it in whole steps, coarser than `Odometer`, so it is accurate to 1 `unit` and approximate on short trips, where it can exceed `distance`.
+       */
+      fsd_distance?: number | null;
+      /**
+       * `fsd_distance` over `distance`, capped at 1; null when either is null or `distance` is 0. Approximate on short trips, as `fsd_distance` is.
+       */
+      fsd_share?: number | null;
       /**
        * The `Odometer`'s unit.
        */
@@ -7740,6 +9092,12 @@ export type PatchApi1VehiclesByVinTelemetryTripsByIdResponses = {
         Location?: {
           [key: string]: unknown;
         };
+        /**
+         * { value, createdAt, unit? }, as in GET /api/1/vehicles/{vin}/telemetry; absent when none was recorded.
+         */
+        SelfDrivingMilesSinceReset?: {
+          [key: string]: unknown;
+        };
       };
       end?: {
         /**
@@ -7758,11 +9116,25 @@ export type PatchApi1VehiclesByVinTelemetryTripsByIdResponses = {
         Location?: {
           [key: string]: unknown;
         };
+        /**
+         * { value, createdAt, unit? }, as in GET /api/1/vehicles/{vin}/telemetry; absent when none was recorded.
+         */
+        SelfDrivingMilesSinceReset?: {
+          [key: string]: unknown;
+        };
       } | null;
       /**
        * End `Odometer` less start `Odometer`, in `unit`; null when either is unknown.
        */
       distance?: number | null;
+      /**
+       * End `SelfDrivingMilesSinceReset` less start `SelfDrivingMilesSinceReset`, the distance driven on Full Self-Driving, in `unit`; null when either is unknown, or when the end is below the start: the counter was reset to 0 during the row. A vehicle sends it in whole steps, coarser than `Odometer`, so it is accurate to 1 `unit` and approximate on short trips, where it can exceed `distance`.
+       */
+      fsd_distance?: number | null;
+      /**
+       * `fsd_distance` over `distance`, capped at 1; null when either is null or `distance` is 0. Approximate on short trips, as `fsd_distance` is.
+       */
+      fsd_share?: number | null;
       /**
        * The `Odometer`'s unit.
        */
@@ -7780,6 +9152,114 @@ export type PatchApi1VehiclesByVinTelemetryTripsByIdResponses = {
 };
 
 export type PatchApi1VehiclesByVinTelemetryTripsByIdResponse = PatchApi1VehiclesByVinTelemetryTripsByIdResponses[keyof PatchApi1VehiclesByVinTelemetryTripsByIdResponses];
+
+export type GetApi1VehiclesByVinTelemetryChargingSessionsData = {
+  body?: never;
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: {
+    /**
+     * Return the charges that start at or after this time.
+     */
+    start_date?: string;
+    /**
+     * Return the charges that start at or before this time.
+     */
+    end_date?: string;
+    /**
+     * Rows per page. Ignored by `format=csv`.
+     */
+    limit?: number;
+    /**
+     * The `next_cursor` of an earlier answer: return the rows after it.
+     */
+    cursor?: number;
+    format?: 'json' | 'csv';
+    /**
+     * IANA time zone of the CSV's local time columns, e.g. "Australia/Brisbane".
+     */
+    time_zone?: string;
+  };
+  url: '/api/1/vehicles/{vin}/telemetry/charging_sessions';
+};
+
+export type GetApi1VehiclesByVinTelemetryChargingSessionsErrors = {
+  /**
+   * Default Response
+   */
+  default: unknown;
+};
+
+export type GetApi1VehiclesByVinTelemetryChargingSessionsResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response?: Array<{
+      /**
+       * The charge's start time in Unix milliseconds, unique per vehicle.
+       */
+      id?: number;
+      /**
+       * When the vehicle was plugged in, the same for every charge of one plug-in; null when that was not seen.
+       */
+      plugged_in_at?: string | null;
+      start?: {
+        /**
+         * When the `DetailedChargeState` value of this start or end was received.
+         */
+        at: string;
+        /**
+         * { value, createdAt, unit? }, as in GET /api/1/vehicles/{vin}/telemetry; absent when none was recorded.
+         */
+        BatteryLevel?: {
+          [key: string]: unknown;
+        };
+        /**
+         * { value, createdAt, unit? }, as in GET /api/1/vehicles/{vin}/telemetry; absent when none was recorded.
+         */
+        Location?: {
+          [key: string]: unknown;
+        };
+      };
+      end?: {
+        /**
+         * When the `DetailedChargeState` value of this start or end was received.
+         */
+        at: string;
+        /**
+         * { value, createdAt, unit? }, as in GET /api/1/vehicles/{vin}/telemetry; absent when none was recorded.
+         */
+        BatteryLevel?: {
+          [key: string]: unknown;
+        };
+      } | null;
+      /**
+       * Energy the vehicle took from an AC charger, in kWh: how far `ACChargingEnergyIn` rose during the charge. Null while the charge is under way, when unknown, and when `fast_charger` is true.
+       */
+      ac_energy?: number | null;
+      /**
+       * Energy that went into the battery, in kWh, from an AC or a DC charger: how far `DCChargingEnergyIn` rose during the charge. Null while the charge is under way and when unknown.
+       */
+      battery_energy?: number | null;
+      /**
+       * The latest `LocatedAtHome` of the charge; null when unknown.
+       */
+      at_home?: boolean | null;
+      /**
+       * Whether `FastChargerPresent` was true at any time during the charge; null when your access does not cover that field.
+       */
+      fast_charger?: boolean | null;
+    }>;
+    next_cursor?: number | null;
+  };
+};
+
+export type GetApi1VehiclesByVinTelemetryChargingSessionsResponse = GetApi1VehiclesByVinTelemetryChargingSessionsResponses[keyof GetApi1VehiclesByVinTelemetryChargingSessionsResponses];
 
 export type DeleteApi1VehiclesByVinDriversData = {
   body?: never;
@@ -7877,11 +9357,11 @@ export type PostApi1VehiclesFleetTelemetryConfigData = {
   body: {
     config: {
       /**
-       * Public certificate authority cert for fleet-telemetry server
+       * Accepted and ignored: Teslemetry's own certificate authority is used.
        */
       ca?: string;
       /**
-       * Fields to stream.
+       * The fields you stream, replacing those you set before.
        */
       fields?: {
         /**
@@ -8151,7 +9631,7 @@ export type PostApi1VehiclesFleetTelemetryConfigData = {
           minimum_delta?: number;
         };
         /**
-         * The type of charging cable connected to the vehicle. If no charging cable is present, Invalid will be returned. (Requires 2024.44.25)
+         * The type of charging cable connected to the vehicle. If no charging cable is present, the value is null. (Requires 2024.44.25)
          */
         ChargingCableType?: {
           interval_seconds: number;
@@ -9796,13 +11276,28 @@ export type PostApi1VehiclesFleetTelemetryConfigData = {
         };
       };
       /**
-       * Hostname of the Teslemetry Fleet Telemetry server
+       * Accepted and ignored: vehicles stream to the Teslemetry server.
        */
       hostname?: string;
+      /**
+       * Accepted and ignored.
+       */
       port?: number;
+      /**
+       * Accepted and ignored.
+       */
       alert_types?: Array<'customer' | 'service' | 'service-fix'>;
+      /**
+       * Accepted and ignored.
+       */
       delivery_policy?: 'no_retry' | 'latest';
+      /**
+       * Accepted and ignored.
+       */
       exp?: number;
+      /**
+       * Accepted and ignored.
+       */
       prefer_typed?: boolean;
     };
     vins: Array<string>;
@@ -9824,6 +11319,10 @@ export type PostApi1VehiclesFleetTelemetryConfigResponses = {
         unsupported_hardware?: Array<string>;
         unsupported_firmware?: Array<string>;
         max_configs?: Array<string>;
+        /**
+         * Vehicles whose write was refused while another's was made. Send one alone to get its error.
+         */
+        refused?: Array<string>;
       };
       /**
        * Requested field names that could not be applied - an unrecognised name, a field your token isn't authorized to stream, or a field Tesla does not accept for this vehicle. This write did not apply them. Each leaves your configuration, unless a business keeps its own copy of a field outside its granted scopes. Everything else was applied.
@@ -10135,6 +11634,128 @@ export type GetApi1VehiclesByVinServiceDataResponses = {
 };
 
 export type GetApi1VehiclesByVinServiceDataResponse = GetApi1VehiclesByVinServiceDataResponses[keyof GetApi1VehiclesByVinServiceDataResponses];
+
+export type GetApi1VehiclesByVinVehicleDataCachedData = {
+  body?: never;
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: never;
+  url: '/api/1/vehicles/{vin}/vehicle_data_cached';
+};
+
+export type GetApi1VehiclesByVinVehicleDataCachedErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  404: Def0;
+  /**
+   * Error response
+   */
+  405: Def0;
+  /**
+   * Error response
+   */
+  408: Def0;
+  /**
+   * Error response
+   */
+  412: Def0;
+  /**
+   * Error response
+   */
+  421: Def0;
+  /**
+   * Error response
+   */
+  422: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  500: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+  /**
+   * Error response
+   */
+  504: Def0;
+};
+
+export type GetApi1VehiclesByVinVehicleDataCachedError = GetApi1VehiclesByVinVehicleDataCachedErrors[keyof GetApi1VehiclesByVinVehicleDataCachedErrors];
+
+export type GetApi1VehiclesByVinVehicleDataCachedResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response?: {
+      charge_state?: {
+        charging_state?: string;
+        battery_level?: number;
+        battery_range?: number;
+        charge_limit_soc?: number;
+        /**
+         * When the vehicle reported this block, in milliseconds since 1970
+         */
+        timestamp?: number;
+      };
+      climate_state?: {
+        inside_temp?: number | null;
+        outside_temp?: number | null;
+        is_climate_on?: boolean;
+        /**
+         * When the vehicle reported this block, in milliseconds since 1970
+         */
+        timestamp?: number;
+      };
+      gui_settings?: {
+        gui_distance_units?: string;
+        gui_temperature_units?: string;
+        /**
+         * When the vehicle reported this block, in milliseconds since 1970
+         */
+        timestamp?: number;
+      };
+      vehicle_state?: {
+        vehicle_name?: string | null;
+        car_version?: string;
+        locked?: boolean;
+        sentry_mode?: boolean;
+        /**
+         * When the vehicle reported this block, in milliseconds since 1970
+         */
+        timestamp?: number;
+      };
+    };
+  };
+};
+
+export type GetApi1VehiclesByVinVehicleDataCachedResponse = GetApi1VehiclesByVinVehicleDataCachedResponses[keyof GetApi1VehiclesByVinVehicleDataCachedResponses];
 
 export type GetApi1VehiclesByVinInvitationsData = {
   body?: never;
@@ -10509,6 +12130,257 @@ export type PostApi1VehiclesByVinChargeHistoryErrors = {
 
 export type PostApi1VehiclesByVinChargeHistoryError = PostApi1VehiclesByVinChargeHistoryErrors[keyof PostApi1VehiclesByVinChargeHistoryErrors];
 
+export type GetApi1VehiclesByVinServiceHistoryData = {
+  body?: never;
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: {
+    /**
+     * Page to return, from 1. Tesla returns the first page when omitted.
+     */
+    page?: number;
+    /**
+     * Most visits on a page, from 1 to 50. Tesla uses 20 when omitted.
+     */
+    per_page?: number;
+  };
+  url: '/api/1/vehicles/{vin}/service_history';
+};
+
+export type GetApi1VehiclesByVinServiceHistoryErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  404: Def0;
+  /**
+   * Error response
+   */
+  405: Def0;
+  /**
+   * Error response
+   */
+  408: Def0;
+  /**
+   * Error response
+   */
+  421: Def0;
+  /**
+   * Error response
+   */
+  422: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  500: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+  /**
+   * Error response
+   */
+  504: Def0;
+};
+
+export type GetApi1VehiclesByVinServiceHistoryError = GetApi1VehiclesByVinServiceHistoryErrors[keyof GetApi1VehiclesByVinServiceHistoryErrors];
+
+export type GetApi1VehiclesByVinServiceHistoryResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response?: Array<{
+      service_visit_id?: number;
+      service_visit_number?: string;
+      /**
+       * `delivered` or `diverted`
+       */
+      status?: string;
+      /**
+       * One of `service_center`, `mobile`, `body_shop` or `collision_partner`
+       */
+      visit_type?: string;
+      /**
+       * ISO 8601 in UTC
+       */
+      checked_in_at?: string;
+      /**
+       * ISO 8601 in UTC
+       */
+      completed_at?: string;
+      location?: {
+        name?: string;
+      };
+    }>;
+    pagination?: {
+      previous?: number | null;
+      /**
+       * The next page, null on the last one
+       */
+      next?: number | null;
+      current?: number;
+      per_page?: number;
+      count?: null;
+      pages?: null;
+    };
+    /**
+     * Visits on this page
+     */
+    count?: number;
+  };
+};
+
+export type GetApi1VehiclesByVinServiceHistoryResponse = GetApi1VehiclesByVinServiceHistoryResponses[keyof GetApi1VehiclesByVinServiceHistoryResponses];
+
+export type GetApi1VehiclesByVinServiceHistoryByServiceVisitIdData = {
+  body?: never;
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+    /**
+     * `service_visit_id` of a visit in the vehicle's service history
+     */
+    service_visit_id: number;
+  };
+  query?: never;
+  url: '/api/1/vehicles/{vin}/service_history/{service_visit_id}';
+};
+
+export type GetApi1VehiclesByVinServiceHistoryByServiceVisitIdErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  404: Def0;
+  /**
+   * Error response
+   */
+  405: Def0;
+  /**
+   * Error response
+   */
+  408: Def0;
+  /**
+   * Error response
+   */
+  421: Def0;
+  /**
+   * Error response
+   */
+  422: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  500: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+  /**
+   * Error response
+   */
+  504: Def0;
+};
+
+export type GetApi1VehiclesByVinServiceHistoryByServiceVisitIdError = GetApi1VehiclesByVinServiceHistoryByServiceVisitIdErrors[keyof GetApi1VehiclesByVinServiceHistoryByServiceVisitIdErrors];
+
+export type GetApi1VehiclesByVinServiceHistoryByServiceVisitIdResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response?: {
+      service_visit_id?: number;
+      service_visit_number?: string;
+      /**
+       * `delivered` or `diverted`
+       */
+      status?: string;
+      /**
+       * One of `service_center`, `mobile`, `body_shop` or `collision_partner`
+       */
+      visit_type?: string;
+      /**
+       * ISO 8601 in UTC
+       */
+      checked_in_at?: string;
+      /**
+       * ISO 8601 in UTC
+       */
+      completed_at?: string;
+      location?: {
+        name?: string;
+      };
+      work_items?: Array<{
+        correction_code?: string;
+        description?: string;
+        /**
+         * One of `customer_pay`, `warranty`, `goodwill`, `service_plan`, `adjustment_program` or `other`
+         */
+        pay_type?: string;
+      }>;
+      /**
+       * Totals of the final invoice, in `currency`
+       */
+      cost?: {
+        currency?: string;
+        subtotal?: number;
+        tax?: number;
+        total?: number;
+        paid?: number;
+        due?: number;
+      } | null;
+    };
+  };
+};
+
+export type GetApi1VehiclesByVinServiceHistoryByServiceVisitIdResponse = GetApi1VehiclesByVinServiceHistoryByServiceVisitIdResponses[keyof GetApi1VehiclesByVinServiceHistoryByServiceVisitIdResponses];
+
 export type PostApi1VehiclesByVinCommandActuateTrunkData = {
   body: {
     which_trunk: 'front' | 'rear';
@@ -10552,6 +12424,10 @@ export type PostApi1VehiclesByVinCommandActuateTrunkErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -10681,6 +12557,10 @@ export type PostApi1VehiclesByVinCommandAddChargeScheduleErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -10797,6 +12677,10 @@ export type PostApi1VehiclesByVinCommandAddPreconditionScheduleErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -10882,6 +12766,10 @@ export type PostApi1VehiclesByVinCommandAdjustVolumeErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -10964,6 +12852,10 @@ export type PostApi1VehiclesByVinCommandAutoConditioningStartErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -11131,6 +13023,10 @@ export type PostApi1VehiclesByVinCommandCancelSoftwareUpdateErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -11213,6 +13109,10 @@ export type PostApi1VehiclesByVinCommandChargeMaxRangeErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -11297,6 +13197,10 @@ export type PostApi1VehiclesByVinCommandChargePortDoorCloseErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -11379,6 +13283,10 @@ export type PostApi1VehiclesByVinCommandChargePortDoorOpenErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -11463,6 +13371,10 @@ export type PostApi1VehiclesByVinCommandChargeStandardErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -11545,6 +13457,10 @@ export type PostApi1VehiclesByVinCommandChargeStartErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -11629,6 +13545,10 @@ export type PostApi1VehiclesByVinCommandChargeStopErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -11712,6 +13632,10 @@ export type PostApi1VehiclesByVinCommandClearPinToDriveAdminErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -11752,6 +13676,93 @@ export type PostApi1VehiclesByVinCommandClearPinToDriveAdminResponses = {
 };
 
 export type PostApi1VehiclesByVinCommandClearPinToDriveAdminResponse = PostApi1VehiclesByVinCommandClearPinToDriveAdminResponses[keyof PostApi1VehiclesByVinCommandClearPinToDriveAdminResponses];
+
+export type PostApi1VehiclesByVinCommandCloseTonneauData = {
+  body?: never;
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: never;
+  url: '/api/1/vehicles/{vin}/command/close_tonneau';
+};
+
+export type PostApi1VehiclesByVinCommandCloseTonneauErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  404: Def0;
+  /**
+   * Error response
+   */
+  405: Def0;
+  /**
+   * Error response
+   */
+  408: Def0;
+  /**
+   * Error response
+   */
+  409: Def0;
+  /**
+   * Error response
+   */
+  421: Def0;
+  /**
+   * Error response
+   */
+  422: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  500: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+  /**
+   * Error response
+   */
+  504: Def0;
+};
+
+export type PostApi1VehiclesByVinCommandCloseTonneauError = PostApi1VehiclesByVinCommandCloseTonneauErrors[keyof PostApi1VehiclesByVinCommandCloseTonneauErrors];
+
+export type PostApi1VehiclesByVinCommandCloseTonneauResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response: {
+      result: boolean;
+      reason?: string;
+    };
+  };
+};
+
+export type PostApi1VehiclesByVinCommandCloseTonneauResponse = PostApi1VehiclesByVinCommandCloseTonneauResponses[keyof PostApi1VehiclesByVinCommandCloseTonneauResponses];
 
 export type PostApi1VehiclesByVinCommandDoorLockData = {
   body?: never;
@@ -11794,6 +13805,10 @@ export type PostApi1VehiclesByVinCommandDoorLockErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -11878,6 +13893,10 @@ export type PostApi1VehiclesByVinCommandDoorUnlockErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -11961,6 +13980,10 @@ export type PostApi1VehiclesByVinCommandEraseUserDataErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -12043,6 +14066,10 @@ export type PostApi1VehiclesByVinCommandFlashLightsErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -12132,6 +14159,10 @@ export type PostApi1VehiclesByVinCommandGuestModeErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -12215,6 +14246,10 @@ export type PostApi1VehiclesByVinCommandHonkHornErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -12255,6 +14290,95 @@ export type PostApi1VehiclesByVinCommandHonkHornResponses = {
 };
 
 export type PostApi1VehiclesByVinCommandHonkHornResponse = PostApi1VehiclesByVinCommandHonkHornResponses[keyof PostApi1VehiclesByVinCommandHonkHornResponses];
+
+export type PostApi1VehiclesByVinCommandKeepAccessoryPowerModeData = {
+  body: {
+    enable: boolean;
+  };
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: never;
+  url: '/api/1/vehicles/{vin}/command/keep_accessory_power_mode';
+};
+
+export type PostApi1VehiclesByVinCommandKeepAccessoryPowerModeErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  404: Def0;
+  /**
+   * Error response
+   */
+  405: Def0;
+  /**
+   * Error response
+   */
+  408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
+   * Error response
+   */
+  421: Def0;
+  /**
+   * Error response
+   */
+  422: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  500: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+  /**
+   * Error response
+   */
+  504: Def0;
+};
+
+export type PostApi1VehiclesByVinCommandKeepAccessoryPowerModeError = PostApi1VehiclesByVinCommandKeepAccessoryPowerModeErrors[keyof PostApi1VehiclesByVinCommandKeepAccessoryPowerModeErrors];
+
+export type PostApi1VehiclesByVinCommandKeepAccessoryPowerModeResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response: {
+      result: boolean;
+      reason?: string;
+    };
+  };
+};
+
+export type PostApi1VehiclesByVinCommandKeepAccessoryPowerModeResponse = PostApi1VehiclesByVinCommandKeepAccessoryPowerModeResponses[keyof PostApi1VehiclesByVinCommandKeepAccessoryPowerModeResponses];
 
 export type PostApi1VehiclesByVinCommandMediaNextFavData = {
   body?: never;
@@ -12297,6 +14421,10 @@ export type PostApi1VehiclesByVinCommandMediaNextFavErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -12381,6 +14509,10 @@ export type PostApi1VehiclesByVinCommandMediaNextTrackErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -12463,6 +14595,10 @@ export type PostApi1VehiclesByVinCommandMediaPrevFavErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -12547,6 +14683,10 @@ export type PostApi1VehiclesByVinCommandMediaPrevTrackErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -12629,6 +14769,10 @@ export type PostApi1VehiclesByVinCommandMediaTogglePlaybackErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -12713,6 +14857,10 @@ export type PostApi1VehiclesByVinCommandMediaVolumeDownErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -12754,6 +14902,93 @@ export type PostApi1VehiclesByVinCommandMediaVolumeDownResponses = {
 
 export type PostApi1VehiclesByVinCommandMediaVolumeDownResponse = PostApi1VehiclesByVinCommandMediaVolumeDownResponses[keyof PostApi1VehiclesByVinCommandMediaVolumeDownResponses];
 
+export type PostApi1VehiclesByVinCommandMediaVolumeUpData = {
+  body?: never;
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: never;
+  url: '/api/1/vehicles/{vin}/command/media_volume_up';
+};
+
+export type PostApi1VehiclesByVinCommandMediaVolumeUpErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  404: Def0;
+  /**
+   * Error response
+   */
+  405: Def0;
+  /**
+   * Error response
+   */
+  408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
+   * Error response
+   */
+  421: Def0;
+  /**
+   * Error response
+   */
+  422: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  500: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+  /**
+   * Error response
+   */
+  504: Def0;
+};
+
+export type PostApi1VehiclesByVinCommandMediaVolumeUpError = PostApi1VehiclesByVinCommandMediaVolumeUpErrors[keyof PostApi1VehiclesByVinCommandMediaVolumeUpErrors];
+
+export type PostApi1VehiclesByVinCommandMediaVolumeUpResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response: {
+      result: boolean;
+      reason?: string;
+    };
+  };
+};
+
+export type PostApi1VehiclesByVinCommandMediaVolumeUpResponse = PostApi1VehiclesByVinCommandMediaVolumeUpResponses[keyof PostApi1VehiclesByVinCommandMediaVolumeUpResponses];
+
 export type PostApi1VehiclesByVinCommandNavigationGpsRequestData = {
   body: {
     /**
@@ -12765,9 +15000,9 @@ export type PostApi1VehiclesByVinCommandNavigationGpsRequestData = {
      */
     lon: number;
     /**
-     * Trip order, as RemoteNavTripOrder
+     * Trip order, as a RemoteNavTripOrder number or a name: 1 or `replace` replaces the current trip, 2 or `prepend` adds the next stop, 3 or `append` adds the last stop.
      */
-    order: 0 | 1 | 2 | 3;
+    order: 0 | 1 | 2 | 3 | 'replace' | 'prepend' | 'append';
   };
   path: {
     /**
@@ -12947,9 +15182,9 @@ export type PostApi1VehiclesByVinCommandNavigationScRequestData = {
      */
     id: number;
     /**
-     * Trip order, as RemoteNavTripOrder
+     * Trip order, as a RemoteNavTripOrder number or a name: 1 or `replace` replaces the current trip, 2 or `prepend` adds the next stop, 3 or `append` adds the last stop.
      */
-    order: 0 | 1 | 2 | 3;
+    order: 0 | 1 | 2 | 3 | 'replace' | 'prepend' | 'append';
   };
   path: {
     /**
@@ -12990,6 +15225,10 @@ export type PostApi1VehiclesByVinCommandNavigationScRequestErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -13076,6 +15315,10 @@ export type PostApi1VehiclesByVinCommandNavigationWaypointsRequestErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -13116,6 +15359,537 @@ export type PostApi1VehiclesByVinCommandNavigationWaypointsRequestResponses = {
 };
 
 export type PostApi1VehiclesByVinCommandNavigationWaypointsRequestResponse = PostApi1VehiclesByVinCommandNavigationWaypointsRequestResponses[keyof PostApi1VehiclesByVinCommandNavigationWaypointsRequestResponses];
+
+export type PostApi1VehiclesByVinCommandParentalControlsActivateData = {
+  body: {
+    pin: string;
+  };
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: never;
+  url: '/api/1/vehicles/{vin}/command/parental_controls_activate';
+};
+
+export type PostApi1VehiclesByVinCommandParentalControlsActivateErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  404: Def0;
+  /**
+   * Error response
+   */
+  405: Def0;
+  /**
+   * Error response
+   */
+  408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
+   * Error response
+   */
+  421: Def0;
+  /**
+   * Error response
+   */
+  422: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  500: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+  /**
+   * Error response
+   */
+  504: Def0;
+};
+
+export type PostApi1VehiclesByVinCommandParentalControlsActivateError = PostApi1VehiclesByVinCommandParentalControlsActivateErrors[keyof PostApi1VehiclesByVinCommandParentalControlsActivateErrors];
+
+export type PostApi1VehiclesByVinCommandParentalControlsActivateResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response: {
+      result: boolean;
+      reason?: string;
+    };
+  };
+};
+
+export type PostApi1VehiclesByVinCommandParentalControlsActivateResponse = PostApi1VehiclesByVinCommandParentalControlsActivateResponses[keyof PostApi1VehiclesByVinCommandParentalControlsActivateResponses];
+
+export type PostApi1VehiclesByVinCommandParentalControlsClearPinAdminData = {
+  body?: never;
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: never;
+  url: '/api/1/vehicles/{vin}/command/parental_controls_clear_pin_admin';
+};
+
+export type PostApi1VehiclesByVinCommandParentalControlsClearPinAdminErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  404: Def0;
+  /**
+   * Error response
+   */
+  405: Def0;
+  /**
+   * Error response
+   */
+  408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
+   * Error response
+   */
+  421: Def0;
+  /**
+   * Error response
+   */
+  422: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  500: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+  /**
+   * Error response
+   */
+  504: Def0;
+};
+
+export type PostApi1VehiclesByVinCommandParentalControlsClearPinAdminError = PostApi1VehiclesByVinCommandParentalControlsClearPinAdminErrors[keyof PostApi1VehiclesByVinCommandParentalControlsClearPinAdminErrors];
+
+export type PostApi1VehiclesByVinCommandParentalControlsClearPinAdminResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response: {
+      result: boolean;
+      reason?: string;
+    };
+  };
+};
+
+export type PostApi1VehiclesByVinCommandParentalControlsClearPinAdminResponse = PostApi1VehiclesByVinCommandParentalControlsClearPinAdminResponses[keyof PostApi1VehiclesByVinCommandParentalControlsClearPinAdminResponses];
+
+export type PostApi1VehiclesByVinCommandParentalControlsDeactivateData = {
+  body: {
+    pin: string;
+  };
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: never;
+  url: '/api/1/vehicles/{vin}/command/parental_controls_deactivate';
+};
+
+export type PostApi1VehiclesByVinCommandParentalControlsDeactivateErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  404: Def0;
+  /**
+   * Error response
+   */
+  405: Def0;
+  /**
+   * Error response
+   */
+  408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
+   * Error response
+   */
+  421: Def0;
+  /**
+   * Error response
+   */
+  422: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  500: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+  /**
+   * Error response
+   */
+  504: Def0;
+};
+
+export type PostApi1VehiclesByVinCommandParentalControlsDeactivateError = PostApi1VehiclesByVinCommandParentalControlsDeactivateErrors[keyof PostApi1VehiclesByVinCommandParentalControlsDeactivateErrors];
+
+export type PostApi1VehiclesByVinCommandParentalControlsDeactivateResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response: {
+      result: boolean;
+      reason?: string;
+    };
+  };
+};
+
+export type PostApi1VehiclesByVinCommandParentalControlsDeactivateResponse = PostApi1VehiclesByVinCommandParentalControlsDeactivateResponses[keyof PostApi1VehiclesByVinCommandParentalControlsDeactivateResponses];
+
+export type PostApi1VehiclesByVinCommandParentalControlsEnableSettingData = {
+  body: {
+    setting: 'SpeedLimit' | 'Acceleration' | 'SafetyFeatures' | 'Curfew' | 'BrowserBlocked' | 'TheaterBlocked' | 'ArcadeBlocked';
+    enable: boolean;
+  };
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: never;
+  url: '/api/1/vehicles/{vin}/command/parental_controls_enable_setting';
+};
+
+export type PostApi1VehiclesByVinCommandParentalControlsEnableSettingErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  404: Def0;
+  /**
+   * Error response
+   */
+  405: Def0;
+  /**
+   * Error response
+   */
+  408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
+   * Error response
+   */
+  421: Def0;
+  /**
+   * Error response
+   */
+  422: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  500: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+  /**
+   * Error response
+   */
+  504: Def0;
+};
+
+export type PostApi1VehiclesByVinCommandParentalControlsEnableSettingError = PostApi1VehiclesByVinCommandParentalControlsEnableSettingErrors[keyof PostApi1VehiclesByVinCommandParentalControlsEnableSettingErrors];
+
+export type PostApi1VehiclesByVinCommandParentalControlsEnableSettingResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response: {
+      result: boolean;
+      reason?: string;
+    };
+  };
+};
+
+export type PostApi1VehiclesByVinCommandParentalControlsEnableSettingResponse = PostApi1VehiclesByVinCommandParentalControlsEnableSettingResponses[keyof PostApi1VehiclesByVinCommandParentalControlsEnableSettingResponses];
+
+export type PostApi1VehiclesByVinCommandParentalControlsSetSpeedLimitData = {
+  body: {
+    limit_mph: number;
+  };
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: never;
+  url: '/api/1/vehicles/{vin}/command/parental_controls_set_speed_limit';
+};
+
+export type PostApi1VehiclesByVinCommandParentalControlsSetSpeedLimitErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  404: Def0;
+  /**
+   * Error response
+   */
+  405: Def0;
+  /**
+   * Error response
+   */
+  408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
+   * Error response
+   */
+  421: Def0;
+  /**
+   * Error response
+   */
+  422: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  500: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+  /**
+   * Error response
+   */
+  504: Def0;
+};
+
+export type PostApi1VehiclesByVinCommandParentalControlsSetSpeedLimitError = PostApi1VehiclesByVinCommandParentalControlsSetSpeedLimitErrors[keyof PostApi1VehiclesByVinCommandParentalControlsSetSpeedLimitErrors];
+
+export type PostApi1VehiclesByVinCommandParentalControlsSetSpeedLimitResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response: {
+      result: boolean;
+      reason?: string;
+    };
+  };
+};
+
+export type PostApi1VehiclesByVinCommandParentalControlsSetSpeedLimitResponse = PostApi1VehiclesByVinCommandParentalControlsSetSpeedLimitResponses[keyof PostApi1VehiclesByVinCommandParentalControlsSetSpeedLimitResponses];
+
+export type PostApi1VehiclesByVinCommandOpenTonneauData = {
+  body?: never;
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: never;
+  url: '/api/1/vehicles/{vin}/command/open_tonneau';
+};
+
+export type PostApi1VehiclesByVinCommandOpenTonneauErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  404: Def0;
+  /**
+   * Error response
+   */
+  405: Def0;
+  /**
+   * Error response
+   */
+  408: Def0;
+  /**
+   * Error response
+   */
+  409: Def0;
+  /**
+   * Error response
+   */
+  421: Def0;
+  /**
+   * Error response
+   */
+  422: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  500: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+  /**
+   * Error response
+   */
+  504: Def0;
+};
+
+export type PostApi1VehiclesByVinCommandOpenTonneauError = PostApi1VehiclesByVinCommandOpenTonneauErrors[keyof PostApi1VehiclesByVinCommandOpenTonneauErrors];
+
+export type PostApi1VehiclesByVinCommandOpenTonneauResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response: {
+      result: boolean;
+      reason?: string;
+    };
+  };
+};
+
+export type PostApi1VehiclesByVinCommandOpenTonneauResponse = PostApi1VehiclesByVinCommandOpenTonneauResponses[keyof PostApi1VehiclesByVinCommandOpenTonneauResponses];
 
 export type PostApi1VehiclesByVinCommandRemoteAutoSeatClimateRequestData = {
   body: {
@@ -13164,6 +15938,10 @@ export type PostApi1VehiclesByVinCommandRemoteAutoSeatClimateRequestErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -13250,6 +16028,10 @@ export type PostApi1VehiclesByVinCommandRemoteAutoSteeringWheelHeatClimateReques
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -13334,6 +16116,10 @@ export type PostApi1VehiclesByVinCommandRemoteBoomboxErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -13421,6 +16207,10 @@ export type PostApi1VehiclesByVinCommandRemoteSeatCoolerRequestErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -13463,8 +16253,9 @@ export type PostApi1VehiclesByVinCommandRemoteSeatCoolerRequestResponses = {
 export type PostApi1VehiclesByVinCommandRemoteSeatCoolerRequestResponse = PostApi1VehiclesByVinCommandRemoteSeatCoolerRequestResponses[keyof PostApi1VehiclesByVinCommandRemoteSeatCoolerRequestResponses];
 
 export type PostApi1VehiclesByVinCommandRemoteSeatHeaterRequestData = {
-  body: {
-    heater: number;
+  body: unknown & {
+    heater?: number;
+    seat_position?: number;
     level: number;
   };
   path: {
@@ -13506,6 +16297,10 @@ export type PostApi1VehiclesByVinCommandRemoteSeatHeaterRequestErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -13589,6 +16384,10 @@ export type PostApi1VehiclesByVinCommandRemoteStartDriveErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -13678,6 +16477,10 @@ export type PostApi1VehiclesByVinCommandRemoteSteeringWheelHeatLevelRequestError
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -13762,6 +16565,10 @@ export type PostApi1VehiclesByVinCommandRemoteSteeringWheelHeaterRequestErrors =
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -13848,6 +16655,10 @@ export type PostApi1VehiclesByVinCommandRemoveChargeScheduleErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -13933,6 +16744,10 @@ export type PostApi1VehiclesByVinCommandRemovePreconditionScheduleErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -14016,6 +16831,10 @@ export type PostApi1VehiclesByVinCommandResetPinToDrivePinErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -14098,6 +16917,10 @@ export type PostApi1VehiclesByVinCommandResetValetPinErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -14183,6 +17006,10 @@ export type PostApi1VehiclesByVinCommandScheduleSoftwareUpdateErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -14270,6 +17097,10 @@ export type PostApi1VehiclesByVinCommandSetBioweaponModeErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -14356,6 +17187,10 @@ export type PostApi1VehiclesByVinCommandSetCabinOverheatProtectionErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -14441,6 +17276,10 @@ export type PostApi1VehiclesByVinCommandSetChargeLimitErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -14525,6 +17364,10 @@ export type PostApi1VehiclesByVinCommandSetChargingAmpsErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -14614,6 +17457,10 @@ export type PostApi1VehiclesByVinCommandSetClimateKeeperModeErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -14702,6 +17549,10 @@ export type PostApi1VehiclesByVinCommandSetCopTempErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -14742,6 +17593,95 @@ export type PostApi1VehiclesByVinCommandSetCopTempResponses = {
 };
 
 export type PostApi1VehiclesByVinCommandSetCopTempResponse = PostApi1VehiclesByVinCommandSetCopTempResponses[keyof PostApi1VehiclesByVinCommandSetCopTempResponses];
+
+export type PostApi1VehiclesByVinCommandSetLowPowerModeData = {
+  body: {
+    enable: boolean;
+  };
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: never;
+  url: '/api/1/vehicles/{vin}/command/set_low_power_mode';
+};
+
+export type PostApi1VehiclesByVinCommandSetLowPowerModeErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  404: Def0;
+  /**
+   * Error response
+   */
+  405: Def0;
+  /**
+   * Error response
+   */
+  408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
+   * Error response
+   */
+  421: Def0;
+  /**
+   * Error response
+   */
+  422: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  500: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+  /**
+   * Error response
+   */
+  504: Def0;
+};
+
+export type PostApi1VehiclesByVinCommandSetLowPowerModeError = PostApi1VehiclesByVinCommandSetLowPowerModeErrors[keyof PostApi1VehiclesByVinCommandSetLowPowerModeErrors];
+
+export type PostApi1VehiclesByVinCommandSetLowPowerModeResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response: {
+      result: boolean;
+      reason?: string;
+    };
+  };
+};
+
+export type PostApi1VehiclesByVinCommandSetLowPowerModeResponse = PostApi1VehiclesByVinCommandSetLowPowerModeResponses[keyof PostApi1VehiclesByVinCommandSetLowPowerModeResponses];
 
 export type PostApi1VehiclesByVinCommandSetPinToDriveData = {
   body: {
@@ -14787,6 +17727,10 @@ export type PostApi1VehiclesByVinCommandSetPinToDriveErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -14874,6 +17818,10 @@ export type PostApi1VehiclesByVinCommandSetPreconditioningMaxErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -14959,6 +17907,10 @@ export type PostApi1VehiclesByVinCommandSetScheduledChargingErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -15051,6 +18003,10 @@ export type PostApi1VehiclesByVinCommandSetScheduledDepartureErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -15135,6 +18091,10 @@ export type PostApi1VehiclesByVinCommandSetSentryModeErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -15222,6 +18182,10 @@ export type PostApi1VehiclesByVinCommandSetTempsErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -15308,6 +18272,10 @@ export type PostApi1VehiclesByVinCommandSetValetModeErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -15392,6 +18360,10 @@ export type PostApi1VehiclesByVinCommandSetVehicleNameErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -15478,6 +18450,10 @@ export type PostApi1VehiclesByVinCommandSpeedLimitActivateErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -15562,6 +18538,10 @@ export type PostApi1VehiclesByVinCommandSpeedLimitClearPinErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -15648,6 +18628,10 @@ export type PostApi1VehiclesByVinCommandSpeedLimitClearPinAdminErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -15732,6 +18716,10 @@ export type PostApi1VehiclesByVinCommandSpeedLimitDeactivateErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -15818,6 +18806,10 @@ export type PostApi1VehiclesByVinCommandSpeedLimitSetLimitErrors = {
    */
   408: Def0;
   /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
+  /**
    * Error response
    */
   421: Def0;
@@ -15858,6 +18850,93 @@ export type PostApi1VehiclesByVinCommandSpeedLimitSetLimitResponses = {
 };
 
 export type PostApi1VehiclesByVinCommandSpeedLimitSetLimitResponse = PostApi1VehiclesByVinCommandSpeedLimitSetLimitResponses[keyof PostApi1VehiclesByVinCommandSpeedLimitSetLimitResponses];
+
+export type PostApi1VehiclesByVinCommandStopTonneauData = {
+  body?: never;
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: never;
+  url: '/api/1/vehicles/{vin}/command/stop_tonneau';
+};
+
+export type PostApi1VehiclesByVinCommandStopTonneauErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  404: Def0;
+  /**
+   * Error response
+   */
+  405: Def0;
+  /**
+   * Error response
+   */
+  408: Def0;
+  /**
+   * Error response
+   */
+  409: Def0;
+  /**
+   * Error response
+   */
+  421: Def0;
+  /**
+   * Error response
+   */
+  422: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  500: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+  /**
+   * Error response
+   */
+  504: Def0;
+};
+
+export type PostApi1VehiclesByVinCommandStopTonneauError = PostApi1VehiclesByVinCommandStopTonneauErrors[keyof PostApi1VehiclesByVinCommandStopTonneauErrors];
+
+export type PostApi1VehiclesByVinCommandStopTonneauResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response: {
+      result: boolean;
+      reason?: string;
+    };
+  };
+};
+
+export type PostApi1VehiclesByVinCommandStopTonneauResponse = PostApi1VehiclesByVinCommandStopTonneauResponses[keyof PostApi1VehiclesByVinCommandStopTonneauResponses];
 
 export type PostApi1VehiclesByVinCommandSunRoofControlData = {
   body: {
@@ -15902,6 +18981,10 @@ export type PostApi1VehiclesByVinCommandSunRoofControlErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -15989,6 +19072,10 @@ export type PostApi1VehiclesByVinCommandTriggerHomelinkErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -16163,6 +19250,10 @@ export type PostApi1VehiclesByVinCommandWindowControlErrors = {
    * Error response
    */
   408: Def0;
+  /**
+   * vehicle_not_paired: the vehicle requires signed commands and Teslemetry's virtual key is not paired with it
+   */
+  409: Def0;
   /**
    * Error response
    */
@@ -17776,6 +20867,184 @@ export type PostApi1VehiclesByVinCustomCommandSetOutletSocLimitResponses = {
 };
 
 export type PostApi1VehiclesByVinCustomCommandSetOutletSocLimitResponse = PostApi1VehiclesByVinCustomCommandSetOutletSocLimitResponses[keyof PostApi1VehiclesByVinCustomCommandSetOutletSocLimitResponses];
+
+export type PostApi1VehiclesByVinCustomCommandSetKeepOnCabin12vPortData = {
+  body: {
+    on: boolean;
+  };
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: never;
+  url: '/api/1/vehicles/{vin}/custom_command/set_keep_on_cabin_12v_port';
+};
+
+export type PostApi1VehiclesByVinCustomCommandSetKeepOnCabin12vPortErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  404: Def0;
+  /**
+   * Error response
+   */
+  405: Def0;
+  /**
+   * Error response
+   */
+  408: Def0;
+  /**
+   * Error response
+   */
+  409: Def0;
+  /**
+   * Error response
+   */
+  421: Def0;
+  /**
+   * Error response
+   */
+  422: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  500: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+  /**
+   * Error response
+   */
+  504: Def0;
+};
+
+export type PostApi1VehiclesByVinCustomCommandSetKeepOnCabin12vPortError = PostApi1VehiclesByVinCustomCommandSetKeepOnCabin12vPortErrors[keyof PostApi1VehiclesByVinCustomCommandSetKeepOnCabin12vPortErrors];
+
+export type PostApi1VehiclesByVinCustomCommandSetKeepOnCabin12vPortResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response: {
+      result: boolean;
+      reason?: string;
+    };
+  };
+};
+
+export type PostApi1VehiclesByVinCustomCommandSetKeepOnCabin12vPortResponse = PostApi1VehiclesByVinCustomCommandSetKeepOnCabin12vPortResponses[keyof PostApi1VehiclesByVinCustomCommandSetKeepOnCabin12vPortResponses];
+
+export type PostApi1VehiclesByVinCustomCommandSetKeepOnCabin48vPortData = {
+  body: {
+    on: boolean;
+  };
+  path: {
+    /**
+     * Vehicle Identification Number
+     */
+    vin: string;
+  };
+  query?: never;
+  url: '/api/1/vehicles/{vin}/custom_command/set_keep_on_cabin_48v_port';
+};
+
+export type PostApi1VehiclesByVinCustomCommandSetKeepOnCabin48vPortErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  404: Def0;
+  /**
+   * Error response
+   */
+  405: Def0;
+  /**
+   * Error response
+   */
+  408: Def0;
+  /**
+   * Error response
+   */
+  409: Def0;
+  /**
+   * Error response
+   */
+  421: Def0;
+  /**
+   * Error response
+   */
+  422: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  500: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+  /**
+   * Error response
+   */
+  504: Def0;
+};
+
+export type PostApi1VehiclesByVinCustomCommandSetKeepOnCabin48vPortError = PostApi1VehiclesByVinCustomCommandSetKeepOnCabin48vPortErrors[keyof PostApi1VehiclesByVinCustomCommandSetKeepOnCabin48vPortErrors];
+
+export type PostApi1VehiclesByVinCustomCommandSetKeepOnCabin48vPortResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response: {
+      result: boolean;
+      reason?: string;
+    };
+  };
+};
+
+export type PostApi1VehiclesByVinCustomCommandSetKeepOnCabin48vPortResponse = PostApi1VehiclesByVinCustomCommandSetKeepOnCabin48vPortResponses[keyof PostApi1VehiclesByVinCustomCommandSetKeepOnCabin48vPortResponses];
 
 export type PostApi1VehiclesByVinCustomCommandSetPowerFeedData = {
   body: {
@@ -19845,7 +23114,7 @@ export type PostApi1VehiclesByVinCustomCommandParentalControlsClearPinAdminRespo
 
 export type PostApi1VehiclesByVinCustomCommandParentalControlsEnableSettingData = {
   body: {
-    setting: 'speed_limit' | 'acceleration' | 'safety_features' | 'curfew';
+    setting: 'speed_limit' | 'acceleration' | 'safety_features' | 'curfew' | 'browser_blocked' | 'theater_blocked' | 'arcade_blocked';
     enable: boolean;
   };
   path: {
@@ -21504,7 +24773,10 @@ export type PostApi1EnergySitesByIdGridImportExportResponses = {
    * Default Response
    */
   200: {
-    response?: string;
+    response?: {
+      code?: number;
+      message?: string;
+    };
   };
 };
 
@@ -21518,7 +24790,12 @@ export type GetApi1EnergySitesByIdLiveStatusData = {
      */
     id: number;
   };
-  query?: never;
+  query?: {
+    /**
+     * Whether to use the cached data, or have Teslemetry poll the site now. A fresh poll is made at most once every 5 seconds per site; within that window, or while Tesla is rate limiting the site, the cached data is returned
+     */
+    use_cache?: boolean;
+  };
   url: '/api/1/energy_sites/{id}/live_status';
 };
 
@@ -22130,6 +25407,338 @@ export type GetApi1EnergySitesByIdProgramsResponses = {
 
 export type GetApi1EnergySitesByIdProgramsResponse = GetApi1EnergySitesByIdProgramsResponses[keyof GetApi1EnergySitesByIdProgramsResponses];
 
+export type GetApi1EnergySitesByIdBackupTimeRemainingData = {
+  body?: never;
+  path: {
+    /**
+     * Energy Site ID
+     */
+    id: number;
+  };
+  query?: never;
+  url: '/api/1/energy_sites/{id}/backup_time_remaining';
+};
+
+export type GetApi1EnergySitesByIdBackupTimeRemainingErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  404: Def0;
+  /**
+   * Error response
+   */
+  405: Def0;
+  /**
+   * Error response
+   */
+  408: Def0;
+  /**
+   * Error response
+   */
+  421: Def0;
+  /**
+   * Error response
+   */
+  422: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  500: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+  /**
+   * Error response
+   */
+  504: Def0;
+};
+
+export type GetApi1EnergySitesByIdBackupTimeRemainingError = GetApi1EnergySitesByIdBackupTimeRemainingErrors[keyof GetApi1EnergySitesByIdBackupTimeRemainingErrors];
+
+export type GetApi1EnergySitesByIdBackupTimeRemainingResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response: unknown;
+    error?: string;
+    error_description?: string;
+    txid?: string;
+  };
+};
+
+export type GetApi1EnergySitesByIdBackupTimeRemainingResponse = GetApi1EnergySitesByIdBackupTimeRemainingResponses[keyof GetApi1EnergySitesByIdBackupTimeRemainingResponses];
+
+export type GetApi1EnergySitesByIdChargerLiveStatusData = {
+  body?: never;
+  path: {
+    /**
+     * Energy Site ID
+     */
+    id: number;
+  };
+  query?: never;
+  url: '/api/1/energy_sites/{id}/charger_live_status';
+};
+
+export type GetApi1EnergySitesByIdChargerLiveStatusErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  404: Def0;
+  /**
+   * Error response
+   */
+  405: Def0;
+  /**
+   * Error response
+   */
+  408: Def0;
+  /**
+   * Error response
+   */
+  421: Def0;
+  /**
+   * Error response
+   */
+  422: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  500: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+  /**
+   * Error response
+   */
+  504: Def0;
+};
+
+export type GetApi1EnergySitesByIdChargerLiveStatusError = GetApi1EnergySitesByIdChargerLiveStatusErrors[keyof GetApi1EnergySitesByIdChargerLiveStatusErrors];
+
+export type GetApi1EnergySitesByIdChargerLiveStatusResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response: unknown;
+    error?: string;
+    error_description?: string;
+    txid?: string;
+  };
+};
+
+export type GetApi1EnergySitesByIdChargerLiveStatusResponse = GetApi1EnergySitesByIdChargerLiveStatusResponses[keyof GetApi1EnergySitesByIdChargerLiveStatusResponses];
+
+export type GetApi1EnergySitesByIdSiteStatusData = {
+  body?: never;
+  path: {
+    /**
+     * Energy Site ID
+     */
+    id: number;
+  };
+  query?: never;
+  url: '/api/1/energy_sites/{id}/site_status';
+};
+
+export type GetApi1EnergySitesByIdSiteStatusErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  404: Def0;
+  /**
+   * Error response
+   */
+  405: Def0;
+  /**
+   * Error response
+   */
+  408: Def0;
+  /**
+   * Error response
+   */
+  421: Def0;
+  /**
+   * Error response
+   */
+  422: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  500: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+  /**
+   * Error response
+   */
+  504: Def0;
+};
+
+export type GetApi1EnergySitesByIdSiteStatusError = GetApi1EnergySitesByIdSiteStatusErrors[keyof GetApi1EnergySitesByIdSiteStatusErrors];
+
+export type GetApi1EnergySitesByIdSiteStatusResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response: unknown;
+    error?: string;
+    error_description?: string;
+    txid?: string;
+  };
+};
+
+export type GetApi1EnergySitesByIdSiteStatusResponse = GetApi1EnergySitesByIdSiteStatusResponses[keyof GetApi1EnergySitesByIdSiteStatusResponses];
+
+export type GetApi1EnergySitesByIdTariffRateData = {
+  body?: never;
+  path: {
+    /**
+     * Energy Site ID
+     */
+    id: number;
+  };
+  query?: never;
+  url: '/api/1/energy_sites/{id}/tariff_rate';
+};
+
+export type GetApi1EnergySitesByIdTariffRateErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  404: Def0;
+  /**
+   * Error response
+   */
+  405: Def0;
+  /**
+   * Error response
+   */
+  408: Def0;
+  /**
+   * Error response
+   */
+  421: Def0;
+  /**
+   * Error response
+   */
+  422: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  500: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+  /**
+   * Error response
+   */
+  504: Def0;
+};
+
+export type GetApi1EnergySitesByIdTariffRateError = GetApi1EnergySitesByIdTariffRateErrors[keyof GetApi1EnergySitesByIdTariffRateErrors];
+
+export type GetApi1EnergySitesByIdTariffRateResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response?: unknown;
+    error?: string;
+    error_description?: string;
+    txid?: string;
+  };
+};
+
+export type GetApi1EnergySitesByIdTariffRateResponse = GetApi1EnergySitesByIdTariffRateResponses[keyof GetApi1EnergySitesByIdTariffRateResponses];
+
 export type PostApi1EnergySitesByIdCommandData = {
   body: {
     /**
@@ -22185,7 +25794,12 @@ export type GetApi1EnergySitesByIdCommandSystemInfoData = {
      */
     id: number;
   };
-  query?: never;
+  query?: {
+    /**
+     * Return the name of each enum value, such as `ASSOCIATION`, in place of its number. A number without a known name is returned as the number. 0 is `INVALID`; an answer to a command Teslemetry signs has 0 where the gateway set no value.
+     */
+    decode?: boolean;
+  };
   url: '/api/1/energy_sites/{id}/command/system_info';
 };
 
@@ -22225,13 +25839,13 @@ export type GetApi1EnergySitesByIdCommandSystemInfoResponses = {
       };
       system_update?: {
         /**
-         * UpdateHandshakeResult enum value.
+         * UpdateHandshakeResult enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = UNDERWAY, 2 = FAILED, 3 = NON_ACTIONABLE, 4 = UPDATE_STAGED. Other numbers are possible and have no name.
          */
-        handshake_result?: number;
+        handshake_result?: number | string;
         /**
-         * UpdateStatus enum value.
+         * UpdateStatus enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = IDLE, 2 = DOWNLOADING, 3 = DOWNLOADED, 4 = STAGED, 5 = COMMITTING, 6 = CHECKING. Other numbers are possible and have no name.
          */
-        update_status?: number;
+        update_status?: number | string;
         server_staged_version?: {
           version?: string;
           /**
@@ -22245,9 +25859,9 @@ export type GetApi1EnergySitesByIdCommandSystemInfoResponses = {
         estimated_bytes_per_second?: number | string;
         last_handshake_timestamp?: number | string;
         /**
-         * LastUpdateResult enum value.
+         * LastUpdateResult enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = FAILED, 2 = SUCCEEDED. Other numbers are possible and have no name.
          */
-        last_update_result?: number;
+        last_update_result?: number | string;
         server_staged_packages?: Array<{
           download_url?: string;
           package_id?: number | string;
@@ -22265,9 +25879,9 @@ export type GetApi1EnergySitesByIdCommandSystemInfoResponses = {
         [key: string]: unknown;
       };
       /**
-       * DeviceType enum value.
+       * DeviceType enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = GEN3WC, 2 = PVCOM, 3 = MSA, 4 = SITECONTROLLER, 5 = MEGAPUTER, 6 = IPM. Other numbers are possible and have no name.
        */
-      device_type?: number;
+      device_type?: number | string;
       compliance_information?: {
         radio_legal_information?: Array<{
           manufacturer?: string;
@@ -22297,7 +25911,12 @@ export type GetApi1EnergySitesByIdCommandNetworkingStatusData = {
      */
     id: number;
   };
-  query?: never;
+  query?: {
+    /**
+     * Return the name of each enum value, such as `ASSOCIATION`, in place of its number. A number without a known name is returned as the number. 0 is `INVALID`; an answer to a command Teslemetry signs has 0 where the gateway set no value.
+     */
+    decode?: boolean;
+  };
   url: '/api/1/energy_sites/{id}/command/networking_status';
 };
 
@@ -22325,9 +25944,9 @@ export type GetApi1EnergySitesByIdCommandNetworkingStatusResponses = {
          */
         password?: string;
         /**
-         * WifiNetworkSecurityType enum value.
+         * WifiNetworkSecurityType enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = NONE, 2 = DYNAMIC_WEP, 3 = WPA2_PERSONAL, 4 = WPA2_ENTERPRISE. Other numbers are possible and have no name.
          */
-        security_type?: number;
+        security_type?: number | string;
         [key: string]: unknown;
       };
       wifi?: {
@@ -22373,13 +25992,13 @@ export type GetApi1EnergySitesByIdCommandNetworkingStatusResponses = {
           [key: string]: unknown;
         };
         /**
-         * NetworkDeviceState enum value.
+         * NetworkDeviceState enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = UNMANAGED, 2 = UNAVAILABLE, 3 = IDLE, 4 = ASSOCIATION, 5 = CONFIGURATION, 6 = READY, 7 = DISCONNECT, 8 = FAILURE. Other numbers are possible and have no name.
          */
-        device_state?: number;
+        device_state?: number | string;
         /**
-         * NetworkDeviceStateReason enum value.
+         * NetworkDeviceStateReason enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = NONE, 2 = CONFIG_FAILED, 3 = DHCP_FAILED, 4 = IP_ADDRESS_DUPLICATE, 5 = IP_CONFIG_EXPIRED, 6 = IP_CONFIG_UNAVAILABLE, 7 = IP_METHOD_UNSUPPORTED, 8 = NEW_ACTIVATION, 9 = NO_SECRETS, 10 = PPP_FAILED, 11 = SSID_NOT_FOUND, 12 = SIM_PIN_INCORRECT, 13 = SUPPLICANT_FAILED, 14 = REMOVED, 15 = MODEM_FAILED. Other numbers are possible and have no name.
          */
-        device_state_reason?: number;
+        device_state_reason?: number | string;
         [key: string]: unknown;
       };
       eth?: {
@@ -22425,13 +26044,13 @@ export type GetApi1EnergySitesByIdCommandNetworkingStatusResponses = {
           [key: string]: unknown;
         };
         /**
-         * NetworkDeviceState enum value.
+         * NetworkDeviceState enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = UNMANAGED, 2 = UNAVAILABLE, 3 = IDLE, 4 = ASSOCIATION, 5 = CONFIGURATION, 6 = READY, 7 = DISCONNECT, 8 = FAILURE. Other numbers are possible and have no name.
          */
-        device_state?: number;
+        device_state?: number | string;
         /**
-         * NetworkDeviceStateReason enum value.
+         * NetworkDeviceStateReason enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = NONE, 2 = CONFIG_FAILED, 3 = DHCP_FAILED, 4 = IP_ADDRESS_DUPLICATE, 5 = IP_CONFIG_EXPIRED, 6 = IP_CONFIG_UNAVAILABLE, 7 = IP_METHOD_UNSUPPORTED, 8 = NEW_ACTIVATION, 9 = NO_SECRETS, 10 = PPP_FAILED, 11 = SSID_NOT_FOUND, 12 = SIM_PIN_INCORRECT, 13 = SUPPLICANT_FAILED, 14 = REMOVED, 15 = MODEM_FAILED. Other numbers are possible and have no name.
          */
-        device_state_reason?: number;
+        device_state_reason?: number | string;
         [key: string]: unknown;
       };
       gsm?: {
@@ -22477,13 +26096,13 @@ export type GetApi1EnergySitesByIdCommandNetworkingStatusResponses = {
           [key: string]: unknown;
         };
         /**
-         * NetworkDeviceState enum value.
+         * NetworkDeviceState enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = UNMANAGED, 2 = UNAVAILABLE, 3 = IDLE, 4 = ASSOCIATION, 5 = CONFIGURATION, 6 = READY, 7 = DISCONNECT, 8 = FAILURE. Other numbers are possible and have no name.
          */
-        device_state?: number;
+        device_state?: number | string;
         /**
-         * NetworkDeviceStateReason enum value.
+         * NetworkDeviceStateReason enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = NONE, 2 = CONFIG_FAILED, 3 = DHCP_FAILED, 4 = IP_ADDRESS_DUPLICATE, 5 = IP_CONFIG_EXPIRED, 6 = IP_CONFIG_UNAVAILABLE, 7 = IP_METHOD_UNSUPPORTED, 8 = NEW_ACTIVATION, 9 = NO_SECRETS, 10 = PPP_FAILED, 11 = SSID_NOT_FOUND, 12 = SIM_PIN_INCORRECT, 13 = SUPPLICANT_FAILED, 14 = REMOVED, 15 = MODEM_FAILED. Other numbers are possible and have no name.
          */
-        device_state_reason?: number;
+        device_state_reason?: number | string;
         [key: string]: unknown;
       };
       [key: string]: unknown;
@@ -22501,7 +26120,12 @@ export type GetApi1EnergySitesByIdCommandAuthorizedClientsData = {
      */
     id: number;
   };
-  query?: never;
+  query?: {
+    /**
+     * Return the name of each enum value, such as `ASSOCIATION`, in place of its number. A number without a known name is returned as the number. 0 is `INVALID`; an answer to a command Teslemetry signs has 0 where the gateway set no value.
+     */
+    decode?: boolean;
+  };
   url: '/api/1/energy_sites/{id}/command/authorized_clients';
 };
 
@@ -22527,27 +26151,27 @@ export type GetApi1EnergySitesByIdCommandAuthorizedClientsResponses = {
        */
       clients?: Array<{
         /**
-         * AuthorizedClientType enum.
+         * AuthorizedClientType enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = CUSTOMER_MOBILE_APP, 2 = VEHICLE, 3 = INSTALLER_APP. Other numbers are possible and have no name.
          */
-        type?: number;
+        type?: number | string;
         description?: string;
         /**
-         * AuthorizedKeyType enum.
+         * AuthorizedKeyType enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = RSA, 2 = ECC. Other numbers are possible and have no name.
          */
-        key_type?: number;
+        key_type?: number | string;
         /**
          * Base64-encoded public key.
          */
         public_key?: string;
-        roles?: Array<number>;
+        roles?: Array<number | string>;
         /**
-         * AuthorizedState enum.
+         * AuthorizedState enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = PENDING_VERIFICATION, 2 = PENDING_VERIFICATION_TIMEOUT, 3 = VERIFIED, 4 = REMOVED. Other numbers are possible and have no name.
          */
-        state?: number;
+        state?: number | string;
         /**
-         * AuthorizedVerificationType enum.
+         * AuthorizedVerificationType enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = PRESENCE_PROOF, 2 = BLE, 3 = SIGNED, 4 = HERMES_COMMAND. Other numbers are possible and have no name.
          */
-        verification?: number;
+        verification?: number | string;
         added_time?: {
           /**
            * Unix timestamp seconds.
@@ -22619,7 +26243,12 @@ export type GetApi1EnergySitesByIdCommandWifiScanData = {
      */
     id: number;
   };
-  query?: never;
+  query?: {
+    /**
+     * Return the name of each enum value, such as `ASSOCIATION`, in place of its number. A number without a known name is returned as the number. 0 is `INVALID`; an answer to a command Teslemetry signs has 0 where the gateway set no value.
+     */
+    decode?: boolean;
+  };
   url: '/api/1/energy_sites/{id}/command/wifi_scan';
 };
 
@@ -22657,9 +26286,9 @@ export type GetApi1EnergySitesByIdCommandWifiScanResponses = {
           [key: string]: unknown;
         };
         /**
-         * WifiNetworkSecurityType enum value.
+         * WifiNetworkSecurityType enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = NONE, 2 = DYNAMIC_WEP, 3 = WPA2_PERSONAL, 4 = WPA2_ENTERPRISE. Other numbers are possible and have no name.
          */
-        security_type?: number;
+        security_type?: number | string;
         [key: string]: unknown;
       }>;
       [key: string]: unknown;
@@ -22677,7 +26306,12 @@ export type GetApi1EnergySitesByIdCommandDeviceCertData = {
      */
     id: number;
   };
-  query?: never;
+  query?: {
+    /**
+     * Return the name of each enum value, such as `ASSOCIATION`, in place of its number. A number without a known name is returned as the number. 0 is `INVALID`; an answer to a command Teslemetry signs has 0 where the gateway set no value.
+     */
+    decode?: boolean;
+  };
   url: '/api/1/energy_sites/{id}/command/device_cert';
 };
 
@@ -22699,9 +26333,9 @@ export type GetApi1EnergySitesByIdCommandDeviceCertResponses = {
        */
       request_id?: string;
       /**
-       * DeviceCertFormat enum value.
+       * DeviceCertFormat enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = DER, 2 = PEM. Other numbers are possible and have no name.
        */
-      format?: number;
+      format?: number | string;
       /**
        * Base64-encoded device certificate.
        */
@@ -22847,7 +26481,12 @@ export type GetApi1EnergySitesByIdCommandCellularInfoData = {
      */
     id: number;
   };
-  query?: never;
+  query?: {
+    /**
+     * Return the name of each enum value, such as `ASSOCIATION`, in place of its number. A number without a known name is returned as the number. 0 is `INVALID`; an answer to a command Teslemetry signs has 0 where the gateway set no value.
+     */
+    decode?: boolean;
+  };
   url: '/api/1/energy_sites/{id}/command/cellular_info';
 };
 
@@ -22872,7 +26511,7 @@ export type GetApi1EnergySitesByIdCommandCellularInfoResponses = {
        * Embedded SIM identifier (collapsed from CellularEID {value: string}).
        */
       eid?: string;
-      supported_profiles?: Array<number>;
+      supported_profiles?: Array<number | string>;
       [key: string]: unknown;
     };
   };
@@ -22960,7 +26599,12 @@ export type GetApi1EnergySitesByIdCommandCheckInternetData = {
      */
     id: number;
   };
-  query?: never;
+  query?: {
+    /**
+     * Return the name of each enum value, such as `ASSOCIATION`, in place of its number. A number without a known name is returned as the number. 0 is `INVALID`; an answer to a command Teslemetry signs has 0 where the gateway set no value.
+     */
+    decode?: boolean;
+  };
   url: '/api/1/energy_sites/{id}/command/check_internet';
 };
 
@@ -23024,13 +26668,13 @@ export type GetApi1EnergySitesByIdCommandCheckInternetResponses = {
           [key: string]: unknown;
         };
         /**
-         * NetworkDeviceState enum value.
+         * NetworkDeviceState enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = UNMANAGED, 2 = UNAVAILABLE, 3 = IDLE, 4 = ASSOCIATION, 5 = CONFIGURATION, 6 = READY, 7 = DISCONNECT, 8 = FAILURE. Other numbers are possible and have no name.
          */
-        device_state?: number;
+        device_state?: number | string;
         /**
-         * NetworkDeviceStateReason enum value.
+         * NetworkDeviceStateReason enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = NONE, 2 = CONFIG_FAILED, 3 = DHCP_FAILED, 4 = IP_ADDRESS_DUPLICATE, 5 = IP_CONFIG_EXPIRED, 6 = IP_CONFIG_UNAVAILABLE, 7 = IP_METHOD_UNSUPPORTED, 8 = NEW_ACTIVATION, 9 = NO_SECRETS, 10 = PPP_FAILED, 11 = SSID_NOT_FOUND, 12 = SIM_PIN_INCORRECT, 13 = SUPPLICANT_FAILED, 14 = REMOVED, 15 = MODEM_FAILED. Other numbers are possible and have no name.
          */
-        device_state_reason?: number;
+        device_state_reason?: number | string;
         [key: string]: unknown;
       };
       eth?: {
@@ -23076,13 +26720,13 @@ export type GetApi1EnergySitesByIdCommandCheckInternetResponses = {
           [key: string]: unknown;
         };
         /**
-         * NetworkDeviceState enum value.
+         * NetworkDeviceState enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = UNMANAGED, 2 = UNAVAILABLE, 3 = IDLE, 4 = ASSOCIATION, 5 = CONFIGURATION, 6 = READY, 7 = DISCONNECT, 8 = FAILURE. Other numbers are possible and have no name.
          */
-        device_state?: number;
+        device_state?: number | string;
         /**
-         * NetworkDeviceStateReason enum value.
+         * NetworkDeviceStateReason enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = NONE, 2 = CONFIG_FAILED, 3 = DHCP_FAILED, 4 = IP_ADDRESS_DUPLICATE, 5 = IP_CONFIG_EXPIRED, 6 = IP_CONFIG_UNAVAILABLE, 7 = IP_METHOD_UNSUPPORTED, 8 = NEW_ACTIVATION, 9 = NO_SECRETS, 10 = PPP_FAILED, 11 = SSID_NOT_FOUND, 12 = SIM_PIN_INCORRECT, 13 = SUPPLICANT_FAILED, 14 = REMOVED, 15 = MODEM_FAILED. Other numbers are possible and have no name.
          */
-        device_state_reason?: number;
+        device_state_reason?: number | string;
         [key: string]: unknown;
       };
       gsm?: {
@@ -23128,13 +26772,13 @@ export type GetApi1EnergySitesByIdCommandCheckInternetResponses = {
           [key: string]: unknown;
         };
         /**
-         * NetworkDeviceState enum value.
+         * NetworkDeviceState enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = UNMANAGED, 2 = UNAVAILABLE, 3 = IDLE, 4 = ASSOCIATION, 5 = CONFIGURATION, 6 = READY, 7 = DISCONNECT, 8 = FAILURE. Other numbers are possible and have no name.
          */
-        device_state?: number;
+        device_state?: number | string;
         /**
-         * NetworkDeviceStateReason enum value.
+         * NetworkDeviceStateReason enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = NONE, 2 = CONFIG_FAILED, 3 = DHCP_FAILED, 4 = IP_ADDRESS_DUPLICATE, 5 = IP_CONFIG_EXPIRED, 6 = IP_CONFIG_UNAVAILABLE, 7 = IP_METHOD_UNSUPPORTED, 8 = NEW_ACTIVATION, 9 = NO_SECRETS, 10 = PPP_FAILED, 11 = SSID_NOT_FOUND, 12 = SIM_PIN_INCORRECT, 13 = SUPPLICANT_FAILED, 14 = REMOVED, 15 = MODEM_FAILED. Other numbers are possible and have no name.
          */
-        device_state_reason?: number;
+        device_state_reason?: number | string;
         [key: string]: unknown;
       };
       [key: string]: unknown;
@@ -23275,6 +26919,47 @@ export type PostApi1EnergySitesByIdCommandDispatchBatteryPowerResponses = {
 
 export type PostApi1EnergySitesByIdCommandDispatchBatteryPowerResponse = PostApi1EnergySitesByIdCommandDispatchBatteryPowerResponses[keyof PostApi1EnergySitesByIdCommandDispatchBatteryPowerResponses];
 
+export type PostApi1EnergySitesByIdCommandRemoteServiceData = {
+  body: {
+    /**
+     * How long Remote Services stays on, in seconds, from 0 to 7776000 (90 days, the longest Tesla's own tools grant). 0 turns it off.
+     */
+    duration_seconds: number;
+  };
+  path: {
+    /**
+     * Energy Site ID
+     */
+    id: number;
+  };
+  query?: never;
+  url: '/api/1/energy_sites/{id}/command/remote_service';
+};
+
+export type PostApi1EnergySitesByIdCommandRemoteServiceErrors = {
+  /**
+   * Default Response
+   */
+  default: unknown;
+};
+
+export type PostApi1EnergySitesByIdCommandRemoteServiceResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response?: {
+      /**
+       * Request identifier for the gRPC command.
+       */
+      request_id?: string;
+      [key: string]: unknown;
+    };
+  };
+};
+
+export type PostApi1EnergySitesByIdCommandRemoteServiceResponse = PostApi1EnergySitesByIdCommandRemoteServiceResponses[keyof PostApi1EnergySitesByIdCommandRemoteServiceResponses];
+
 export type PostApi1EnergySitesByIdCommandResumeBatteryOperationData = {
   body?: never;
   path: {
@@ -23414,7 +27099,12 @@ export type GetApi1EnergySitesByIdCommandConfigData = {
      */
     id: number;
   };
-  query?: never;
+  query?: {
+    /**
+     * Return the name of each enum value, such as `ASSOCIATION`, in place of its number. A number without a known name is returned as the number. 0 is `INVALID`; an answer to a command Teslemetry signs has 0 where the gateway set no value.
+     */
+    decode?: boolean;
+  };
   url: '/api/1/energy_sites/{id}/command/config';
 };
 
@@ -23461,7 +27151,12 @@ export type PostApi1EnergySitesByIdCommandAddAuthorizedClientData = {
      */
     id: number;
   };
-  query?: never;
+  query?: {
+    /**
+     * Return the name of each enum value, such as `ASSOCIATION`, in place of its number. A number without a known name is returned as the number. 0 is `INVALID`; an answer to a command Teslemetry signs has 0 where the gateway set no value.
+     */
+    decode?: boolean;
+  };
   url: '/api/1/energy_sites/{id}/command/add_authorized_client';
 };
 
@@ -23484,27 +27179,27 @@ export type PostApi1EnergySitesByIdCommandAddAuthorizedClientResponses = {
       request_id?: string;
       client?: {
         /**
-         * AuthorizedClientType enum.
+         * AuthorizedClientType enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = CUSTOMER_MOBILE_APP, 2 = VEHICLE, 3 = INSTALLER_APP. Other numbers are possible and have no name.
          */
-        type?: number;
+        type?: number | string;
         description?: string;
         /**
-         * AuthorizedKeyType enum.
+         * AuthorizedKeyType enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = RSA, 2 = ECC. Other numbers are possible and have no name.
          */
-        key_type?: number;
+        key_type?: number | string;
         /**
          * Base64-encoded public key.
          */
         public_key?: string;
-        roles?: Array<number>;
+        roles?: Array<number | string>;
         /**
-         * AuthorizedState enum.
+         * AuthorizedState enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = PENDING_VERIFICATION, 2 = PENDING_VERIFICATION_TIMEOUT, 3 = VERIFIED, 4 = REMOVED. Other numbers are possible and have no name.
          */
-        state?: number;
+        state?: number | string;
         /**
-         * AuthorizedVerificationType enum.
+         * AuthorizedVerificationType enum value: a number, or its name with `decode=true`. 0 = INVALID, 1 = PRESENCE_PROOF, 2 = BLE, 3 = SIGNED, 4 = HERMES_COMMAND. Other numbers are possible and have no name.
          */
-        verification?: number;
+        verification?: number | string;
         added_time?: {
           /**
            * Unix timestamp seconds.
@@ -24141,6 +27836,68 @@ export type GetApi1DxChargingSessionsErrors = {
 
 export type GetApi1DxChargingSessionsError = GetApi1DxChargingSessionsErrors[keyof GetApi1DxChargingSessionsErrors];
 
+export type PostApiNotifyEmailData = {
+  body: {
+    /**
+     * The email's subject, on one line.
+     */
+    subject: string;
+    /**
+     * The email's text. Line breaks are kept.
+     */
+    message: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/notify/email';
+};
+
+export type PostApiNotifyEmailErrors = {
+  /**
+   * Error response
+   */
+  400: Def0;
+  /**
+   * Error response
+   */
+  401: Def0;
+  /**
+   * Error response
+   */
+  402: Def0;
+  /**
+   * Error response
+   */
+  403: Def0;
+  /**
+   * Error response
+   */
+  409: Def0;
+  /**
+   * Error response
+   */
+  429: Def0;
+  /**
+   * Error response
+   */
+  502: Def0;
+};
+
+export type PostApiNotifyEmailError = PostApiNotifyEmailErrors[keyof PostApiNotifyEmailErrors];
+
+export type PostApiNotifyEmailResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    response: {
+      result: boolean;
+    };
+  };
+};
+
+export type PostApiNotifyEmailResponse = PostApiNotifyEmailResponses[keyof PostApiNotifyEmailResponses];
+
 export type GetApiAutomationsData = {
   body?: never;
   path?: never;
@@ -24162,9 +27919,13 @@ export type GetApiAutomationsResponses = {
        */
       mode: 'single';
       /**
-       * Switch the rule off after its first run: the first time a trigger fires it, its conditions pass and its actions are sent, whether or not every action succeeds. The rule stays saved, disabled, and enabled switches it back on for one more run. Run actions now does not switch it off. A rule without it is not fire_once.
+       * Switch the rule off after its first run: the first time a trigger fires it and its conditions pass, before its first action, whether or not every action succeeds, and also when its if steps then run no branch. The rule stays saved, disabled, and enabled switches it back on for one more run. Run actions now does not switch it off. A rule without it is not fire_once.
        */
       fire_once?: boolean;
+      /**
+       * Email the address of your Tesla sign-in when the rule keeps failing: once its last 3 triggered runs failed and the first of them started at least 24 hours ago. A run counts as failed when a command could not be carried out or a condition had no value to read, not even a cached one. false turns the email off for this rule. A rule without it is emailed about.
+       */
+      failure_email?: boolean;
       /**
        * IANA time zone, such as Australia/Brisbane
        */
@@ -24251,13 +28012,13 @@ export type GetApiAutomationsResponses = {
        */
       conditions: Array<Def12>;
       /**
-       * Run in order; the first failure stops the run
+       * Run in order; the first failure stops the run, in a branch of an if step too. A rule holds at most 20 actions, counting each if step and the actions of both its branches, and at least one api action.
        */
       actions: Array<{
         type?: 'api';
         method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
         /**
-         * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup. When the route names a vehicle or energy site, it must be one of yours.
+         * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup, and POST /api/notify/email, which emails your Tesla sign-in's email address. When the route names a vehicle or energy site, it must be one of yours.
          */
         path: string;
         /**
@@ -24274,6 +28035,62 @@ export type GetApiAutomationsResponses = {
          * Seconds to wait before the next action. A rule's delays add up to at most 3600.
          */
         seconds: number;
+      } | {
+        type: 'if';
+        /**
+         * Checked when the run reaches this step, without waking a vehicle; every one must pass for then to run. A condition that cannot be checked fails the run, and neither branch runs. A true or false field is compared only with true or false and a numeric field only with a number, as numbers. Groups nest at most 3 deep, and a rule's if steps hold at most 20 conditions in all, apart from the rule's own.
+         */
+        conditions: Array<Def12>;
+        /**
+         * Run in order when every condition passes
+         */
+        then: Array<{
+          type?: 'api';
+          method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+          /**
+           * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup, and POST /api/notify/email, which emails your Tesla sign-in's email address. When the route names a vehicle or energy site, it must be one of yours.
+           */
+          path: string;
+          /**
+           * Request body. Validated by the route itself when the action runs.
+           */
+          body?: unknown;
+          /**
+           * Count this action as skipped instead of failed when the vehicle refuses it because it is already in the state the command asks for (for example not_charging, is_charging, already_set). The command is always sent. Only the vehicle commands marked x-automation-skip-same-state take it.
+           */
+          skip_same_state?: boolean;
+        } | {
+          type: 'delay';
+          /**
+           * Seconds to wait before the next action. A rule's delays add up to at most 3600.
+           */
+          seconds: number;
+        }>;
+        /**
+         * Run in order when a condition does not pass; nothing runs without it
+         */
+        else?: Array<{
+          type?: 'api';
+          method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+          /**
+           * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup, and POST /api/notify/email, which emails your Tesla sign-in's email address. When the route names a vehicle or energy site, it must be one of yours.
+           */
+          path: string;
+          /**
+           * Request body. Validated by the route itself when the action runs.
+           */
+          body?: unknown;
+          /**
+           * Count this action as skipped instead of failed when the vehicle refuses it because it is already in the state the command asks for (for example not_charging, is_charging, already_set). The command is always sent. Only the vehicle commands marked x-automation-skip-same-state take it.
+           */
+          skip_same_state?: boolean;
+        } | {
+          type: 'delay';
+          /**
+           * Seconds to wait before the next action. A rule's delays add up to at most 3600.
+           */
+          seconds: number;
+        }>;
       }>;
       created: string;
       updated: string;
@@ -24286,7 +28103,7 @@ export type GetApiAutomationsResponses = {
          */
         type: 'field_not_streamed' | 'vehicle_key_not_paired' | 'energy_key_not_verified';
         /**
-         * JSON pointer of the part of the rule that cannot work, such as /conditions/0/field
+         * JSON pointer of the part of the rule that cannot work, such as /conditions/0/field or /actions/1/then/0/path
          */
         path: string;
         message: string;
@@ -24322,9 +28139,13 @@ export type PostApiAutomationsData = {
      */
     mode?: 'single';
     /**
-     * Switch the rule off after its first run: the first time a trigger fires it, its conditions pass and its actions are sent, whether or not every action succeeds. The rule stays saved, disabled, and enabled switches it back on for one more run. Run actions now does not switch it off. A rule without it is not fire_once.
+     * Switch the rule off after its first run: the first time a trigger fires it and its conditions pass, before its first action, whether or not every action succeeds, and also when its if steps then run no branch. The rule stays saved, disabled, and enabled switches it back on for one more run. Run actions now does not switch it off. A rule without it is not fire_once.
      */
     fire_once?: boolean;
+    /**
+     * Email the address of your Tesla sign-in when the rule keeps failing: once its last 3 triggered runs failed and the first of them started at least 24 hours ago. A run counts as failed when a command could not be carried out or a condition had no value to read, not even a cached one. false turns the email off for this rule. A rule without it is emailed about.
+     */
+    failure_email?: boolean;
     /**
      * IANA time zone, such as Australia/Brisbane
      */
@@ -24411,13 +28232,13 @@ export type PostApiAutomationsData = {
      */
     conditions: Array<Def12>;
     /**
-     * Run in order; the first failure stops the run
+     * Run in order; the first failure stops the run, in a branch of an if step too. A rule holds at most 20 actions, counting each if step and the actions of both its branches, and at least one api action.
      */
     actions: Array<{
       type?: 'api';
       method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
       /**
-       * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup. When the route names a vehicle or energy site, it must be one of yours.
+       * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup, and POST /api/notify/email, which emails your Tesla sign-in's email address. When the route names a vehicle or energy site, it must be one of yours.
        */
       path: string;
       /**
@@ -24434,6 +28255,62 @@ export type PostApiAutomationsData = {
        * Seconds to wait before the next action. A rule's delays add up to at most 3600.
        */
       seconds: number;
+    } | {
+      type: 'if';
+      /**
+       * Checked when the run reaches this step, without waking a vehicle; every one must pass for then to run. A condition that cannot be checked fails the run, and neither branch runs. A true or false field is compared only with true or false and a numeric field only with a number, as numbers. Groups nest at most 3 deep, and a rule's if steps hold at most 20 conditions in all, apart from the rule's own.
+       */
+      conditions: Array<Def12>;
+      /**
+       * Run in order when every condition passes
+       */
+      then: Array<{
+        type?: 'api';
+        method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+        /**
+         * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup, and POST /api/notify/email, which emails your Tesla sign-in's email address. When the route names a vehicle or energy site, it must be one of yours.
+         */
+        path: string;
+        /**
+         * Request body. Validated by the route itself when the action runs.
+         */
+        body?: unknown;
+        /**
+         * Count this action as skipped instead of failed when the vehicle refuses it because it is already in the state the command asks for (for example not_charging, is_charging, already_set). The command is always sent. Only the vehicle commands marked x-automation-skip-same-state take it.
+         */
+        skip_same_state?: boolean;
+      } | {
+        type: 'delay';
+        /**
+         * Seconds to wait before the next action. A rule's delays add up to at most 3600.
+         */
+        seconds: number;
+      }>;
+      /**
+       * Run in order when a condition does not pass; nothing runs without it
+       */
+      else?: Array<{
+        type?: 'api';
+        method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+        /**
+         * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup, and POST /api/notify/email, which emails your Tesla sign-in's email address. When the route names a vehicle or energy site, it must be one of yours.
+         */
+        path: string;
+        /**
+         * Request body. Validated by the route itself when the action runs.
+         */
+        body?: unknown;
+        /**
+         * Count this action as skipped instead of failed when the vehicle refuses it because it is already in the state the command asks for (for example not_charging, is_charging, already_set). The command is always sent. Only the vehicle commands marked x-automation-skip-same-state take it.
+         */
+        skip_same_state?: boolean;
+      } | {
+        type: 'delay';
+        /**
+         * Seconds to wait before the next action. A rule's delays add up to at most 3600.
+         */
+        seconds: number;
+      }>;
     }>;
   };
   path?: never;
@@ -24476,9 +28353,13 @@ export type PostApiAutomationsValidateData = {
      */
     mode?: 'single';
     /**
-     * Switch the rule off after its first run: the first time a trigger fires it, its conditions pass and its actions are sent, whether or not every action succeeds. The rule stays saved, disabled, and enabled switches it back on for one more run. Run actions now does not switch it off. A rule without it is not fire_once.
+     * Switch the rule off after its first run: the first time a trigger fires it and its conditions pass, before its first action, whether or not every action succeeds, and also when its if steps then run no branch. The rule stays saved, disabled, and enabled switches it back on for one more run. Run actions now does not switch it off. A rule without it is not fire_once.
      */
     fire_once?: boolean;
+    /**
+     * Email the address of your Tesla sign-in when the rule keeps failing: once its last 3 triggered runs failed and the first of them started at least 24 hours ago. A run counts as failed when a command could not be carried out or a condition had no value to read, not even a cached one. false turns the email off for this rule. A rule without it is emailed about.
+     */
+    failure_email?: boolean;
     /**
      * IANA time zone, such as Australia/Brisbane
      */
@@ -24565,13 +28446,13 @@ export type PostApiAutomationsValidateData = {
      */
     conditions: Array<Def12>;
     /**
-     * Run in order; the first failure stops the run
+     * Run in order; the first failure stops the run, in a branch of an if step too. A rule holds at most 20 actions, counting each if step and the actions of both its branches, and at least one api action.
      */
     actions: Array<{
       type?: 'api';
       method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
       /**
-       * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup. When the route names a vehicle or energy site, it must be one of yours.
+       * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup, and POST /api/notify/email, which emails your Tesla sign-in's email address. When the route names a vehicle or energy site, it must be one of yours.
        */
       path: string;
       /**
@@ -24588,6 +28469,62 @@ export type PostApiAutomationsValidateData = {
        * Seconds to wait before the next action. A rule's delays add up to at most 3600.
        */
       seconds: number;
+    } | {
+      type: 'if';
+      /**
+       * Checked when the run reaches this step, without waking a vehicle; every one must pass for then to run. A condition that cannot be checked fails the run, and neither branch runs. A true or false field is compared only with true or false and a numeric field only with a number, as numbers. Groups nest at most 3 deep, and a rule's if steps hold at most 20 conditions in all, apart from the rule's own.
+       */
+      conditions: Array<Def12>;
+      /**
+       * Run in order when every condition passes
+       */
+      then: Array<{
+        type?: 'api';
+        method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+        /**
+         * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup, and POST /api/notify/email, which emails your Tesla sign-in's email address. When the route names a vehicle or energy site, it must be one of yours.
+         */
+        path: string;
+        /**
+         * Request body. Validated by the route itself when the action runs.
+         */
+        body?: unknown;
+        /**
+         * Count this action as skipped instead of failed when the vehicle refuses it because it is already in the state the command asks for (for example not_charging, is_charging, already_set). The command is always sent. Only the vehicle commands marked x-automation-skip-same-state take it.
+         */
+        skip_same_state?: boolean;
+      } | {
+        type: 'delay';
+        /**
+         * Seconds to wait before the next action. A rule's delays add up to at most 3600.
+         */
+        seconds: number;
+      }>;
+      /**
+       * Run in order when a condition does not pass; nothing runs without it
+       */
+      else?: Array<{
+        type?: 'api';
+        method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+        /**
+         * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup, and POST /api/notify/email, which emails your Tesla sign-in's email address. When the route names a vehicle or energy site, it must be one of yours.
+         */
+        path: string;
+        /**
+         * Request body. Validated by the route itself when the action runs.
+         */
+        body?: unknown;
+        /**
+         * Count this action as skipped instead of failed when the vehicle refuses it because it is already in the state the command asks for (for example not_charging, is_charging, already_set). The command is always sent. Only the vehicle commands marked x-automation-skip-same-state take it.
+         */
+        skip_same_state?: boolean;
+      } | {
+        type: 'delay';
+        /**
+         * Seconds to wait before the next action. A rule's delays add up to at most 3600.
+         */
+        seconds: number;
+      }>;
     }>;
   };
   path?: never;
@@ -24618,7 +28555,7 @@ export type PostApiAutomationsValidateResponses = {
          */
         type: 'field_not_streamed' | 'vehicle_key_not_paired' | 'energy_key_not_verified';
         /**
-         * JSON pointer of the part of the rule that cannot work, such as /conditions/0/field
+         * JSON pointer of the part of the rule that cannot work, such as /conditions/0/field or /actions/1/then/0/path
          */
         path: string;
         message: string;
@@ -24670,7 +28607,7 @@ export type GetApiAutomationsRunsResponses = {
        */
       name: string;
       /**
-       * The type of the trigger that fired; manual is Run actions now, which skips the conditions unless asked to check them
+       * The type of the trigger that fired; manual is Run actions now, which skips the rule's conditions unless asked to check them
        */
       trigger: 'time' | 'state' | 'numeric_state' | 'interval' | 'manual';
       /**
@@ -24694,11 +28631,11 @@ export type GetApiAutomationsRunsResponses = {
       started: string;
       finished?: string;
       /**
-       * ran: every action succeeded or was skipped as already in that state. skipped: a condition did not pass. failed: a condition could not be checked, an action failed, or a restart stopped the run before it started.
+       * ran: every action succeeded or was skipped as already in that state. skipped: a condition of the rule did not pass. failed: a condition could not be checked, an action failed, or a restart stopped the run before it started.
        */
       result: 'ran' | 'skipped' | 'failed';
       /**
-       * Why a failed run stopped before its conditions or actions: a restart came while it waited to start, or a fire_once rule could not be switched off
+       * Why a failed run stopped before its conditions or actions: a restart came while it waited to start, a fire_once rule could not be switched off, or the rule holds an action the engine does not know
        */
       error?: string;
       /**
@@ -24729,7 +28666,48 @@ export type GetApiAutomationsRunsResponses = {
         type: 'delay';
         seconds: number;
         /**
-         * Why the run stopped at this delay, which fails it: a restart cut the wait short, automations were switched off, or the rule was deleted, disabled or edited during the wait
+         * Why the run stopped at this delay, which fails it: a restart cut the wait short, automations or if steps were switched off, or the rule was deleted, disabled or edited during the wait
+         */
+        error?: string;
+      } | {
+        type: 'if';
+        /**
+         * Whether every condition passed: true ran then, false ran else, unless there is an error
+         */
+        passed: boolean;
+        /**
+         * The verdict of each condition; empty when the step stopped before checking them
+         */
+        conditions: Array<Def15>;
+        /**
+         * Each action that ran in the branch that was chosen, in order; empty when it ran none
+         */
+        actions: Array<{
+          type: 'api';
+          method: string;
+          path: string;
+          /**
+           * HTTP status the api answered, 0 when the call did not complete
+           */
+          status: number;
+          /**
+           * Why a skip_same_state action was skipped, which does not fail the run: the vehicle's refusal reason that says it is already in that state
+           */
+          skipped?: string;
+          /**
+           * Why the action failed: the api's error, a refused command's reason, or the transport error
+           */
+          error?: string;
+        } | {
+          type: 'delay';
+          seconds: number;
+          /**
+           * Why the run stopped at this delay, which fails it: a restart cut the wait short, automations or if steps were switched off, or the rule was deleted, disabled or edited during the wait
+           */
+          error?: string;
+        }>;
+        /**
+         * Why neither branch ran, which fails the run: a condition could not be checked, or if steps were switched off
          */
         error?: string;
       }>;
@@ -24800,9 +28778,13 @@ export type GetApiAutomationsByRuleResponses = {
        */
       mode: 'single';
       /**
-       * Switch the rule off after its first run: the first time a trigger fires it, its conditions pass and its actions are sent, whether or not every action succeeds. The rule stays saved, disabled, and enabled switches it back on for one more run. Run actions now does not switch it off. A rule without it is not fire_once.
+       * Switch the rule off after its first run: the first time a trigger fires it and its conditions pass, before its first action, whether or not every action succeeds, and also when its if steps then run no branch. The rule stays saved, disabled, and enabled switches it back on for one more run. Run actions now does not switch it off. A rule without it is not fire_once.
        */
       fire_once?: boolean;
+      /**
+       * Email the address of your Tesla sign-in when the rule keeps failing: once its last 3 triggered runs failed and the first of them started at least 24 hours ago. A run counts as failed when a command could not be carried out or a condition had no value to read, not even a cached one. false turns the email off for this rule. A rule without it is emailed about.
+       */
+      failure_email?: boolean;
       /**
        * IANA time zone, such as Australia/Brisbane
        */
@@ -24889,13 +28871,13 @@ export type GetApiAutomationsByRuleResponses = {
        */
       conditions: Array<Def12>;
       /**
-       * Run in order; the first failure stops the run
+       * Run in order; the first failure stops the run, in a branch of an if step too. A rule holds at most 20 actions, counting each if step and the actions of both its branches, and at least one api action.
        */
       actions: Array<{
         type?: 'api';
         method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
         /**
-         * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup. When the route names a vehicle or energy site, it must be one of yours.
+         * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup, and POST /api/notify/email, which emails your Tesla sign-in's email address. When the route names a vehicle or energy site, it must be one of yours.
          */
         path: string;
         /**
@@ -24912,6 +28894,62 @@ export type GetApiAutomationsByRuleResponses = {
          * Seconds to wait before the next action. A rule's delays add up to at most 3600.
          */
         seconds: number;
+      } | {
+        type: 'if';
+        /**
+         * Checked when the run reaches this step, without waking a vehicle; every one must pass for then to run. A condition that cannot be checked fails the run, and neither branch runs. A true or false field is compared only with true or false and a numeric field only with a number, as numbers. Groups nest at most 3 deep, and a rule's if steps hold at most 20 conditions in all, apart from the rule's own.
+         */
+        conditions: Array<Def12>;
+        /**
+         * Run in order when every condition passes
+         */
+        then: Array<{
+          type?: 'api';
+          method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+          /**
+           * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup, and POST /api/notify/email, which emails your Tesla sign-in's email address. When the route names a vehicle or energy site, it must be one of yours.
+           */
+          path: string;
+          /**
+           * Request body. Validated by the route itself when the action runs.
+           */
+          body?: unknown;
+          /**
+           * Count this action as skipped instead of failed when the vehicle refuses it because it is already in the state the command asks for (for example not_charging, is_charging, already_set). The command is always sent. Only the vehicle commands marked x-automation-skip-same-state take it.
+           */
+          skip_same_state?: boolean;
+        } | {
+          type: 'delay';
+          /**
+           * Seconds to wait before the next action. A rule's delays add up to at most 3600.
+           */
+          seconds: number;
+        }>;
+        /**
+         * Run in order when a condition does not pass; nothing runs without it
+         */
+        else?: Array<{
+          type?: 'api';
+          method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+          /**
+           * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup, and POST /api/notify/email, which emails your Tesla sign-in's email address. When the route names a vehicle or energy site, it must be one of yours.
+           */
+          path: string;
+          /**
+           * Request body. Validated by the route itself when the action runs.
+           */
+          body?: unknown;
+          /**
+           * Count this action as skipped instead of failed when the vehicle refuses it because it is already in the state the command asks for (for example not_charging, is_charging, already_set). The command is always sent. Only the vehicle commands marked x-automation-skip-same-state take it.
+           */
+          skip_same_state?: boolean;
+        } | {
+          type: 'delay';
+          /**
+           * Seconds to wait before the next action. A rule's delays add up to at most 3600.
+           */
+          seconds: number;
+        }>;
       }>;
       created: string;
       updated: string;
@@ -24924,7 +28962,7 @@ export type GetApiAutomationsByRuleResponses = {
          */
         type: 'field_not_streamed' | 'vehicle_key_not_paired' | 'energy_key_not_verified';
         /**
-         * JSON pointer of the part of the rule that cannot work, such as /conditions/0/field
+         * JSON pointer of the part of the rule that cannot work, such as /conditions/0/field or /actions/1/then/0/path
          */
         path: string;
         message: string;
@@ -24960,9 +28998,13 @@ export type PatchApiAutomationsByRuleData = {
      */
     mode?: 'single';
     /**
-     * Switch the rule off after its first run: the first time a trigger fires it, its conditions pass and its actions are sent, whether or not every action succeeds. The rule stays saved, disabled, and enabled switches it back on for one more run. Run actions now does not switch it off. A rule without it is not fire_once.
+     * Switch the rule off after its first run: the first time a trigger fires it and its conditions pass, before its first action, whether or not every action succeeds, and also when its if steps then run no branch. The rule stays saved, disabled, and enabled switches it back on for one more run. Run actions now does not switch it off. A rule without it is not fire_once.
      */
     fire_once?: boolean;
+    /**
+     * Email the address of your Tesla sign-in when the rule keeps failing: once its last 3 triggered runs failed and the first of them started at least 24 hours ago. A run counts as failed when a command could not be carried out or a condition had no value to read, not even a cached one. false turns the email off for this rule. A rule without it is emailed about.
+     */
+    failure_email?: boolean;
     /**
      * IANA time zone, such as Australia/Brisbane
      */
@@ -25049,13 +29091,13 @@ export type PatchApiAutomationsByRuleData = {
      */
     conditions?: Array<Def12>;
     /**
-     * Run in order; the first failure stops the run
+     * Run in order; the first failure stops the run, in a branch of an if step too. A rule holds at most 20 actions, counting each if step and the actions of both its branches, and at least one api action.
      */
     actions?: Array<{
       type?: 'api';
       method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
       /**
-       * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup. When the route names a vehicle or energy site, it must be one of yours.
+       * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup, and POST /api/notify/email, which emails your Tesla sign-in's email address. When the route names a vehicle or energy site, it must be one of yours.
        */
       path: string;
       /**
@@ -25072,6 +29114,62 @@ export type PatchApiAutomationsByRuleData = {
        * Seconds to wait before the next action. A rule's delays add up to at most 3600.
        */
       seconds: number;
+    } | {
+      type: 'if';
+      /**
+       * Checked when the run reaches this step, without waking a vehicle; every one must pass for then to run. A condition that cannot be checked fails the run, and neither branch runs. A true or false field is compared only with true or false and a numeric field only with a number, as numbers. Groups nest at most 3 deep, and a rule's if steps hold at most 20 conditions in all, apart from the rule's own.
+       */
+      conditions: Array<Def12>;
+      /**
+       * Run in order when every condition passes
+       */
+      then: Array<{
+        type?: 'api';
+        method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+        /**
+         * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup, and POST /api/notify/email, which emails your Tesla sign-in's email address. When the route names a vehicle or energy site, it must be one of yours.
+         */
+        path: string;
+        /**
+         * Request body. Validated by the route itself when the action runs.
+         */
+        body?: unknown;
+        /**
+         * Count this action as skipped instead of failed when the vehicle refuses it because it is already in the state the command asks for (for example not_charging, is_charging, already_set). The command is always sent. Only the vehicle commands marked x-automation-skip-same-state take it.
+         */
+        skip_same_state?: boolean;
+      } | {
+        type: 'delay';
+        /**
+         * Seconds to wait before the next action. A rule's delays add up to at most 3600.
+         */
+        seconds: number;
+      }>;
+      /**
+       * Run in order when a condition does not pass; nothing runs without it
+       */
+      else?: Array<{
+        type?: 'api';
+        method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+        /**
+         * A public /api/ route that automations may call: the vehicle and energy commands that act, not reads or one-off setup, and POST /api/notify/email, which emails your Tesla sign-in's email address. When the route names a vehicle or energy site, it must be one of yours.
+         */
+        path: string;
+        /**
+         * Request body. Validated by the route itself when the action runs.
+         */
+        body?: unknown;
+        /**
+         * Count this action as skipped instead of failed when the vehicle refuses it because it is already in the state the command asks for (for example not_charging, is_charging, already_set). The command is always sent. Only the vehicle commands marked x-automation-skip-same-state take it.
+         */
+        skip_same_state?: boolean;
+      } | {
+        type: 'delay';
+        /**
+         * Seconds to wait before the next action. A rule's delays add up to at most 3600.
+         */
+        seconds: number;
+      }>;
     }>;
   };
   path: {
@@ -25141,7 +29239,7 @@ export type GetApiAutomationsByRuleRunsResponses = {
        */
       name: string;
       /**
-       * The type of the trigger that fired; manual is Run actions now, which skips the conditions unless asked to check them
+       * The type of the trigger that fired; manual is Run actions now, which skips the rule's conditions unless asked to check them
        */
       trigger: 'time' | 'state' | 'numeric_state' | 'interval' | 'manual';
       /**
@@ -25165,11 +29263,11 @@ export type GetApiAutomationsByRuleRunsResponses = {
       started: string;
       finished?: string;
       /**
-       * ran: every action succeeded or was skipped as already in that state. skipped: a condition did not pass. failed: a condition could not be checked, an action failed, or a restart stopped the run before it started.
+       * ran: every action succeeded or was skipped as already in that state. skipped: a condition of the rule did not pass. failed: a condition could not be checked, an action failed, or a restart stopped the run before it started.
        */
       result: 'ran' | 'skipped' | 'failed';
       /**
-       * Why a failed run stopped before its conditions or actions: a restart came while it waited to start, or a fire_once rule could not be switched off
+       * Why a failed run stopped before its conditions or actions: a restart came while it waited to start, a fire_once rule could not be switched off, or the rule holds an action the engine does not know
        */
       error?: string;
       /**
@@ -25200,7 +29298,48 @@ export type GetApiAutomationsByRuleRunsResponses = {
         type: 'delay';
         seconds: number;
         /**
-         * Why the run stopped at this delay, which fails it: a restart cut the wait short, automations were switched off, or the rule was deleted, disabled or edited during the wait
+         * Why the run stopped at this delay, which fails it: a restart cut the wait short, automations or if steps were switched off, or the rule was deleted, disabled or edited during the wait
+         */
+        error?: string;
+      } | {
+        type: 'if';
+        /**
+         * Whether every condition passed: true ran then, false ran else, unless there is an error
+         */
+        passed: boolean;
+        /**
+         * The verdict of each condition; empty when the step stopped before checking them
+         */
+        conditions: Array<Def15>;
+        /**
+         * Each action that ran in the branch that was chosen, in order; empty when it ran none
+         */
+        actions: Array<{
+          type: 'api';
+          method: string;
+          path: string;
+          /**
+           * HTTP status the api answered, 0 when the call did not complete
+           */
+          status: number;
+          /**
+           * Why a skip_same_state action was skipped, which does not fail the run: the vehicle's refusal reason that says it is already in that state
+           */
+          skipped?: string;
+          /**
+           * Why the action failed: the api's error, a refused command's reason, or the transport error
+           */
+          error?: string;
+        } | {
+          type: 'delay';
+          seconds: number;
+          /**
+           * Why the run stopped at this delay, which fails it: a restart cut the wait short, automations or if steps were switched off, or the rule was deleted, disabled or edited during the wait
+           */
+          error?: string;
+        }>;
+        /**
+         * Why neither branch ran, which fails the run: a condition could not be checked, or if steps were switched off
          */
         error?: string;
       }>;
