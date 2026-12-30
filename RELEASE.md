@@ -20,7 +20,7 @@ On npm, each package's trusted publisher names this repository, `publish.yml` an
 
 ### Recovery from an interrupted publish
 
-`changeset publish` (`ci:publish`) is safe to re-run: it walks each workspace package, compares its `package.json` version against what's already on npm, and only publishes versions that aren't there yet. If the `release` job fails or is cancelled partway through a multi-package publish (e.g. network blip after package A publishes but before package B does), re-running the failed run (`gh run rerun <run-id> --failed`) picks up where it left off - already-published versions are skipped, not re-published or errored on.
+`changeset publish` (`ci:publish`) is safe to re-run: it walks each workspace package, compares its `package.json` version against what's already on npm, and only publishes versions that aren't there yet. If the `release` job fails or is cancelled partway through a multi-package publish (e.g. network blip after package A publishes but before package B does), re-running the failed run (`gh run rerun <run-id> --failed`) picks up where it left off - already-published versions are skipped, not re-published or errored on. If the job was cancelled rather than failed, re-run the whole run (`gh run rerun <run-id>`).
 
 If the failure happened before `changeset publish` ran (build/install/typecheck failure), nothing was published; fix the underlying issue and re-run - `validate` re-runs from scratch since there is no partial-success state to preserve.
 

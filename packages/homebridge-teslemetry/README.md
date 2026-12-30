@@ -26,7 +26,7 @@ Teslemetry platform plugin for Homebridge with real-time streaming for Tesla veh
 ## Requirements
 
 - **Active Teslemetry Subscription**: Create an account and get an access token at [teslemetry.com](https://teslemetry.com)
-- **Node.js**: Version 18 or higher
+- **Node.js**: Version 22 or higher
 - **Homebridge**: Version 1.8.0 or higher
 - **Fleet Telemetry Support**: Your vehicle must support Fleet Telemetry (most recent Tesla vehicles)
 
