@@ -23,6 +23,14 @@ export type {
 } from "./customerAccess.js";
 export { TeslemetryVehicleApi } from "./TeslemetryVehicleApi.js";
 export { TeslemetryEnergyApi } from "./TeslemetryEnergyApi.js";
+export type {
+  BackupHistoryResponse,
+  EnergyHistoryResponse,
+  SelfConsumptionHistoryResponse,
+  PowerHistoryResponse,
+  SoeHistoryResponse,
+  SavingsHistoryResponse,
+} from "./TeslemetryEnergyApi.js";
 export * from "./const.js";
 export * from "./sseTopics.js";
 export * from "./exceptions.js";

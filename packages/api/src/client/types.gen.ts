@@ -24451,9 +24451,9 @@ export type GetApi1EnergySitesByIdCalendarHistoryData = {
   };
   query: {
     /**
-     * The kind of history to be requested. 'backup' and 'energy' are supported.
+     * The kind of history to be requested. Tesla documents only 'backup' and 'energy'.
      */
-    kind: 'backup' | 'energy';
+    kind: 'backup' | 'energy' | 'self_consumption' | 'power' | 'soe' | 'savings';
     /**
      * Start date of the window to retrieve backup events in RFC3339 format. i.e. 2023-01-01T00:00:00-08:00
      */
@@ -24573,7 +24573,71 @@ export type GetApi1EnergySitesByIdCalendarHistoryResponses = {
         duration: number;
       }>;
       total_events?: number;
-    };
+    } | {
+      period?: string;
+      timezone?: string;
+      time_series: Array<{
+        timestamp: string;
+        /**
+         * Share supplied by solar, in whole percent.
+         */
+        solar: number;
+        /**
+         * Share supplied by the battery, in whole percent.
+         */
+        battery: number;
+      }>;
+    } | {
+      serial_number?: string;
+      installation_time_zone?: string;
+      time_series: Array<{
+        timestamp: string;
+        /**
+         * Solar power, in watts.
+         */
+        solar_power: number;
+        /**
+         * Battery power, in watts.
+         */
+        battery_power: number;
+        /**
+         * Grid power, in watts.
+         */
+        grid_power: number;
+        /**
+         * Grid services power, in watts.
+         */
+        grid_services_power: number;
+        /**
+         * Generator power, in watts.
+         */
+        generator_power: number;
+      }>;
+    } | {
+      serial_number?: string;
+      installation_time_zone?: string;
+      time_series: Array<{
+        timestamp: string;
+        /**
+         * State of energy, in percent.
+         */
+        soe: number;
+      }>;
+    } | Array<{
+      timestamp: string;
+      /**
+       * Tesla's estimate of the money saved, from the customer's rate plan.
+       */
+      value: number;
+      /**
+       * Its meaning is unknown: Tesla does not document it.
+       */
+      cost: number;
+    }>;
+    /**
+     * Number of entries in response. Returned when kind=savings.
+     */
+    count?: number;
   };
 };
 
@@ -28666,7 +28730,7 @@ export type GetApiAutomationsRunsResponses = {
         type: 'delay';
         seconds: number;
         /**
-         * Why the run stopped at this delay, which fails it: a restart cut the wait short, automations or if steps were switched off, or the rule was deleted, disabled or edited during the wait
+         * Why the run stopped at this delay, which fails it: a restart cut the wait short, automations were switched off, or the rule was deleted, disabled or edited during the wait
          */
         error?: string;
       } | {
@@ -28702,12 +28766,12 @@ export type GetApiAutomationsRunsResponses = {
           type: 'delay';
           seconds: number;
           /**
-           * Why the run stopped at this delay, which fails it: a restart cut the wait short, automations or if steps were switched off, or the rule was deleted, disabled or edited during the wait
+           * Why the run stopped at this delay, which fails it: a restart cut the wait short, automations were switched off, or the rule was deleted, disabled or edited during the wait
            */
           error?: string;
         }>;
         /**
-         * Why neither branch ran, which fails the run: a condition could not be checked, or if steps were switched off
+         * Why neither branch ran, which fails the run: a condition could not be checked
          */
         error?: string;
       }>;
@@ -29298,7 +29362,7 @@ export type GetApiAutomationsByRuleRunsResponses = {
         type: 'delay';
         seconds: number;
         /**
-         * Why the run stopped at this delay, which fails it: a restart cut the wait short, automations or if steps were switched off, or the rule was deleted, disabled or edited during the wait
+         * Why the run stopped at this delay, which fails it: a restart cut the wait short, automations were switched off, or the rule was deleted, disabled or edited during the wait
          */
         error?: string;
       } | {
@@ -29334,12 +29398,12 @@ export type GetApiAutomationsByRuleRunsResponses = {
           type: 'delay';
           seconds: number;
           /**
-           * Why the run stopped at this delay, which fails it: a restart cut the wait short, automations or if steps were switched off, or the rule was deleted, disabled or edited during the wait
+           * Why the run stopped at this delay, which fails it: a restart cut the wait short, automations were switched off, or the rule was deleted, disabled or edited during the wait
            */
           error?: string;
         }>;
         /**
-         * Why neither branch ran, which fails the run: a condition could not be checked, or if steps were switched off
+         * Why neither branch ran, which fails the run: a condition could not be checked
          */
         error?: string;
       }>;
