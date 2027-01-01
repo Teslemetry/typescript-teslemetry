@@ -182,7 +182,7 @@ jobs:
         run: |
           version=$(jq -r .version package.json)
           versions=$(pnpm exec zapier-platform versions --all --format=json)
-          if jq -e --arg version "$version" 'any(.[]; .version == $version)' <<< "$versions" > /dev/null; then
+          if jq -e --arg version "$version" 'any(.[]; .Version == $version)' <<< "$versions" > /dev/null; then
             echo "Zapier already has $version"
           else
             pnpm exec zapier-platform push --skip-dep-install
