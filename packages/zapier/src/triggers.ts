@@ -175,11 +175,10 @@ async function sampleEvent(event: Event, z: ZObject, bundle: Bundle) {
 }
 
 function trigger(event: Event): Trigger {
-  const product: PlainInputField = event.field
-    ? { ...vehicleField, helpText: STREAMING_HELP }
-    : { ...siteField };
-  const inputFields: PlainInputField[] = [product];
-  if (event.help) inputFields.push({ key: "about", type: "copy", helpText: event.help });
+  const inputFields: PlainInputField[] = [event.field ? vehicleField : siteField];
+  // Zapier hides a field's own help behind an icon, and shows a copy field in the open.
+  const about = [event.field && STREAMING_HELP, event.help].filter(Boolean).join("\n\n");
+  if (about) inputFields.push({ key: "about", type: "copy", helpText: about });
   if (event.level) {
     inputFields.push({
       key: "level",
