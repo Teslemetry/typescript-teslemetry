@@ -1,5 +1,12 @@
 # @teslemetry/n8n-nodes-teslemetry
 
+## 0.10.0
+
+### Minor Changes
+
+- fbecb1a: The Trigger node's Live Status event no longer starts a workflow when only the reading's `timestamp` is new, so a workflow that logs every reading gets gaps while nothing changes. The Energy node's Set Island Mode operation now fails with the reason, such as low energy, when the gateway refuses. Before, a refusal looked like success, so existing workflows may start to show errors.
+- 3f7f3fb: Ask for Node.js 22 or newer, the oldest version the tests run on. On Node.js 18 or 20, installing shows an engine warning, or fails where engine checks are strict.
+
 ## 0.9.0
 
 ### Minor Changes
