@@ -41,6 +41,12 @@ To make a change: branch, edit, `pnpm build`, `pnpm changeset`, commit (includin
 - `pnpm validate` (`n8n-node lint`) checks the source. After a build, `npx @n8n/scan-community-package .` in the package runs n8n's verification scan on the source and the built files; only its npm provenance check needs a published version.
 - The Trigger node's Signal event covers any `getFields()` field, and the `vehicleData`/`getLiveStatus`/`getSiteInfo` operations cover vehicle and site state - add operations only for entries in `@teslemetry/api`'s `VEHICLE_COMMANDS`/`ENERGY_COMMANDS`.
 
+## `@teslemetry/make`
+
+- The package is the source of a Make custom app, sent to Make by `pnpm --filter @teslemetry/make upload`. Never edit the app on Make: the next upload overwrites it. Releases and Make's reviews: `RELEASE.md`.
+- Once the app is public, Make never lets a module be deleted. Add one only when it is asked for.
+- "Make an API call" sends only the commands listed in `src/allowed-calls.ts`. A new command stays refused until it is added there. Never add one that starts the vehicle, or sets a PIN, valet mode or parental controls, nor `time_of_use_settings` or the energy `command/` routes.
+
 ## `homebridge-teslemetry`
 
 - **Never default a not-yet-received reading to "safe"**: either create the sensor lazily when its first signal arrives, or hold `StatusFault` at `GENERAL_FAULT` until the first real payload.

@@ -18,6 +18,19 @@ The `production` GitHub environment has no required reviewers, so merging the "c
 
 On npm, each package's trusted publisher names this repository, `publish.yml` and the `production` environment, and npm refuses a trusted publish that does not match all three. Set the same three for a new package. If the environment is renamed, change every package's trusted publisher to match, or its releases fail.
 
+### The Make app
+
+`@teslemetry/make` is not on npm. After a run of `publish.yml` with no pending changesets, such as the one that follows the "chore: version packages" PR, the `release` job uploads the app to Make. The upload writes only what differs and deletes nothing.
+
+The step runs once the `production` environment has the variable `MAKE_ZONE`, the Make host of the account that owns the app, such as `eu1.make.com`. It also needs the secret `MAKE_API_KEY`, a key of that account with the scopes `sdk-apps:read` and `sdk-apps:write`. Create the app once, by hand, with `pnpm --filter @teslemetry/make upload --create`.
+
+What an upload does depends on the app's state on Make:
+
+- **Private, or public but not approved:** each change works at once, also in scenarios that are running.
+- **Approved:** each change to the connection, webhooks, modules, dropdowns (RPCs), logo or theme waits for Make's approval. Until then only the app's owner sees it. After the upload, open the app's Review tab on Make, test the change in a scenario, and request an update review with the links to those scenarios.
+
+Make keeps the connection's common data fixed after approval, and a public app or module cannot be deleted. To go back to an earlier version, ask Make's support.
+
 ### Recovery from an interrupted publish
 
 `changeset publish` (`ci:publish`) is safe to re-run: it walks each workspace package, compares its `package.json` version against what's already on npm, and only publishes versions that aren't there yet. If the `release` job fails or is cancelled partway through a multi-package publish (e.g. network blip after package A publishes but before package B does), re-running the failed run (`gh run rerun <run-id> --failed`) picks up where it left off - already-published versions are skipped, not re-published or errored on. If the job was cancelled rather than failed, re-run the whole run (`gh run rerun <run-id>`).

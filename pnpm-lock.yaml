@@ -63,6 +63,15 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
+  packages/make:
+    devDependencies:
+      '@teslemetry/api':
+        specifier: workspace:*
+        version: link:../api
+      tsx:
+        specifier: ^4.20.6
+        version: 4.20.6
+
   packages/n8n-nodes-teslemetry:
     devDependencies:
       '@n8n/node-cli':

@@ -1,0 +1,30 @@
+{
+  "name": "@teslemetry/make",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Make custom app for Tesla vehicles and Powerwall via Teslemetry",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "tsx --test test/*.test.ts",
+    "tsc": "tsc",
+    "upload": "tsx scripts/upload.ts"
+  },
+  "author": {
+    "name": "Teslemetry",
+    "email": "hello@teslemetry.com",
+    "url": "https://teslemetry.com"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Teslemetry/typescript-teslemetry"
+  },
+  "bugs": "https://github.com/Teslemetry/typescript-teslemetry/issues/new",
+  "devDependencies": {
+    "@teslemetry/api": "workspace:*",
+    "tsx": "^4.20.6"
+  }
+}

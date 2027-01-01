@@ -137,3 +137,11 @@ jobs:
           if [ "$status" = 200 ] && grep -q "^/node/$MODULE" "$body"; then exit 0; fi
           if [ "$status" = 400 ] && grep -qi "already at latest version" "$body"; then exit 0; fi
           echo "::error::Flow Library refresh failed (HTTP $status)"; exit 1
+
+      # Writes only what differs, so a run that changes nothing in the app is harmless.
+      - name: Upload Make App
+        if: steps.changesets.outputs.hasChangesets == 'false' && vars.MAKE_ZONE != ''
+        env:
+          MAKE_ZONE: ${{ vars.MAKE_ZONE }}
+          MAKE_API_KEY: ${{ secrets.MAKE_API_KEY }}
+        run: pnpm --filter @teslemetry/make upload

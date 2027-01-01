@@ -12,6 +12,10 @@ The core TypeScript/JavaScript client library for the Teslemetry API. Provides f
 
 The same client for the Teslemetry for Business API (`api.teslemetry.pro`), generated from its own OpenAPI schema. Not published to npm yet.
 
+### [@teslemetry/make](./packages/make/README.md)
+
+The source of the Teslemetry app for [Make](https://www.make.com). Not public on Make yet.
+
 ## Coming Soon
 
 - **Node-RED Integration**: Custom nodes for Node-RED flows (Work in Progress).
