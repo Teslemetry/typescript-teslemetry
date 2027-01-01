@@ -22,6 +22,17 @@ function sends(method: string, url: string): boolean {
   return answers[0] === true;
 }
 
+// Make refused the first real sign-in on 1 January 2027: its expression language
+// has no base64url. This verifier and challenge are from a run on Make itself.
+test("the sign-in sends the PKCE challenge of its verifier", () => {
+  const { authorize } = app.connection.api as { authorize: { qs: { code_challenge: string } } };
+  const codeVerifier = "fb6a88fb-7f4c-4f88-8b3a-d7698db7c21107b1e408-2cb1-465c-a67f-914583d191f3";
+  assert.equal(
+    evaluate(authorize.qs.code_challenge, { temp: { codeVerifier } }),
+    "-wqXx4_zgrmwa75Wi5CPx4yRBY-MrX-PwJtug2A1Vz8",
+  );
+});
+
 test("the API call module sends the offered commands and reads", () => {
   for (const [method, url] of [
     ["GET", "/api/1/products"],

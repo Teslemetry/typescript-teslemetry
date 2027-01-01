@@ -20,9 +20,9 @@ On npm, each package's trusted publisher names this repository, `publish.yml` an
 
 ### The Make app
 
-`@teslemetry/make` is not on npm. After a run of `publish.yml` with no pending changesets, such as the one that follows the "chore: version packages" PR, the `release` job uploads the app to Make. The upload writes only what differs and deletes nothing.
+`@teslemetry/make` is not on npm. After a run of `publish.yml` with no pending changesets, such as the one that follows the "chore: version packages" PR, the `release` job uploads the app to Make. The upload writes only what differs and deletes nothing. It sends `logo.png` only while the app has no logo; change a logo by hand in the app's settings on Make.
 
-The step runs once the `production` environment has the variable `MAKE_ZONE`, the Make host of the account that owns the app, such as `eu1.make.com`. It also needs the secret `MAKE_API_KEY`, a key of that account with the scopes `sdk-apps:read` and `sdk-apps:write`. Create the app once, by hand, with `pnpm --filter @teslemetry/make upload --create`.
+The step runs once the `production` environment has the variable `MAKE_ZONE`, the Make host of the account that owns the app, such as `eu1.make.com`. It also needs the secret `MAKE_API_KEY`, a key of that account with the scopes `sdk-apps:read` and `sdk-apps:write`. The app already exists there as `teslemetry-qq49lv`, a name Make chose and keeps.
 
 What an upload does depends on the app's state on Make:
 

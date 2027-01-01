@@ -10,11 +10,9 @@ const modules: Record<string, Module> = { ...triggers, ...vehicleActions, ...sit
 
 /** The whole Make app. scripts/upload.ts sends it to Make. */
 export const app = {
-  name: "teslemetry",
+  // Make added the ending when the app was created, and keeps the name for good.
+  name: "teslemetry-qq49lv",
   version: 1,
-  label: "Teslemetry",
-  description: "Start scenarios from Tesla vehicle and Powerwall events, and control both.",
-  theme: "#cc0000",
   base,
   connection,
   rpcs,
