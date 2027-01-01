@@ -169,9 +169,12 @@ const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
 if ((await call("GET", `${APP}/readme`)) !== readme) await write("PUT", `${APP}/readme`, readme, "text/markdown");
 
 // Make redraws the logo, so what it holds never equals the file: send it only when there is none.
-if ((await send("GET", `${APP}/icon/512`)).status === 404) {
+const icon = await send("GET", `${APP}/icon/512`);
+if (icon.status === 404) {
   const logo = await readFile(new URL("../logo.png", import.meta.url));
   await write("PUT", `${APP}/icon`, new Uint8Array(logo), "image/png");
+} else if (!icon.ok) {
+  throw new Error(`GET ${icon.url} answered ${icon.status}: ${await icon.text()}`);
 }
 
 const extra = heldModules.filter((one) => !(one.name in app.modules)).map((one) => one.name);
