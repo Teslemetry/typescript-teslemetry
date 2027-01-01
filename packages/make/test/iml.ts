@@ -5,8 +5,10 @@
 const functions = {
   contains: (text: string, part: string) => text.includes(part),
   ifempty: (value: unknown, other: unknown) => (value === undefined || value === null || value === "" ? other : value),
+  createJSON: (value: unknown) => JSON.stringify(value),
   length: (text: string) => text.length,
   lower: (text: string) => text.toLowerCase(),
+  parseJSON: (text: string) => JSON.parse(text),
   upper: (text: string) => text.toUpperCase(),
   replace: (text: string, search: string, value: string) => {
     const regex = /^\/(.*)\/([gim]*)$/.exec(search);

@@ -37,6 +37,14 @@ const read = ["upper(parameters.method) == 'GET'"]
   .join(" && ");
 const permitted = `{{${plain} && (${listed} || (${read}))}}`;
 
+// Vehicle reads hold Tesla's access tokens for the vehicle, which do not belong
+// in a scenario's history. They can be at any depth, and omit() reaches only one.
+// The patterns have no backslash, which Make may read as an escape.
+const withoutTokens =
+  "{{parseJSON(replace(replace(ifempty(createJSON(body), 'null'), " +
+  `'/"tokens"[^"[]*[[][^{}]*?]/g', '"tokens":null'), ` +
+  `'/"backseat_token"[^"a-z]*"[^"]*"/g', '"backseat_token":null'))}}`;
+
 const REFUSAL =
   "This module does not send this call. It reads from the API and sends the commands Teslemetry offers in Make. Give the path without a query string, such as /api/1/products.";
 
@@ -71,7 +79,8 @@ export const makeApiCall: Module = {
       qs: { "{{...}}": "{{toCollection(parameters.qs, 'key', 'value')}}" },
       type: "text",
       body: "{{parameters.body}}",
-      response: { output: { body: "{{body}}", headers: "{{headers}}", statusCode: "{{statusCode}}" } },
+      response: { output: { body: withoutTokens, headers: "{{headers}}", statusCode: "{{statusCode}}" } },
+      log: { sanitize: ["request.headers.authorization", "response.body"] },
     },
   ],
   parameters: [],

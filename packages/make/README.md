@@ -40,3 +40,5 @@ This module reads from the [Teslemetry API](https://api.teslemetry.com/docs) and
 - time-of-use settings and direct commands to a Powerwall
 - every other change, except to a vehicle's streaming settings
 - a path with a query string; use the **Query String** field
+
+It leaves Tesla's access tokens out of what it returns.

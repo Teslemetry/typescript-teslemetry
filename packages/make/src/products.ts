@@ -14,6 +14,8 @@ const products = (label: string, id: string, name: string): Rpc => ({
         value: `{{item.${id}}}`,
       },
     },
+    // The list holds Tesla's access tokens for each vehicle.
+    log: { sanitize: ["request.headers.authorization", "response.body"] },
   },
 });
 

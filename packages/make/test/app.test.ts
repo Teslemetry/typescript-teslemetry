@@ -78,6 +78,16 @@ test("the API call module refuses the excluded commands, however they are writte
   }
 });
 
+test("the API call module returns a read without Tesla's access tokens", () => {
+  const [, call] = app.modules.makeApiCall.api as { response: { output: { body: string } } }[];
+  const returned = (body: unknown) => evaluate(call.response.output.body, { body });
+  const vehicle = { vin: VIN, tokens: ["secret1", "secret2"], backseat_token: "secret3", state: "online" };
+  const clean = { vin: VIN, tokens: null, backseat_token: null, state: "online" };
+  assert.deepEqual(returned({ response: [vehicle, vehicle], count: 2 }), { response: [clean, clean], count: 2 });
+  assert.deepEqual(returned({ response: vehicle }), { response: clean });
+  assert.equal(returned(undefined), null);
+});
+
 test("every call the module may send is in the SDK's command catalog", () => {
   const catalog = new Set(
     [...Object.values(VEHICLE_COMMANDS), ...Object.values(ENERGY_COMMANDS)].map(({ method, path }) => `${method} ${path}`),
