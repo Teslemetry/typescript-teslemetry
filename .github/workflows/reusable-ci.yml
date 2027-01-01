@@ -45,6 +45,11 @@ jobs:
         # PackageDirectoryLoader, failing unless 3 nodes and 1 credential load.
         run: pnpm --filter @teslemetry/n8n-nodes-teslemetry verify:package
 
+      - name: Verify the Zapier integration builds
+        # Checks the definition against Zapier's schema, then builds the
+        # upload and starts it from its own files, as Zapier does.
+        run: pnpm --filter @teslemetry/zapier verify:package
+
       - name: Verify API client codegen toolchain
         # Regenerates into a throwaway directory (not `src/client`, which
         # openapi-ts deletes and rewrites in place) so a real toolchain
