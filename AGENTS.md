@@ -1,6 +1,6 @@
 # Teslemetry TypeScript Monorepo
 
-pnpm workspaces + changesets. `packages/api` is the `@teslemetry/api` SDK; the other packages except `n8n-nodes-teslemetry` and `pro` (`@teslemetry/pro`, its copy for the teslemetry.pro schema) depend on it via `workspace:*`. The ioBroker adapter lives in its own repo, [Teslemetry/ioBroker.teslemetry](https://github.com/Teslemetry/ioBroker.teslemetry).
+pnpm workspaces + changesets. `packages/api` is the `@teslemetry/api` SDK; the other packages except `n8n-nodes-teslemetry`, `zapier` and `pro` (`@teslemetry/pro`, its copy for the teslemetry.pro schema) depend on it via `workspace:*`. The ioBroker adapter lives in its own repo, [Teslemetry/ioBroker.teslemetry](https://github.com/Teslemetry/ioBroker.teslemetry).
 
 ## Development
 
@@ -54,6 +54,12 @@ To make a change: branch, edit, `pnpm build`, `pnpm changeset`, commit (includin
 - **Signal choice**: check `packages/api/src/client/types.gen.ts` for whether a narrow boolean or a state enum is the true source (e.g. heating state comes from `HvacPower`, not `HvacACEnabled`).
 - **No mapping is better than a wrong one**: leave distance/energy signals unwired rather than forcing them onto an unrelated HAP sensor type.
 - **Testing**: use the fakes in `test/fake*.ts` with real hap-nodejs classes; drive characteristics via `handleSetRequest`/`handleGetRequest`, not `setValue`.
+
+## `@teslemetry/zapier`
+
+- A private Zapier Platform CLI integration, never published to npm. It does not use `@teslemetry/api`: every request goes through Zapier's `z.request`, which refreshes the sign-in and logs without secrets.
+- Never offer a command in the generator's `DENY` or `NOT_OFFERED`, `time_of_use_settings`, raw energy commands, remote start, or PIN and valet settings. Read only cached state.
+- Zapier keeps a customer's Zaps on a trigger or action by its `key` and its fields' keys: never rename or remove one in a released version.
 
 ## CI/CD
 

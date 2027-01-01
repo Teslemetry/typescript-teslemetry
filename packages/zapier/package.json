@@ -1,0 +1,37 @@
+{
+  "name": "@teslemetry/zapier",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zapier integration for Tesla vehicles and Powerwall via Teslemetry",
+  "type": "module",
+  "exports": "./dist/index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc --noEmit false",
+    "_zapier-build": "tsc --noEmit false",
+    "verify:package": "zapier-platform validate --without-style && zapier-platform build --skip-dep-install --skip-validation",
+    "test": "tsx --test test/*.test.ts",
+    "tsc": "tsc"
+  },
+  "author": {
+    "name": "Teslemetry",
+    "email": "hello@teslemetry.com",
+    "url": "https://teslemetry.com"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Teslemetry/typescript-teslemetry"
+  },
+  "bugs": "https://github.com/Teslemetry/typescript-teslemetry/issues/new",
+  "dependencies": {
+    "zapier-platform-core": "19.4.0"
+  },
+  "devDependencies": {
+    "nock": "^14.0.10",
+    "tsx": "^4.20.6",
+    "zapier-platform-cli": "19.4.0"
+  }
+}

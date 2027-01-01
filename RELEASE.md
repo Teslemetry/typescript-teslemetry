@@ -12,6 +12,12 @@
 
 3. Merging the "chore: version packages" PR pushes a new commit to `main`, which re-triggers the same workflow (validate -> publish) and performs the actual npm publish.
 
+### Zapier
+
+`@teslemetry/zapier` is private, so it is versioned with the other packages but never published to npm. After the `release` job has nothing left to version, the `zapier` job uploads the package's version to Zapier if Zapier does not have it yet, using the `ZAPIER_DEPLOY_KEY` secret of the `production` environment. Re-running it is safe.
+
+An upload changes nothing for people already using the integration: their Zaps stay on the version they were made with. Move them with `zapier-platform migrate <from> <to>` in `packages/zapier`.
+
 ### The `production` environment
 
 The `production` GitHub environment has no required reviewers, so merging the "chore: version packages" PR is the decision to release. The environment accepts deployments only from `main`.

@@ -16,6 +16,10 @@ The same client for the Teslemetry for Business API (`api.teslemetry.pro`), gene
 
 The source of the Teslemetry app for [Make](https://www.make.com). Not public on Make yet.
 
+### [@teslemetry/zapier](./packages/zapier/README.md)
+
+The Zapier integration: starts Zaps from vehicle and Powerwall events and sends commands. Private and invite-only.
+
 ## Coming Soon
 
 - **Node-RED Integration**: Custom nodes for Node-RED flows (Work in Progress).

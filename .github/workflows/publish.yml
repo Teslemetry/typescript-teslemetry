@@ -17,6 +17,8 @@ jobs:
     needs: validate
     runs-on: ubuntu-latest
     environment: production
+    outputs:
+      has_changesets: ${{ steps.changesets.outputs.hasChangesets }}
     permissions:
       contents: write
       pull-requests: write
@@ -145,3 +147,43 @@ jobs:
           MAKE_ZONE: ${{ vars.MAKE_ZONE }}
           MAKE_API_KEY: ${{ secrets.MAKE_API_KEY }}
         run: pnpm --filter @teslemetry/make upload
+
+  # Apart from the release job, whose token can publish to npm.
+  zapier:
+    name: Push to Zapier
+    needs: release
+    if: needs.release.outputs.has_changesets == 'false'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+          cache: "pnpm"
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Push a version Zapier does not have yet
+        working-directory: packages/zapier
+        env:
+          ZAPIER_DEPLOY_KEY: ${{ secrets.ZAPIER_DEPLOY_KEY }}
+        run: |
+          version=$(jq -r .version package.json)
+          versions=$(pnpm exec zapier-platform versions --all --format=json)
+          if jq -e --arg version "$version" 'any(.[]; .Version == $version)' <<< "$versions" > /dev/null; then
+            echo "Zapier already has $version"
+          else
+            pnpm exec zapier-platform push --skip-dep-install
+          fi
