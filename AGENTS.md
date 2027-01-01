@@ -43,7 +43,7 @@ To make a change: branch, edit, `pnpm build`, `pnpm changeset`, commit (includin
 
 ## `@teslemetry/make`
 
-- The package is the source of a Make custom app, sent to Make by `pnpm --filter @teslemetry/make upload`. Never edit the app on Make: the next upload overwrites it. Releases and Make's reviews: `RELEASE.md`.
+- The package is the source of a Make custom app, sent to Make by `pnpm --filter @teslemetry/make upload`. Never edit the app on Make: the next upload overwrites it. Only a logo change is also made there by hand (`RELEASE.md`). Releases and Make's reviews: `RELEASE.md`.
 - Once the app is public, Make never lets a module be deleted. Add one only when it is asked for.
 - "Make an API call" sends only the commands listed in `src/allowed-calls.ts`. A new command stays refused until it is added there. Never add one that starts the vehicle, or sets a PIN, valet mode or parental controls, nor `time_of_use_settings` or the energy `command/` routes.
 

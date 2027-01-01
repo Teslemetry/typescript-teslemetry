@@ -2,6 +2,8 @@
 // Make's language is close to JavaScript, and `replace` reads a text between
 // slashes as a regular expression.
 
+import { createHash } from "node:crypto";
+
 const functions = {
   contains: (text: string, part: string) => text.includes(part),
   ifempty: (value: unknown, other: unknown) => (value === undefined || value === null || value === "" ? other : value),
@@ -9,6 +11,7 @@ const functions = {
   length: (text: string) => text.length,
   lower: (text: string) => text.toLowerCase(),
   parseJSON: (text: string) => JSON.parse(text),
+  sha256: (text: string, encoding: "base64") => createHash("sha256").update(text).digest(encoding),
   upper: (text: string) => text.toUpperCase(),
   replace: (text: string, search: string, value: string) => {
     const regex = /^\/(.*)\/([gim]*)$/.exec(search);

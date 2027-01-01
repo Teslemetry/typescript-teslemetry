@@ -26,7 +26,9 @@ export const connection: Connection = {
         client_id: CLIENT_ID,
         response_type: "code",
         redirect_uri: "{{oauth.localRedirectUri}}",
-        code_challenge: "{{base64url(sha256(temp.codeVerifier, 'base64'))}}",
+        // Make has no base64url function, although its documentation uses one.
+        code_challenge:
+          "{{replace(replace(replace(sha256(temp.codeVerifier, 'base64'), '/[+]/g', '-'), '/[/]/g', '_'), '/=/g', '')}}",
         code_challenge_method: "S256",
       },
       response: { temp: { code: "{{query.code}}" } },

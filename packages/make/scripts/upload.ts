@@ -1,7 +1,6 @@
 // Uploads the app in src/ to Make through Make's own API, writing only what
 // differs. It never deletes anything: Make does not allow that once the app is
-// public. Needs MAKE_API_KEY and MAKE_ZONE. `--create` also creates the app,
-// as a private one, when the account has none.
+// public. Needs MAKE_API_KEY and MAKE_ZONE.
 
 import { readFile } from "node:fs/promises";
 import { setTimeout } from "node:timers/promises";
@@ -20,24 +19,31 @@ const TYPE_ID = { action: 4, instant_trigger: 10, universal: 12 } satisfies Reco
 
 let writes = 0;
 
-async function call(method: string, url: string, body?: string, type = "application/json", tries = 0): Promise<string> {
+type Body = string | Uint8Array<ArrayBuffer>;
+
+async function send(method: string, url: string, body?: Body, type = "application/json", tries = 0): Promise<Response> {
   const response = await fetch(url, {
     method,
     body,
     headers: { Authorization: `Token ${key}`, ...(body === undefined ? {} : { "Content-Type": type }) },
   });
-  const text = await response.text();
   // The whole app takes more calls than Make allows in a minute.
   if (response.status === 429 && tries < 5) {
     console.log("Waiting a minute for Make's rate limit");
     await setTimeout(60_000);
-    return call(method, url, body, type, tries + 1);
+    return send(method, url, body, type, tries + 1);
   }
+  return response;
+}
+
+async function call(method: string, url: string, body?: Body, type?: string): Promise<string> {
+  const response = await send(method, url, body, type);
+  const text = await response.text();
   if (!response.ok) throw new Error(`${method} ${url} answered ${response.status}: ${text}`);
   return text;
 }
 
-async function write(method: string, url: string, body: string, type?: string) {
+async function write(method: string, url: string, body: Body, type?: string) {
   const answer = await call(method, url, body, type);
   writes += 1;
   console.log(`${method} ${url.slice(SDK.length)}`);
@@ -75,7 +81,11 @@ async function component(
   fixed: Record<string, unknown>,
 ): Promise<Component | undefined> {
   if (!held) return Object.values(parse(await write("POST", list, JSON.stringify({ ...wanted, ...fixed }))) ?? {})[0] as Component;
-  if (Object.entries(wanted).some(([property, value]) => held[property] !== value)) {
+  // Make's lists leave out some properties, such as the connection of an RPC.
+  const whole = Object.keys(wanted).every((property) => property in held)
+    ? held
+    : (Object.values(await read(url(held.name)))[0] as Component);
+  if (Object.entries(wanted).some(([property, value]) => whole[property] !== value)) {
     await write("PATCH", url(held.name), JSON.stringify(wanted));
   }
   return held;
@@ -91,16 +101,9 @@ async function labelled(kind: "connection" | "webhook", label: string, type: str
   return made.name;
 }
 
-const { name, label, description, theme } = app;
+const { name } = app;
 const { apps } = (await read(SDK)) as { apps: Component[] };
-if (!apps.some((one) => one.name === name && one.version === app.version)) {
-  if (!process.argv.includes("--create")) throw new Error(`The account has no app ${name}. Create it with --create`);
-  await write(
-    "POST",
-    SDK,
-    JSON.stringify({ name, label, description, theme, language: "en", private: true, audience: "global" }),
-  );
-}
+if (!apps.some((one) => one.name === name && one.version === app.version)) throw new Error(`The account has no app ${name}`);
 
 await sections(APP, { base: app.base });
 
@@ -164,6 +167,15 @@ await sections(APP, { groups: app.groups });
 
 const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
 if ((await call("GET", `${APP}/readme`)) !== readme) await write("PUT", `${APP}/readme`, readme, "text/markdown");
+
+// Make redraws the logo, so what it holds never equals the file: send it only when there is none.
+const icon = await send("GET", `${APP}/icon/512`);
+if (icon.status === 404) {
+  const logo = await readFile(new URL("../logo.png", import.meta.url));
+  await write("PUT", `${APP}/icon`, new Uint8Array(logo), "image/png");
+} else if (!icon.ok) {
+  throw new Error(`GET ${icon.url} answered ${icon.status}: ${await icon.text()}`);
+}
 
 const extra = heldModules.filter((one) => !(one.name in app.modules)).map((one) => one.name);
 if (extra.length) console.log(`Left alone on Make, not in src/: ${extra.join(", ")}`);
