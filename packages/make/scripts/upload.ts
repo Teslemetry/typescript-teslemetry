@@ -4,6 +4,7 @@
 // as a private one, when the account has none.
 
 import { readFile } from "node:fs/promises";
+import { setTimeout } from "node:timers/promises";
 import { isDeepStrictEqual } from "node:util";
 import { app } from "../src/app.js";
 import type { Module } from "../src/types.js";
@@ -19,13 +20,19 @@ const TYPE_ID = { action: 4, instant_trigger: 10, universal: 12 } satisfies Reco
 
 let writes = 0;
 
-async function call(method: string, url: string, body?: string, type = "application/json"): Promise<string> {
+async function call(method: string, url: string, body?: string, type = "application/json", tries = 0): Promise<string> {
   const response = await fetch(url, {
     method,
     body,
     headers: { Authorization: `Token ${key}`, ...(body === undefined ? {} : { "Content-Type": type }) },
   });
   const text = await response.text();
+  // The whole app takes more calls than Make allows in a minute.
+  if (response.status === 429 && tries < 5) {
+    console.log("Waiting a minute for Make's rate limit");
+    await setTimeout(60_000);
+    return call(method, url, body, type, tries + 1);
+  }
   if (!response.ok) throw new Error(`${method} ${url} answered ${response.status}: ${text}`);
   return text;
 }
