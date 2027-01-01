@@ -93,6 +93,18 @@ test("turning on a Zap shows any other refusal and changes no settings", async (
   await assert.rejects(subscribe(), /Event subscription limit reached/);
 });
 
+test("turning off a Zap succeeds when its subscription is already gone, and fails on any other refusal", async () => {
+  const unsubscribe = () =>
+    run(App.triggers.battery_below.operation.performUnsubscribe as never, {
+      ...bundle({}),
+      subscribeData: { id: "sub" },
+    } as never);
+  api().delete("/api/events/sub").reply(404, refusal("not_found", "No such subscription"));
+  await unsubscribe();
+  api().delete("/api/events/sub").reply(500, refusal("internal_error", "Try again"));
+  await assert.rejects(unsubscribe(), /Try again/);
+});
+
 test("an energy site's trigger sends numbers, as the API requires", async () => {
   api()
     .post("/api/events", { event: "powerwall_below", site_id: 42, level: 30, url: HOOK })

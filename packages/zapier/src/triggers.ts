@@ -155,12 +155,15 @@ async function subscribe(event: Event, z: ZObject, bundle: Bundle) {
   return response.data.response;
 }
 
+/** Zapier retries this when an answer is lost, so a subscription that is already gone counts as removed. */
 async function unsubscribe(z: ZObject, bundle: Bundle) {
-  const { data } = await z.request({
+  const response = await z.request({
     url: `${API}/api/events/${encodeURIComponent(String(bundle.subscribeData?.id))}`,
     method: "DELETE",
+    skipThrowForStatus: true,
   });
-  return data as object;
+  if (response.status >= 400 && response.status !== 404) throw apiError(z, response);
+  return {};
 }
 
 async function sampleEvent(event: Event, z: ZObject, bundle: Bundle) {
