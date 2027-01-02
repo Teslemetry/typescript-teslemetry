@@ -1,5 +1,17 @@
 # @teslemetry/pro
 
+## 0.4.0
+
+### Minor Changes
+
+- beaa6b3: `getCalendarHistory` also takes `self_consumption`, `power`, `soe` and `savings`, each with its own response type. Tesla documents only `backup` and `energy`, so the other four may change or be missing for a site. The history response types are now exported.
+- c1664de: `SseVehicleMetadata` now comes from the generated API types, so its `vehicle_metadata.region` is a required string. The generated client covers the current public API.
+
+### Patch Changes
+
+- 60a704b: Wall Connector charging history requested without a time zone now uses the site's own time zone, and "today" is the current day at the site, so Teslemetry can answer from its cache. Before, it used the time zone of the computer making the request. The first such request reads the site info once to learn the zone. Dates and time zones you give are sent unchanged.
+- f23a910: `getTariffPeriods` now returns the right `nextChange` and `upcoming` times during the hour that repeats when daylight saving ends. They could be an hour early, so already past, or an hour late.
+
 ## 0.3.1
 
 ### Patch Changes

@@ -1,5 +1,23 @@
 # @teslemetry/homebridge-teslemetry
 
+## 1.3.0
+
+### Minor Changes
+
+- 3f7f3fb: Ask for Node.js 22 or newer, the oldest version the tests run on. On Node.js 18 or 20, installing shows an engine warning, or fails where engine checks are strict.
+
+### Patch Changes
+
+- 60a704b: Energy site settings (backup reserve, operation mode, storm watch and grid charging) now follow the live stream. Homebridge asks for them once at start instead of every 30 seconds.
+- Updated dependencies [60a704b]
+- Updated dependencies [beaa6b3]
+- Updated dependencies [c1664de]
+- Updated dependencies [cf87013]
+- Updated dependencies [147e295]
+- Updated dependencies [c1664de]
+- Updated dependencies [f23a910]
+  - @teslemetry/api@0.20.0
+
 ## 1.2.16
 
 ### Patch Changes

@@ -1,5 +1,20 @@
 # @teslemetry/api
 
+## 0.20.0
+
+### Minor Changes
+
+- beaa6b3: `getCalendarHistory` also takes `self_consumption`, `power`, `soe` and `savings`, each with its own response type. Tesla documents only `backup` and `energy`, so the other four may change or be missing for a site. The history response types are now exported.
+- c1664de: `SseVehicleMetadata` now comes from the generated API types, so its `vehicle_metadata.region` is a required string. The generated client covers the current public API.
+- 147e295: The command catalog can now describe a field that takes a number or a string: `CommandField.anyOf` lists each type with its own limits and values. In Node-RED, such a field sends `1` as a number and a name as text, offers its listed values in the editor, and refuses any other value before sending.
+
+### Patch Changes
+
+- 60a704b: Wall Connector charging history requested without a time zone now uses the site's own time zone, and "today" is the current day at the site, so Teslemetry can answer from its cache. Before, it used the time zone of the computer making the request. The first such request reads the site info once to learn the zone. Dates and time zones you give are sent unchanged.
+- cf87013: The command catalog follows the current API. In Node-RED, the `order` of `navigation_gps_request` and `navigation_sc_request` can be a number (0 to 3) or a name (`replace`, `prepend` or `append`), and the editor lists both. The `days_of_week` of `add_charge_schedule` can be a list of days or a number from 1 to 127, and a number typed as text is sent as a number.
+- c1664de: Six Cybertruck commands, for the light bar, the truck bed light and the trailer light test, are now listed in Node-RED only for a Cybertruck. `remote_seat_heater_request` also takes `seat_position` in place of `heater`, and the custom `parental_controls_enable_setting` can block the browser, theater and arcade.
+- f23a910: `getTariffPeriods` now returns the right `nextChange` and `upcoming` times during the hour that repeats when daylight saving ends. They could be an hour early, so already past, or an hour late.
+
 ## 0.19.1
 
 ### Patch Changes

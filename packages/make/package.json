@@ -1,6 +1,6 @@
 {
   "name": "@teslemetry/make",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Make custom app for Tesla vehicles and Powerwall via Teslemetry",
   "type": "module",

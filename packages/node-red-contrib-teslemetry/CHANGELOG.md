@@ -1,5 +1,19 @@
 # @teslemetry/node-red-contrib-teslemetry
 
+## 0.15.0
+
+### Minor Changes
+
+- cf87013: The command catalog follows the current API. In Node-RED, the `order` of `navigation_gps_request` and `navigation_sc_request` can be a number (0 to 3) or a name (`replace`, `prepend` or `append`), and the editor lists both. The `days_of_week` of `add_charge_schedule` can be a list of days or a number from 1 to 127, and a number typed as text is sent as a number.
+- 7e15c4e: `setChargingAmps` takes any whole number, so chargers above 48 A and currents below 5 A work. Every vehicle and energy command now sends a number given as text, such as `"16"`, as a number, and refuses blank text, `true` and `false` where it needs a number. `setTimeOfUseSettings` leaves out a blank optional number instead of sending 0. `config_json` now raises an error when the gateway does not apply every setting. Before, that looked like success, so existing flows may start to show errors.
+- 3f7f3fb: Ask for Node.js 22 or newer, the oldest version the tests run on. On Node.js 18 or 20, installing shows an engine warning, or fails where engine checks are strict.
+
+### Patch Changes
+
+- 60a704b: Wall Connector charging history requested without a time zone now uses the site's own time zone, and "today" is the current day at the site, so Teslemetry can answer from its cache. Before, it used the time zone of the computer making the request. The first such request reads the site info once to learn the zone. Dates and time zones you give are sent unchanged.
+- 147e295: The command catalog can now describe a field that takes a number or a string: `CommandField.anyOf` lists each type with its own limits and values. In Node-RED, such a field sends `1` as a number and a name as text, offers its listed values in the editor, and refuses any other value before sending.
+- c1664de: Six Cybertruck commands, for the light bar, the truck bed light and the trailer light test, are now listed in Node-RED only for a Cybertruck. `remote_seat_heater_request` also takes `seat_position` in place of `heater`, and the custom `parental_controls_enable_setting` can block the browser, theater and arcade.
+
 ## 0.14.0
 
 ### Minor Changes
