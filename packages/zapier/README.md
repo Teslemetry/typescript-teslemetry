@@ -30,9 +30,9 @@ Vehicle triggers are instant. Energy site triggers can take about 30 seconds, be
 - **Doors and windows**: Lock Vehicle, Unlock Vehicle, Open Front Trunk, Open or Close Rear Trunk, Vent Windows, Close Windows
 - **Wake Vehicle**
 - **Powerwall**: Set Powerwall Reserve, Set Powerwall Mode
-- **Status**: Get Vehicle Status, Get Energy Site Status.
+- **Status**: Get Vehicle Telemetry, Get Legacy Vehicle Data, Get Energy Site Status
 
-A vehicle command uses 1 command credit, and 20 more if the vehicle is asleep and has to be woken. Getting a vehicle's status never wakes it, and uses up to 2 credits. It is free if Teslemetry's copy is under 20 minutes old or the vehicle is not online. Energy site actions use no credits.
+A vehicle command uses 1 command credit, and 20 more if the vehicle is asleep and has to be woken. Getting vehicle telemetry is free and returns only the fields the vehicle streams. Use it unless your vehicle cannot stream. Getting legacy vehicle data uses up to 2 credits. Neither wakes the vehicle. Legacy data is free if Teslemetry's copy is under 20 minutes old or the vehicle is not online. Energy site actions use no credits.
 
 ## Development
 

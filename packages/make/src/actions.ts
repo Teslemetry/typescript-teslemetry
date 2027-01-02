@@ -78,22 +78,84 @@ const text = (name: string, label: string): Field => ({ name, type: "text", labe
 const boolean = (name: string, label: string): Field => ({ name, type: "boolean", label });
 const collection = (name: string, label: string, spec: Field[]): Field => ({ name, type: "collection", label, spec });
 
+/** A streamed field: its value and when Teslemetry received it. */
+const signal = (name: string, label: string, type: string): Field =>
+  collection(name, label, [
+    { name: "value", type, label: "Value" },
+    { name: "createdAt", type: "date", label: "Received at" },
+  ]);
+
 // The API would take 70 meant as Fahrenheit for the hottest setting.
 const celsius = { type: "number", validate: { min: 15, max: 28 } };
 
 export const vehicleActions: Record<string, Module> = {
+  getVehicleTelemetry: {
+    type: "action",
+    crud: "read",
+    label: "Get vehicle telemetry",
+    description: "Returns the latest values a vehicle has streamed to Teslemetry, without waking it.",
+    api: {
+      url: `${vehiclePath}/telemetry`,
+      // Every topic would include vehicle_data, which holds Tesla's access tokens.
+      qs: { topics: "state;data;connectivity" },
+      response: {
+        valid: {
+          condition: "{{body.response}}",
+          message: "Teslemetry has not received telemetry from this vehicle yet.",
+          type: "DataError",
+        },
+        output: {
+          vin: "{{parameters.vin}}",
+          state: "{{body.response.state}}",
+          data: "{{body.response.data}}",
+          connectivity: "{{body.response.connectivity}}",
+        },
+      },
+    },
+    parameters: [],
+    expect: [
+      {
+        ...vehicleField,
+        help: "Uses no command credits. Returns only the fields the vehicle streams, which you choose in the Teslemetry console.",
+      },
+    ],
+    interface: [
+      text("vin", "VIN"),
+      signal("state", "State", "text"),
+      collection("data", "Streamed fields", [
+        signal("BatteryLevel", "Battery level (%)", "number"),
+        signal("ChargeLimitSoc", "Charge limit (%)", "number"),
+        signal("DetailedChargeState", "Charging state", "text"),
+        signal("InsideTemp", "Inside temperature (°C)", "number"),
+        signal("OutsideTemp", "Outside temperature (°C)", "number"),
+        signal("Locked", "Locked", "boolean"),
+        signal("Odometer", "Odometer (mi)", "number"),
+      ]),
+      { name: "connectivity", type: "collection", label: "Connectivity" },
+    ],
+    samples: {
+      vin: "5YJ3E1EA7KF000000",
+      state: { value: "online", createdAt: "2027-01-01T00:00:00.000Z" },
+      data: {
+        BatteryLevel: { value: 72, createdAt: "2027-01-01T00:00:00.000Z" },
+        DetailedChargeState: { value: "DetailedChargeStateDisconnected", createdAt: "2027-01-01T00:00:00.000Z" },
+        Locked: { value: true, createdAt: "2027-01-01T00:00:00.000Z" },
+      },
+    },
+  },
+  // The key stays from before the module was renamed, because scenarios hold it.
   getVehicleStatus: {
     type: "action",
     crud: "read",
-    label: "Get a vehicle status",
-    description: "Returns a vehicle's status without waking it. Can use command credits.",
+    label: "Get legacy vehicle data",
+    description: "Returns data from a vehicle that cannot stream, without waking it. Can use command credits. For other vehicles, use Get vehicle telemetry.",
     api: {
       url: `${vehiclePath}/vehicle_data`,
       qs: { use_cache: true },
       response: {
         valid: {
           condition: "{{body.response}}",
-          message: "Teslemetry has not received a status from this vehicle yet.",
+          message: "Teslemetry has not received data from this vehicle yet.",
           type: "DataError",
         },
         // Tesla's access tokens for the vehicle do not belong in a scenario's history.

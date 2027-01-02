@@ -131,7 +131,19 @@ test("a Fahrenheit temperature never reaches the vehicle", async () => {
   );
 });
 
-test("vehicle status reads the cache and leaves out Tesla's tokens", async () => {
+test("vehicle telemetry reads only the topics without Tesla's tokens", async () => {
+  const response = { vin: VIN, state: { value: "online" }, data: { BatteryLevel: { value: 72 } }, connectivity: {} };
+  api()
+    .get(`/api/1/vehicles/${VIN}/telemetry`)
+    .query({ topics: "state;data;connectivity" })
+    .reply(200, { response: { ...response, vehicle_data: { tokens: ["secret"] } } });
+  assert.deepEqual(
+    await run(App.searches.vehicle_telemetry.operation.perform as never, bundle({ vin: VIN }) as never),
+    [{ id: VIN, ...response }],
+  );
+});
+
+test("legacy vehicle data reads the cache and leaves out Tesla's tokens", async () => {
   api()
     .get(`/api/1/vehicles/${VIN}/vehicle_data`)
     .query({ use_cache: "true" })

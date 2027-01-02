@@ -27,10 +27,10 @@ If the vehicle cannot stream the field, the webhook is not saved and Make shows 
 
 ## Actions
 
-- **Vehicles:** get a status, start or stop charging, set a charge limit, turn climate on or off, set a temperature, lock or unlock, open or close a trunk, vent or close windows, wake.
+- **Vehicles:** get telemetry, get legacy data, start or stop charging, set a charge limit, turn climate on or off, set a temperature, lock or unlock, open or close a trunk, vent or close windows, wake.
 - **Energy sites:** get a status, set a Powerwall reserve, set a Powerwall mode.
 
-A vehicle command uses 1 command credit, and 20 more if the vehicle is asleep and has to be woken. Getting a vehicle's status never wakes it, and uses up to 2 credits. It is free if Teslemetry's copy is under 20 minutes old or the vehicle is not online. Energy site modules use no credits.
+A vehicle command uses 1 command credit, and 20 more if the vehicle is asleep and has to be woken. Getting telemetry is free and returns only the fields the vehicle streams. Use it unless your vehicle cannot stream. Getting legacy vehicle data uses up to 2 credits. Neither wakes the vehicle. Legacy data is free if Teslemetry's copy is under 20 minutes old or the vehicle is not online. Energy site modules use no credits.
 
 ## Make an API call
 

@@ -3,14 +3,52 @@ import { siteField, sitePath, vehicleField, vehiclePath } from "./products.js";
 
 type Status = Record<string, unknown>;
 
+const vehicleTelemetry = {
+  key: "vehicle_telemetry",
+  noun: "Vehicle",
+  display: {
+    label: "Get Vehicle Telemetry",
+    description: "Gets the latest values a vehicle has streamed to Teslemetry, without waking it.",
+  },
+  operation: {
+    inputFields: [
+      {
+        ...vehicleField,
+        helpText: "Uses no command credits. Returns only the fields the vehicle streams, which you choose in the Teslemetry console.",
+      },
+    ],
+    perform: async (z: ZObject, { inputData }: Bundle) => {
+      const { data } = await z.request<{ response: Status | null }>({
+        url: `${vehiclePath(inputData.vin)}/telemetry`,
+        // Every topic would include vehicle_data, which holds Tesla's access tokens.
+        params: { topics: "state;data;connectivity" },
+      });
+      if (!data.response) return [];
+      const { state, data: fields, connectivity } = data.response;
+      return [{ id: String(inputData.vin), vin: inputData.vin, state, data: fields, connectivity }];
+    },
+    sample: {
+      id: "5YJ3E1EA7KF000000",
+      vin: "5YJ3E1EA7KF000000",
+      state: { value: "online", createdAt: "2027-01-01T00:00:00.000Z" },
+      data: {
+        BatteryLevel: { value: 72, createdAt: "2027-01-01T00:00:00.000Z" },
+        DetailedChargeState: { value: "DetailedChargeStateDisconnected", createdAt: "2027-01-01T00:00:00.000Z" },
+        Locked: { value: true, createdAt: "2027-01-01T00:00:00.000Z" },
+      },
+    },
+  },
+} satisfies Search;
+
+// The key stays from before the step was renamed, because Zaps hold it.
 // `use_cache` lets Teslemetry answer from the copy it holds. For an online
 // vehicle whose copy is 20 minutes old or more, it still asks Tesla and charges.
-const vehicleStatus = {
+const vehicleData = {
   key: "vehicle_status",
   noun: "Vehicle",
   display: {
-    label: "Get Vehicle Status",
-    description: "Gets a vehicle's status without waking it. Can use command credits.",
+    label: "Get Legacy Vehicle Data",
+    description: "Gets data from a vehicle that cannot stream, without waking it. Can use command credits. For other vehicles, use Get Vehicle Telemetry.",
   },
   operation: {
     inputFields: [
@@ -72,4 +110,8 @@ const siteStatus = {
   },
 } satisfies Search;
 
-export const searches = { [vehicleStatus.key]: vehicleStatus, [siteStatus.key]: siteStatus };
+export const searches = {
+  [vehicleTelemetry.key]: vehicleTelemetry,
+  [vehicleData.key]: vehicleData,
+  [siteStatus.key]: siteStatus,
+};
