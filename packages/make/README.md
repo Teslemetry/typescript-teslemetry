@@ -8,7 +8,7 @@ You need a Teslemetry account with a vehicle or an energy site. Add a Teslemetry
 
 ## Triggers
 
-Both triggers are instant: Teslemetry calls Make when the event happens.
+Teslemetry calls Make when it sees an event. Vehicle events are instant. Energy site events can take about 30 seconds, because Teslemetry checks the site about that often.
 
 - **Watch vehicle events:** plugged in, charging started, charging finished, charging stopped, battery below a level, arrived home, left home.
 - **Watch energy site events:** grid lost, grid restored, Powerwall above a level, Powerwall below a level.
@@ -30,7 +30,7 @@ If the vehicle cannot stream the field, the webhook is not saved and Make shows 
 - **Vehicles:** get a status, start or stop charging, set a charge limit, turn climate on or off, set a temperature, lock or unlock, open or close a trunk, vent or close windows, wake.
 - **Energy sites:** get a status, set a Powerwall reserve, set a Powerwall mode.
 
-A vehicle command uses 1 command credit, and 20 more if the vehicle is asleep and has to be woken. Getting a status returns the last one Teslemetry received, and never wakes the vehicle.
+A vehicle command uses 1 command credit, and 20 more if the vehicle is asleep and has to be woken. Getting a vehicle's status never wakes it, and uses up to 2 credits. It is free if Teslemetry's copy is under 20 minutes old or the vehicle is not online. Energy site modules use no credits.
 
 ## Make an API call
 

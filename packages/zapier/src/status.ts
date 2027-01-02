@@ -3,17 +3,23 @@ import { siteField, sitePath, vehicleField, vehiclePath } from "./products.js";
 
 type Status = Record<string, unknown>;
 
-// Both read what Teslemetry already holds: `use_cache` keeps them from asking
-// the vehicle or site itself.
+// `use_cache` lets Teslemetry answer from the copy it holds. For an online
+// vehicle whose copy is 20 minutes old or more, it still asks Tesla and charges.
 const vehicleStatus = {
   key: "vehicle_status",
   noun: "Vehicle",
   display: {
     label: "Get Vehicle Status",
-    description: "Gets the last status Teslemetry received from a vehicle, without waking it.",
+    description: "Gets a vehicle's status without waking it. Can use command credits.",
   },
   operation: {
-    inputFields: [vehicleField],
+    inputFields: [
+      {
+        ...vehicleField,
+        helpText:
+          "Uses up to 2 command credits. Free if Teslemetry's copy is under 20 minutes old or the vehicle is not online.",
+      },
+    ],
     perform: async (z: ZObject, { inputData }: Bundle) => {
       const { data } = await z.request<{ response: Status | null }>({
         url: `${vehiclePath(inputData.vin)}/vehicle_data`,

@@ -86,7 +86,7 @@ export const vehicleActions: Record<string, Module> = {
     type: "action",
     crud: "read",
     label: "Get a vehicle status",
-    description: "Returns the last status Teslemetry received from a vehicle, without waking it.",
+    description: "Returns a vehicle's status without waking it. Can use command credits.",
     api: {
       url: `${vehiclePath}/vehicle_data`,
       qs: { use_cache: true },
@@ -108,7 +108,12 @@ export const vehicleActions: Record<string, Module> = {
       },
     },
     parameters: [],
-    expect: [vehicleField],
+    expect: [
+      {
+        ...vehicleField,
+        help: "Uses up to 2 command credits. Free if Teslemetry's copy is under 20 minutes old or the vehicle is not online.",
+      },
+    ],
     interface: [
       text("vin", "VIN"),
       text("display_name", "Name"),

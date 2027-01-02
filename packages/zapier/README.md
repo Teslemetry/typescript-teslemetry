@@ -21,7 +21,7 @@ Starts Zaps from your vehicle and Powerwall, and controls them from any other ap
 | Grid Lost, Grid Restored | A power cut starts or ends |
 | Powerwall Above Level, Powerwall Below Level | The Powerwall's charge passes the level you choose |
 
-All triggers are instant and use no command credits. Turning on a Zap does not start it for the present state: a battery already below the level starts it only after rising and falling again.
+Vehicle triggers are instant. Energy site triggers can take about 30 seconds, because Teslemetry checks the site about that often. No trigger uses command credits. Turning on a Zap does not start it for the present state: a battery already below the level starts it only after rising and falling again.
 
 ## Actions
 
@@ -30,9 +30,9 @@ All triggers are instant and use no command credits. Turning on a Zap does not s
 - **Doors and windows**: Lock Vehicle, Unlock Vehicle, Open Front Trunk, Open or Close Rear Trunk, Vent Windows, Close Windows
 - **Wake Vehicle**
 - **Powerwall**: Set Powerwall Reserve, Set Powerwall Mode
-- **Status**: Get Vehicle Status, Get Energy Site Status. Both read what Teslemetry last received and never wake the vehicle.
+- **Status**: Get Vehicle Status, Get Energy Site Status.
 
-A vehicle action uses 1 command credit, and 20 more if the vehicle is asleep and has to be woken.
+A vehicle command uses 1 command credit, and 20 more if the vehicle is asleep and has to be woken. Getting a vehicle's status never wakes it, and uses up to 2 credits. It is free if Teslemetry's copy is under 20 minutes old or the vehicle is not online. Energy site actions use no credits.
 
 ## Development
 
