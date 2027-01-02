@@ -1,5 +1,11 @@
 # @teslemetry/zapier
 
+## 1.2.0
+
+### Minor Changes
+
+- 73e760e: Add a free step that gets a vehicle's latest telemetry. The vehicle status step is now called Get Legacy Vehicle Data, and says it can use up to 2 command credits and when it is free.
+
 ## 1.1.0
 
 ### Minor Changes
